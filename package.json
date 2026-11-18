@@ -38,6 +38,11 @@
       "types": "./dist/containers/ring-queue/index.d.ts",
       "import": "./dist/containers/ring-queue/index.js",
       "require": "./dist/containers/ring-queue/index.cjs"
+    },
+    "./string": {
+      "types": "./dist/containers/string/index.d.ts",
+      "import": "./dist/containers/string/index.js",
+      "require": "./dist/containers/string/index.cjs"
     }
   },
   "typesVersions": {
@@ -45,7 +50,8 @@
       "core": ["./dist/core/index.d.ts"],
       "pipeline": ["./dist/pipeline/index.d.ts"],
       "array": ["./dist/containers/array/index.d.ts"],
-      "ring-queue": ["./dist/containers/ring-queue/index.d.ts"]
+      "ring-queue": ["./dist/containers/ring-queue/index.d.ts"],
+      "string": ["./dist/containers/string/index.d.ts"]
     }
   },
   "scripts": {

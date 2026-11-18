@@ -11,6 +11,7 @@ export default defineConfig({
         'pipeline/index': resolve(__dirname, 'src/pipeline/index.ts'),
         'containers/array/index': resolve(__dirname, 'src/containers/array/index.ts'),
         'containers/ring-queue/index': resolve(__dirname, 'src/containers/ring-queue/index.ts'),
+        'containers/string/index': resolve(__dirname, 'src/containers/string/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {
