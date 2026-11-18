@@ -1,0 +1,37 @@
+import { resolve } from 'node:path';
+import { defineConfig } from 'vite';
+import dts from 'vite-plugin-dts';
+
+export default defineConfig({
+  build: {
+    lib: {
+      entry: {
+        index: resolve(__dirname, 'src/index.ts'),
+        'core/index': resolve(__dirname, 'src/core/index.ts'),
+        'pipeline/index': resolve(__dirname, 'src/pipeline/index.ts'),
+        'containers/array/index': resolve(__dirname, 'src/containers/array/index.ts'),
+        'containers/ring-queue/index': resolve(__dirname, 'src/containers/ring-queue/index.ts'),
+      },
+      formats: ['es', 'cjs'],
+      fileName: (format, entryName) => {
+        const ext = format === 'es' ? 'js' : 'cjs';
+        return `${entryName}.${ext}`;
+      }
+    },
+    target: 'es2022',
+    minify: false,
+    sourcemap: true,
+    rollupOptions: {
+      output: {
+        preserveModules: false
+      }
+    }
+  },
+  plugins: [
+    dts({
+      include: ['src'],
+      insertTypesEntry: true,
+      rollupTypes: false
+    })
+  ]
+});

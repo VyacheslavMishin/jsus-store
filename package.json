@@ -1,0 +1,74 @@
+{
+  "name": "jsus-store",
+  "version": "0.1.0",
+  "description": "Everything you may not need: zero-allocation containers, lazy evaluation pipelines, algorithms, data structures for JS/TS and etc",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js",
+      "require": "./dist/core/index.cjs"
+    },
+    "./pipeline": {
+      "types": "./dist/pipeline/index.d.ts",
+      "import": "./dist/pipeline/index.js",
+      "require": "./dist/pipeline/index.cjs"
+    },
+    "./array": {
+      "types": "./dist/containers/array/index.d.ts",
+      "import": "./dist/containers/array/index.js",
+      "require": "./dist/containers/array/index.cjs"
+    },
+    "./ring-queue": {
+      "types": "./dist/containers/ring-queue/index.d.ts",
+      "import": "./dist/containers/ring-queue/index.js",
+      "require": "./dist/containers/ring-queue/index.cjs"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "core": ["./dist/core/index.d.ts"],
+      "pipeline": ["./dist/pipeline/index.d.ts"],
+      "array": ["./dist/containers/array/index.d.ts"],
+      "ring-queue": ["./dist/containers/ring-queue/index.d.ts"]
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "data-structures",
+    "containers",
+    "lazy-evaluation",
+    "iterators",
+    "zero-allocation",
+    "typescript",
+    "algorithms"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.8.0",
+    "vite": "^6.0.0",
+    "vite-plugin-dts": "^4.5.0",
+    "vitest": "^3.0.0"
+  }
+}
