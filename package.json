@@ -43,6 +43,11 @@
       "types": "./dist/containers/string/index.d.ts",
       "import": "./dist/containers/string/index.js",
       "require": "./dist/containers/string/index.cjs"
+    },
+    "./map": {
+      "types": "./dist/containers/map/index.d.ts",
+      "import": "./dist/containers/map/index.js",
+      "require": "./dist/containers/map/index.cjs"
     }
   },
   "typesVersions": {
