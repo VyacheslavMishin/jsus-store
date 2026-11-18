@@ -13,6 +13,7 @@ export default defineConfig({
         'containers/ring-queue/index': resolve(__dirname, 'src/containers/ring-queue/index.ts'),
         'containers/string/index': resolve(__dirname, 'src/containers/string/index.ts'),
         'containers/map/index': resolve(__dirname, 'src/containers/map/index.ts'),
+        'containers/set/index': resolve(__dirname, 'src/containers/set/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {
