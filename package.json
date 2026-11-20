@@ -53,6 +53,11 @@
       "types": "./dist/containers/set/index.d.ts",
       "import": "./dist/containers/set/index.js",
       "require": "./dist/containers/set/index.cjs"
+    },
+    "./cache": {
+      "types": "./dist/containers/cache/index.d.ts",
+      "import": "./dist/containers/cache/index.js",
+      "require": "./dist/containers/cache/index.cjs"
     }
   },
   "typesVersions": {

@@ -5,3 +5,4 @@ export * from './containers/ring-queue';
 export * from './containers/string';
 export * from './containers/map';
 export * from './containers/set';
+export * from './containers/cache';
