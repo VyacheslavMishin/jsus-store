@@ -63,6 +63,11 @@
       "types": "./dist/algorithms/binary-search/index.d.ts",
       "import": "./dist/algorithms/binary-search/index.js",
       "require": "./dist/algorithms/binary-search/index.cjs"
+    },
+    "./combinators": {
+      "types": "./dist/combinators/index.d.ts",
+      "import": "./dist/combinators/index.js",
+      "require": "./dist/combinators/index.cjs"
     }
   },
   "typesVersions": {
