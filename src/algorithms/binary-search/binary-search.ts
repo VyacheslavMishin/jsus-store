@@ -13,7 +13,7 @@ function defaultComparator<T>(a: T, b: T): number {
 function isRandomAccessIterable<T>(
   source: BinarySearchSource<T>
 ): source is IRandomAccessIterable<T> {
-  return typeof (source as IRandomAccessIterable<T>).randomAccessIter === 'function';
+  return typeof (source as IRandomAccessIterable<T>).randomAccess === 'function';
 }
 
 function isReadonlyArray<T>(source: BinarySearchSource<T>): source is readonly T[] {
@@ -24,7 +24,7 @@ function isReadonlyArray<T>(source: BinarySearchSource<T>): source is readonly T
 function resolveIterator<T>(
   source: IRandomAccessIterable<T> | IRandomAccessIterator<T>
 ): IRandomAccessIterator<T> {
-  const iter = isRandomAccessIterable(source) ? source.randomAccessIter() : source;
+  const iter = isRandomAccessIterable(source) ? source.randomAccess() : source;
   if (iter.kind !== IteratorKind.RandomAccess) {
     throw new TypeError('Binary search requires a RandomAccess iterator.');
   }
@@ -199,7 +199,7 @@ export function binarySearch<T>(
     return low < len && comparator(source[low] as T, target) === 0 ? low : -1;
   }
 
-  const iter = isRandomAccessIterable(source) ? source.randomAccessIter() : source;
+  const iter = isRandomAccessIterable(source) ? source.randomAccess() : source;
   const length = resolveLength(iter);
   const isReverse = iter.direction === -1;
 
@@ -272,7 +272,7 @@ export function equalRange<T>(
     return [lower, low];
   }
 
-  const iter = isRandomAccessIterable(source) ? source.randomAccessIter() : source;
+  const iter = isRandomAccessIterable(source) ? source.randomAccess() : source;
   const length = resolveLength(iter);
   const isReverse = iter.direction === -1;
 
@@ -336,7 +336,7 @@ export function partitionPoint<T>(
     return low;
   }
 
-  const iter = isRandomAccessIterable(source) ? source.randomAccessIter() : source;
+  const iter = isRandomAccessIterable(source) ? source.randomAccess() : source;
   const length = resolveLength(iter);
   const isReverse = iter.direction === -1;
 

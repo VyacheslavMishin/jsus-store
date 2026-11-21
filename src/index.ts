@@ -6,3 +6,4 @@ export * from './containers/string';
 export * from './containers/map';
 export * from './containers/set';
 export * from './containers/cache';
+export * from './algorithms/binary-search';

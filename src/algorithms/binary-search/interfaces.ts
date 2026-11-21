@@ -5,8 +5,9 @@ import type { Comparator, IRandomAccessIterator } from '../../core';
  * (such as `StdArray` and `StdRingDeque`).
  */
 export interface IRandomAccessIterable<T> {
-  randomAccessIter(): IRandomAccessIterator<T>;
+  randomAccess(): IRandomAccessIterator<T>;
 }
+
 
 /**
  * Unified zero-allocation input accepted by binary search algorithms:
