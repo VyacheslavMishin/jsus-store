@@ -1,0 +1,113 @@
+import { IteratorKind } from '../core';
+import type { IForwardIterator, IteratorStep } from '../core';
+import { StdLazyPipeline } from '../pipeline';
+import type { ILazyPipeline } from '../pipeline';
+import { StdArray } from '../containers/array';
+import type { CombinatorSource, PositiveSize } from './types';
+import { toLazyPipeline } from './source-adapter';
+
+/**
+ * Zero-allocation forward iterator partitioning elements into fixed-size batches
+ * backed by a single reusable `StdArray<T>`.
+ * The final emitted batch may contain fewer than `chunkSize` elements.
+ *
+ * @warning Yields the same mutable `StdArray<T>` instance across steps for zero-allocation traversal.
+ * Materialize snapshots (e.g., `.map(batch => batch.toArray())`) if retaining batches across iterations.
+ */
+export class ChunkIterator<T> implements IForwardIterator<StdArray<T>> {
+  readonly kind = IteratorKind.Forward;
+  private readonly _source: IForwardIterator<T>;
+  private readonly _buffer: StdArray<T>;
+  private readonly _chunkSize: number;
+  private _index: number;
+  private _isDone: boolean;
+  private readonly _stepResult: { value: StdArray<T> | undefined; done: boolean };
+
+  constructor(source: IForwardIterator<T>, chunkSize: number) {
+    this._source = source;
+    this._chunkSize = chunkSize;
+    this._buffer = new StdArray<T>();
+    this._index = 0;
+    this._isDone = false;
+
+    this._stepResult = {
+      value: undefined,
+      done: false
+    };
+
+    this._source.reset();
+  }
+
+  get index(): number {
+    return this._index;
+  }
+
+  reset(): void {
+    this._source.reset();
+    this._buffer.clear();
+    this._index = 0;
+    this._isDone = false;
+    this._stepResult.value = undefined;
+    this._stepResult.done = false;
+  }
+
+  next(): IteratorStep<StdArray<T>> {
+    if (this._isDone) {
+      return this._returnDone();
+    }
+
+    this._buffer.clear();
+
+    while (this._buffer.length < this._chunkSize) {
+      const step = this._source.next();
+      if (step.done) {
+        this._isDone = true;
+        break;
+      }
+      this._buffer.push(step.value);
+    }
+
+    if (this._buffer.length === 0) {
+      this._isDone = true;
+      return this._returnDone();
+    }
+
+    this._index++;
+    this._stepResult.value = this._buffer;
+    this._stepResult.done = false;
+    return this._stepResult as IteratorStep<StdArray<T>>;
+  }
+
+  [Symbol.iterator](): Iterator<StdArray<T>> {
+    return this;
+  }
+
+  private _returnDone(): IteratorStep<StdArray<T>> {
+    this._stepResult.value = undefined;
+    this._stepResult.done = true;
+    return this._stepResult as IteratorStep<StdArray<T>>;
+  }
+}
+
+/**
+ * Lazily partitions `source` into batches of up to `size` elements, yielding a reusable `StdArray<T>`.
+ * Downgrades iterator capabilities to `IForwardIterator`.
+ *
+ * @throws {RangeError} If `size` is not a positive integer >= 1.
+ */
+export function chunk<T, Size extends number = number>(
+  source: CombinatorSource<T>,
+  size: PositiveSize<Size>
+): ILazyPipeline<StdArray<T>, IForwardIterator<StdArray<T>>> {
+  const numSize = size as number;
+
+  if (!Number.isInteger(numSize) || numSize < 1) {
+    throw new RangeError(`Expected chunk size to be a positive integer >= 1, got ${numSize}`);
+  }
+
+  const pipeline = toLazyPipeline<T, CombinatorSource<T>>(source);
+
+  return new StdLazyPipeline<StdArray<T>, IForwardIterator<StdArray<T>>>(
+    () => new ChunkIterator<T>(pipeline.iterator(), numSize)
+  );
+}
