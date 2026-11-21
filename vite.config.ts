@@ -15,6 +15,7 @@ export default defineConfig({
         'containers/map/index': resolve(__dirname, 'src/containers/map/index.ts'),
         'containers/set/index': resolve(__dirname, 'src/containers/set/index.ts'),
         'containers/cache/index': resolve(__dirname, 'src/containers/cache/index.ts'),
+        'algorithms/binary-search/index': resolve(__dirname, 'src/algorithms/binary-search/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {

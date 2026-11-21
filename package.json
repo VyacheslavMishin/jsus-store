@@ -58,6 +58,11 @@
       "types": "./dist/containers/cache/index.d.ts",
       "import": "./dist/containers/cache/index.js",
       "require": "./dist/containers/cache/index.cjs"
+    },
+    "./binary-search": {
+      "types": "./dist/algorithms/binary-search/index.d.ts",
+      "import": "./dist/algorithms/binary-search/index.js",
+      "require": "./dist/algorithms/binary-search/index.cjs"
     }
   },
   "typesVersions": {
