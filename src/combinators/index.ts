@@ -46,3 +46,34 @@ export {
   ScanIterator,
   scan
 } from './scan';
+
+export type {
+  SourceElement,
+  ZipValues,
+  ZipLongestValues
+} from './zip';
+
+export {
+  ZipIterator,
+  ZipLongestIterator,
+  zip,
+  zipLongest
+} from './zip';
+
+export {
+  FlatMapIterator,
+  flatMap
+} from './flatten';
+
+export {
+  HashJoinIterator,
+  innerJoin,
+  leftJoin
+} from './join';
+
+export {
+  groupBy,
+  indexBy,
+  countBy,
+  partition
+} from './aggregators';
