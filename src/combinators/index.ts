@@ -77,3 +77,14 @@ export {
   countBy,
   partition
 } from './aggregators';
+
+export {
+  TakeWhileIterator,
+  DropWhileIterator,
+  ChainIterator,
+  takeWhile,
+  dropWhile,
+  chain,
+  tap,
+  inspect
+} from './flow';
