@@ -209,6 +209,31 @@ export async function runRingDequeBenchmarks(): Promise<void> {
           return sum;
         },
       }),
+      defineCase({
+        name: 'StdRingDeque: at(i) index loop',
+        setup: () => createWrappedDeque(WRAP_N),
+        fn(deque) {
+          let sum = 0;
+          const len = deque.length;
+          for (let i = 0; i < len; i++) {
+            const v = deque.at(i);
+            if (v !== undefined) sum += v;
+          }
+          return sum;
+        },
+      }),
+      defineCase({
+        name: 'StdRingDeque: unsafeAt(i) index loop',
+        setup: () => createWrappedDeque(WRAP_N),
+        fn(deque) {
+          let sum = 0;
+          const len = deque.length;
+          for (let i = 0; i < len; i++) {
+            sum += deque.unsafeAt(i);
+          }
+          return sum;
+        },
+      }),
     ],
   });
 }

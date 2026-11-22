@@ -82,6 +82,18 @@ export async function runArrayBenchmarks(): Promise<void> {
         },
         allocIterations: 2_000,
       }),
+      defineCase({
+        name: 'StdArray: unsafeAt index for',
+        setup: () => new StdArray(createNumbers(N)),
+        fn(std) {
+          let sum = 0;
+          for (let index = 0; index < std.length; index++) {
+            sum += std.unsafeAt(index);
+          }
+          return sum;
+        },
+        allocIterations: 2_000,
+      }),
     ],
   });
 
