@@ -51,8 +51,8 @@ export interface BenchResult {
 
 interface AllocSample {
   readonly heapDeltaBytes: number;
-  readonly gcStartTimes: readonly number[];
   readonly allocStartMs: number;
+  readonly finishGcCheck: () => readonly number[];
 }
 
 const DEFAULT_WARMUP_MS = 120;
@@ -131,24 +131,24 @@ export function defineCase<TState>(spec: BenchCaseSpec<TState>): PreparedBenchCa
       runWarmup(iterations: number): void {
         let sink = 0;
         for (let i = 0; i < iterations; i++) {
-          sink += fn(state);
+          sink = (sink + (fn(state) | 0)) & 0x3fffffff;
         }
-        __benchSink = (__benchSink + (sink | 0)) | 0;
+        __benchSink = (__benchSink + sink) & 0x3fffffff;
       },
       runTimed(iterations: number): bigint {
         let sink = 0;
         const t0 = process.hrtime.bigint();
         for (let i = 0; i < iterations; i++) {
-          sink += fn(state);
+          sink = (sink + (fn(state) | 0)) & 0x3fffffff;
         }
         const t1 = process.hrtime.bigint();
-        __benchSink = (__benchSink + (sink | 0)) | 0;
+        __benchSink = (__benchSink + sink) & 0x3fffffff;
         return t1 - t0;
       },
       runAlloc(iterations: number): AllocSample {
         const gcFn = getGcFn();
         if (gcFn === undefined) {
-          return { heapDeltaBytes: 0, gcStartTimes: [], allocStartMs: 0 };
+          return { heapDeltaBytes: 0, allocStartMs: 0, finishGcCheck: () => [] };
         }
 
         const overhead = calibrateMemUsageOverhead(gcFn);
@@ -169,22 +169,23 @@ export function defineCase<TState>(spec: BenchCaseSpec<TState>): PreparedBenchCa
         const allocStartMs = performance.now();
         const heapBefore = process.memoryUsage().heapUsed;
         for (let i = 0; i < iterations; i++) {
-          sink += fn(state);
+          sink = (sink + (fn(state) | 0)) & 0x3fffffff;
         }
         const heapAfter = process.memoryUsage().heapUsed;
 
-        const pending: readonly PerformanceEntry[] = observer.takeRecords();
-        for (let i = 0; i < pending.length; i++) {
-          collectedTimes.push(pending[i].startTime);
-        }
-        observer.disconnect();
-
-        __benchSink = (__benchSink + (sink | 0)) | 0;
+        __benchSink = (__benchSink + sink) & 0x3fffffff;
         const rawDelta = heapAfter - heapBefore - overhead;
         return {
           heapDeltaBytes: rawDelta > 0 ? rawDelta : 0,
-          gcStartTimes: collectedTimes,
           allocStartMs,
+          finishGcCheck(): readonly number[] {
+            const pending: readonly PerformanceEntry[] = observer.takeRecords();
+            for (let i = 0; i < pending.length; i++) {
+              collectedTimes.push(pending[i].startTime);
+            }
+            observer.disconnect();
+            return collectedTimes;
+          },
         };
       },
     };
@@ -199,9 +200,9 @@ export function defineCase<TState>(spec: BenchCaseSpec<TState>): PreparedBenchCa
       let sink = 0;
       for (let i = 0; i < iterations; i++) {
         beforeEach(state);
-        sink += fn(state);
+        sink = (sink + (fn(state) | 0)) & 0x3fffffff;
       }
-      __benchSink = (__benchSink + (sink | 0)) | 0;
+      __benchSink = (__benchSink + sink) & 0x3fffffff;
     },
     runTimed(iterations: number): bigint {
       let sink = 0;
@@ -209,17 +210,17 @@ export function defineCase<TState>(spec: BenchCaseSpec<TState>): PreparedBenchCa
       for (let i = 0; i < iterations; i++) {
         beforeEach(state);
         const t0 = process.hrtime.bigint();
-        sink += fn(state);
+        sink = (sink + (fn(state) | 0)) & 0x3fffffff;
         const t1 = process.hrtime.bigint();
         totalNs += t1 - t0;
       }
-      __benchSink = (__benchSink + (sink | 0)) | 0;
+      __benchSink = (__benchSink + sink) & 0x3fffffff;
       return totalNs;
     },
     runAlloc(iterations: number): AllocSample {
       const gcFn = getGcFn();
       if (gcFn === undefined) {
-        return { heapDeltaBytes: 0, gcStartTimes: [], allocStartMs: 0 };
+        return { heapDeltaBytes: 0, allocStartMs: 0, finishGcCheck: () => [] };
       }
 
       const overhead = calibrateMemUsageOverhead(gcFn);
@@ -241,22 +242,23 @@ export function defineCase<TState>(spec: BenchCaseSpec<TState>): PreparedBenchCa
       const heapBefore = process.memoryUsage().heapUsed;
       for (let i = 0; i < iterations; i++) {
         beforeEach(state);
-        sink += fn(state);
+        sink = (sink + (fn(state) | 0)) & 0x3fffffff;
       }
       const heapAfter = process.memoryUsage().heapUsed;
 
-      const pending: readonly PerformanceEntry[] = observer.takeRecords();
-      for (let i = 0; i < pending.length; i++) {
-        collectedTimes.push(pending[i].startTime);
-      }
-      observer.disconnect();
-
-      __benchSink = (__benchSink + (sink | 0)) | 0;
+      __benchSink = (__benchSink + sink) & 0x3fffffff;
       const rawDelta = heapAfter - heapBefore - overhead;
       return {
         heapDeltaBytes: rawDelta > 0 ? rawDelta : 0,
-        gcStartTimes: collectedTimes,
         allocStartMs,
+        finishGcCheck(): readonly number[] {
+          const pending: readonly PerformanceEntry[] = observer.takeRecords();
+          for (let i = 0; i < pending.length; i++) {
+            collectedTimes.push(pending[i].startTime);
+          }
+          observer.disconnect();
+          return collectedTimes;
+        },
       };
     },
   };
@@ -484,9 +486,10 @@ export async function runSuite(suite: BenchSuite): Promise<readonly BenchResult[
       const allocIters = benchCase.allocIterations ?? defaultAllocIters;
       const sample = benchCase.runAlloc(allocIters);
       await yieldEventLoop();
+      const gcTimes = sample.finishGcCheck();
 
-      for (let g = 0; g < sample.gcStartTimes.length; g++) {
-        if (sample.gcStartTimes[g] >= sample.allocStartMs) {
+      for (let g = 0; g < gcTimes.length; g++) {
+        if (gcTimes[g] >= sample.allocStartMs) {
           gcTriggered = true;
           break;
         }
