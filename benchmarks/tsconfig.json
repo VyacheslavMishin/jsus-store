@@ -1,15 +1,15 @@
 {
-  "extends": "./tsconfig.json",
+  "extends": "../tsconfig.json",
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "lib": ["ES2022", "ESNext.Iterator"],
     "types": ["node"],
-    "rootDir": "./benchmarks",
-    "outDir": "./.bench-dist",
+    "rootDir": ".",
+    "outDir": "../.bench-dist",
     "declaration": false,
     "declarationMap": false
   },
-  "include": ["benchmarks/**/*.ts"],
-  "exclude": ["node_modules", "dist", ".bench-dist"]
+  "include": ["./**/*.ts"],
+  "exclude": ["../node_modules", "../dist", "../.bench-dist"]
 }
