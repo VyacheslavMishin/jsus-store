@@ -21,6 +21,14 @@ function createMixedIndices(count: number): number[] {
   return out;
 }
 
+function createValidIndices(count: number) {
+  const out = new Array<number>(count);
+  for (let i = 0; i < count; i++) {
+    out[i] = (Math.random() * count) | 0;
+  }
+  return out;
+}
+
 export async function runArrayBenchmarks(): Promise<void> {
   await runSuite({
     name: `StdArray vs Array — Sequential Iteration (N = ${N})`,
@@ -166,6 +174,32 @@ export async function runArrayBenchmarks(): Promise<void> {
           return sum;
         },
       }),
+      defineCase({
+        name: 'Array: arr[idx] (unsafe baseline)',
+        baseline: true,
+        setup: () => ({ arr: createNumbers(N), idx: createValidIndices(N) }),
+        fn(s) {
+          let sum = 0;
+          const { arr, idx } = s;
+          for (let i = 0; i < idx.length; i++) {
+            sum += arr[idx[i]];
+          }
+          return sum;
+        },
+      }),
+      defineCase({
+        name: 'StdArray: std.unsafeAt(idx)',
+        setup: () => ({ std: new StdArray(createNumbers(N)), idx: createValidIndices(N) }),
+        fn(s) {
+          let sum = 0;
+          const { std, idx } = s;
+          for (let i = 0; i < idx.length; i++) {
+            sum += std.unsafeAt(idx[i]);
+          }
+          return sum;
+        },
+      }),
+
     ],
   });
 
