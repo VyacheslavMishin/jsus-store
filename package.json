@@ -64,6 +64,11 @@
       "import": "./dist/algorithms/binary-search/index.js",
       "require": "./dist/algorithms/binary-search/index.cjs"
     },
+    "./sorting": {
+      "types": "./dist/algorithms/sorting/index.d.ts",
+      "import": "./dist/algorithms/sorting/index.js",
+      "require": "./dist/algorithms/sorting/index.cjs"
+    },
     "./combinators": {
       "types": "./dist/combinators/index.d.ts",
       "import": "./dist/combinators/index.js",

@@ -1,7 +1,10 @@
 import type { Comparator } from '../../core';
 import type {StdRingDeque} from "../../containers/ring-queue";
 import type {StdArray} from "../../containers/array";
+import type { PartitionPredicate } from '../binary-search';
 
+
+export type { PartitionPredicate };
 /**
  * Mutable random-access sequence supported by in-place partitioning and sorting algorithms:
  * - A mutable native JS array (`T[]`), excluding `readonly T[]` at compile time.
@@ -9,12 +12,6 @@ import type {StdArray} from "../../containers/array";
  * - A circular `StdRingDeque<T>`.
  */
 export type MutableSequence<T> = T[] | StdArray<T> | StdRingDeque<T>;
-
-/**
- * Predicate used by in-place `partition`.
- * Returns `true` for elements that belong in the left prefix and `false` for the right suffix.
- */
-export type PartitionPredicate<T> = (value: T, index: number) => boolean;
 
 /**
  * Public contract of the sorting and order-statistics algorithm suite.

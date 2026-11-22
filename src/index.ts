@@ -7,4 +7,16 @@ export * from './containers/map';
 export * from './containers/set';
 export * from './containers/cache';
 export * from './algorithms/binary-search';
+export {
+  defaultComparator,
+  reverseComparator,
+  nthElement,
+  partialSort,
+  partition,
+  sort
+} from './algorithms/sorting';
+export type {
+  ISortingAlgorithms,
+  MutableSequence
+} from './algorithms/sorting';
 export * from './combinators';
