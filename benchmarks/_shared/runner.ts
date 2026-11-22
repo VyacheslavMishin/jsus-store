@@ -484,6 +484,8 @@ export async function runSuite(suite: BenchSuite): Promise<readonly BenchResult[
     let gcTriggered = false;
     if (hasGc) {
       const allocIters = benchCase.allocIterations ?? defaultAllocIters;
+      const warmAllocIters = allocIters < 4_000 ? allocIters : 4_000;
+      benchCase.runAlloc(warmAllocIters).finishGcCheck();
       const sample = benchCase.runAlloc(allocIters);
       await yieldEventLoop();
       const gcTimes = sample.finishGcCheck();

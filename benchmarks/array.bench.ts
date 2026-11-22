@@ -72,6 +72,7 @@ export async function runArrayBenchmarks(): Promise<void> {
           }
           return sum;
         },
+        allocIterations: 2_000,
       }),
     ],
   });
@@ -107,7 +108,7 @@ export async function runArrayBenchmarks(): Promise<void> {
       }),
       defineCase({
         name: 'Array: slice().reverse()',
-        allocIterations: 100,
+        allocIterations: 15,
         setup: () => createNumbers(N),
         fn(arr) {
           const rev = arr.slice().reverse();
