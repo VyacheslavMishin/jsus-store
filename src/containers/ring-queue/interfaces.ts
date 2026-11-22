@@ -68,6 +68,13 @@ export interface IStdRingQueue<T> extends Iterable<T>, IExtendable<T> {
   at(index: number): T | undefined;
 
   /**
+   * Returns the element at logical `index` in O(1) time without bounds checking or negative index resolution.
+   * @remarks Caller must guarantee `0 <= index < length` and that `index` is an integer.
+   */
+  unsafeAt(index: number): T;
+
+
+  /**
    * Appends one or more elements to the back of the queue in amortized O(1) time.
    * @throws {RangeError} If appending exceeds `maxCapacity`.
    * @returns `this` for fluent chaining.

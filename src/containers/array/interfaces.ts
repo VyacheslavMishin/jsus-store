@@ -22,6 +22,12 @@ export interface IStdArray<T> extends Iterable<T>, IExtendable<T> {
   at(index: number): T | undefined;
 
   /**
+   * Returns the element at `index` in O(1) time without bounds checking or negative index resolution.
+   * @remarks Caller must guarantee `0 <= index < length` and that `index` is an integer.
+   */
+  unsafeAt(index: number): T;
+
+  /**
    * Appends one or more elements to the end of the array in amortized O(1) time.
    * @returns `this` for fluent chaining.
    */

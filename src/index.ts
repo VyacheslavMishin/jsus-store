@@ -12,7 +12,7 @@ export {
   reverseComparator,
   nthElement,
   partialSort,
-  partition,
+  partition as inPlacePartition,
   sort
 } from './algorithms/sorting';
 export type {

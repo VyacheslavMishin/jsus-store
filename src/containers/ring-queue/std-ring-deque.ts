@@ -97,8 +97,15 @@ export class StdRingDeque<T> implements IStdRingDeque<T>, IRingBufferView<T> {
   }
 
   at(index: number): T | undefined {
+    if ((index | 0) === index && index >= 0 && index < this._size) {
+      return this._buffer[(this._head + index) & this._mask];
+    }
     const targetIndex = this._resolveIndex(index);
     return targetIndex !== -1 ? this._buffer[(this._head + targetIndex) & this._mask] : undefined;
+  }
+
+  unsafeAt(index: number): T {
+    return this._buffer[(this._head + index) & this._mask];
   }
 
   pushBack(...items: T[]): this {

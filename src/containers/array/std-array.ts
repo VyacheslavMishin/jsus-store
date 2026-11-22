@@ -46,8 +46,16 @@ export class StdArray<T> implements IStdArray<T> {
   }
 
   at(index: number): T | undefined {
+    const buf = this._buffer;
+    if ((index | 0) === index && index >= 0 && index < buf.length) {
+      return buf[index];
+    }
     const targetIndex = this._resolveIndex(index);
-    return targetIndex !== -1 ? this._buffer[targetIndex] : undefined;
+    return targetIndex !== -1 ? buf[targetIndex] : undefined;
+  }
+
+  unsafeAt(index: number): T {
+    return this._buffer[index];
   }
 
   get front(): T | undefined {
@@ -260,14 +268,11 @@ export class StdArray<T> implements IStdArray<T> {
   }
 
   private _resolveIndex(index: number): number {
-    if (Number.isNaN(index)) {
-      return -1;
-    }
-
-    const intIndex = Math.trunc(index) + 0;
+    const intIndex = Math.trunc(index);
     const len = this._buffer.length;
     const targetIndex = intIndex >= 0 ? intIndex : len + intIndex;
 
     return targetIndex >= 0 && targetIndex < len ? targetIndex : -1;
   }
+
 }
