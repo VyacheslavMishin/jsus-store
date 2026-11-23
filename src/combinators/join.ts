@@ -2,14 +2,13 @@ import { IteratorKind } from '../core';
 import type { IForwardIterator, IteratorStep } from '../core';
 import { StdLazyPipeline } from '../pipeline';
 import type { ILazyPipeline } from '../pipeline';
-import { StdArray } from '../containers/array';
 import { StdMap } from '../containers/map';
 import type { CombinatorSource } from './types';
 import { toLazyPipeline } from './source-adapter';
 
 /**
  * Zero-allocation forward iterator performing a 1-to-many hash join (`inner` or `left`)
- * between a lazy left stream and an indexed `StdMap<K, StdArray<R>>` built from the right source.
+ * between a lazy left stream and an indexed `StdMap<K, R[]>` built from the right source.
  */
 export class HashJoinIterator<L, R, K, Out> implements IForwardIterator<Out> {
   readonly kind = IteratorKind.Forward;
@@ -19,10 +18,10 @@ export class HashJoinIterator<L, R, K, Out> implements IForwardIterator<Out> {
   private readonly _rightKeyFn: (right: R) => K;
   private readonly _resultFn: (left: L, right: R) => Out;
   private readonly _isLeftJoin: boolean;
-  private readonly _indexMap: StdMap<K, StdArray<R>>;
+  private readonly _indexMap: StdMap<K, R[]>;
   private _isIndexed: boolean;
   private _currentLeft: L;
-  private _currentBucket: StdArray<R> | null;
+  private _currentBucket: R[] | null;
   private _bucketCursor: number;
   private _index: number;
   private _isDone: boolean;
@@ -42,7 +41,7 @@ export class HashJoinIterator<L, R, K, Out> implements IForwardIterator<Out> {
     this._rightKeyFn = rightKeyFn;
     this._resultFn = resultFn;
     this._isLeftJoin = isLeftJoin;
-    this._indexMap = new StdMap<K, StdArray<R>>();
+    this._indexMap = new StdMap<K, R[]>();
     this._isIndexed = false;
     this._currentLeft = undefined as unknown as L;
     this._currentBucket = null;
@@ -86,41 +85,57 @@ export class HashJoinIterator<L, R, K, Out> implements IForwardIterator<Out> {
       this._buildIndex();
     }
 
-    while (true) {
-      if (this._currentBucket !== null) {
-        if (this._bucketCursor < this._currentBucket.length) {
-          const rightItem = this._currentBucket.at(this._bucketCursor) as R;
-          this._bucketCursor++;
-          this._index++;
-          this._stepResult.value = this._resultFn(this._currentLeft, rightItem);
-          this._stepResult.done = false;
-          return this._stepResult as IteratorStep<Out>;
-        }
+    const currentBucket = this._currentBucket;
+    if (currentBucket !== null) {
+      const currentLeft = this._currentLeft;
+      const cursor = this._bucketCursor;
+      const rightItem = currentBucket[cursor];
+      const nextCursor = cursor + 1;
+
+      if (nextCursor < currentBucket.length) {
+        this._bucketCursor = nextCursor;
+      } else {
         this._currentBucket = null;
+        this._currentLeft = undefined as unknown as L;
         this._bucketCursor = 0;
       }
 
-      const leftStep = this._leftSource.next();
+      this._index++;
+      this._stepResult.value = this._resultFn(currentLeft, rightItem);
+      this._stepResult.done = false;
+      return this._stepResult as IteratorStep<Out>;
+    }
+
+    const leftSource = this._leftSource;
+    const leftKeyFn = this._leftKeyFn;
+    const indexMap = this._indexMap;
+    const isLeftJoin = this._isLeftJoin;
+
+    while (true) {
+      const leftStep = leftSource.next();
       if (leftStep.done) {
         this._isDone = true;
         return this._returnDone();
       }
 
       const leftItem = leftStep.value;
-      const key = this._leftKeyFn(leftItem);
-      const bucket = this._indexMap.get(key);
+      const key = leftKeyFn(leftItem);
+      const bucket = indexMap.get(key);
 
-      if (bucket !== undefined && bucket.length > 0) {
-        this._currentLeft = leftItem;
-        this._currentBucket = bucket;
-        this._bucketCursor = 1;
+      if (bucket !== undefined) {
+        if (bucket.length > 1) {
+          this._currentLeft = leftItem;
+          this._currentBucket = bucket;
+          this._bucketCursor = 1;
+        }
+
         this._index++;
-        this._stepResult.value = this._resultFn(leftItem, bucket.at(0) as R);
+        this._stepResult.value = this._resultFn(leftItem, bucket[0]);
         this._stepResult.done = false;
         return this._stepResult as IteratorStep<Out>;
       }
 
-      if (this._isLeftJoin) {
+      if (isLeftJoin) {
         this._index++;
         this._stepResult.value = this._resultFn(leftItem, undefined as unknown as R);
         this._stepResult.done = false;
@@ -134,22 +149,25 @@ export class HashJoinIterator<L, R, K, Out> implements IForwardIterator<Out> {
   }
 
   private _buildIndex(): void {
+    const rightSource = this._rightSource;
+    const rightKeyFn = this._rightKeyFn;
+    const indexMap = this._indexMap;
+
     while (true) {
-      const step = this._rightSource.next();
+      const step = rightSource.next();
       if (step.done) {
         break;
       }
 
       const rightItem = step.value;
-      const key = this._rightKeyFn(rightItem);
-      let bucket = this._indexMap.get(key);
+      const key = rightKeyFn(rightItem);
+      const bucket = indexMap.get(key);
 
       if (bucket === undefined) {
-        bucket = new StdArray<R>();
-        this._indexMap.set(key, bucket);
+        indexMap.set(key, [rightItem]);
+      } else {
+        bucket.push(rightItem);
       }
-
-      bucket.push(rightItem);
     }
 
     this._isIndexed = true;
@@ -167,7 +185,7 @@ export class HashJoinIterator<L, R, K, Out> implements IForwardIterator<Out> {
 
 /**
  * Lazily performs a 1-to-many relational inner join between `left` and `right` sources
- * using a `StdMap<K, StdArray<R>>` hash index built on first iteration.
+ * using a `StdMap<K, R[]>` hash index built on first iteration.
  * Downgrades iterator capabilities to `IForwardIterator`.
  */
 export function innerJoin<L, R, K, Out>(
