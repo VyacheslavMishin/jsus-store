@@ -28,6 +28,13 @@ export interface IStdArray<T> extends Iterable<T>, IExtendable<T> {
   unsafeAt(index: number): T;
 
   /**
+   * Writes `value` at `index` in O(1) time without bounds checking or negative index resolution.
+   * @remarks Caller must guarantee `0 <= index <= length` and that `index` is an integer.
+   * Writing at `index === length` appends to the end without creating sparse holes.
+   */
+  unsafeSet(index: number, value: T): void;
+
+  /**
    * Appends one or more elements to the end of the array in amortized O(1) time.
    * @returns `this` for fluent chaining.
    */
@@ -37,6 +44,12 @@ export interface IStdArray<T> extends Iterable<T>, IExtendable<T> {
    * Removes and returns the last element in O(1) time, or `undefined` if empty.
    */
   pop(): T | undefined;
+
+  /**
+   * Truncates the array to `newLength` elements in O(1) time if `0 <= newLength < length`.
+   * Ignores negative, non-finite, or non-shrinking values so no sparse holes are introduced.
+   */
+  truncate(newLength: number): void;
 
   /**
    * Inserts `item` at `index` in O(N) time, shifting subsequent elements right.

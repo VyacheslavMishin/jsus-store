@@ -58,6 +58,10 @@ export class StdArray<T> implements IStdArray<T> {
     return this._buffer[index];
   }
 
+  unsafeSet(index: number, value: T): void {
+    this._buffer[index] = value;
+  }
+
   get front(): T | undefined {
     return this._buffer.length > 0 ? this._buffer[0] : undefined;
   }
@@ -77,6 +81,17 @@ export class StdArray<T> implements IStdArray<T> {
 
   pop(): T | undefined {
     return this._buffer.pop();
+  }
+
+  truncate(newLength: number): void {
+    if (!Number.isFinite(newLength) || newLength < 0) {
+      return;
+    }
+
+    const targetLength = Math.trunc(newLength);
+    if (targetLength < this._buffer.length) {
+      this._buffer.length = targetLength;
+    }
   }
 
   erase(index: number): T | undefined {
@@ -274,5 +289,4 @@ export class StdArray<T> implements IStdArray<T> {
 
     return targetIndex >= 0 && targetIndex < len ? targetIndex : -1;
   }
-
 }

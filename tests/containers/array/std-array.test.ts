@@ -58,6 +58,7 @@ describe('StdArray', () => {
       expect(StdArray.isNullOrEmpty(filledArr)).toBe(false);
     });
   });
+
   describe('Element access and index resolution', () => {
     it('accesses elements via positive and negative indices in at()', () => {
       const arr = StdArray.of('a', 'b', 'c', 'd');
@@ -129,6 +130,7 @@ describe('StdArray', () => {
       expect(arr.at(Number.NEGATIVE_INFINITY)).toBeUndefined();
     });
   });
+
   describe('Mutations and Fluent API', () => {
     it('supports chained push() calls and handles empty push()', () => {
       const arr = new StdArray<number>();
@@ -146,6 +148,49 @@ describe('StdArray', () => {
       expect(arr.pop()).toBe('a');
       expect(arr.isEmpty).toBe(true);
       expect(arr.pop()).toBeUndefined();
+    });
+
+    it('overwrites existing elements and appends sequentially via unsafeSet()', () => {
+      const arr = StdArray.of(1, 2, 3);
+
+      arr.unsafeSet(0, 10);
+      arr.unsafeSet(2, 30);
+      expect(arr.length).toBe(3);
+      expect(arr.toArray()).toEqual([10, 2, 30]);
+
+      // Appending at index === length without holes
+      arr.unsafeSet(3, 40);
+      expect(arr.length).toBe(4);
+      expect(arr.unsafeAt(3)).toBe(40);
+      expect(arr.toArray()).toEqual([10, 2, 30, 40]);
+    });
+
+    it('truncates length safely and ignores invalid or non-shrinking values', () => {
+      const arr = StdArray.of('a', 'b', 'c', 'd', 'e');
+
+      // Ignores non-shrinking and invalid values
+      arr.truncate(5);
+      arr.truncate(10);
+      arr.truncate(-1);
+      arr.truncate(-0.5);
+      arr.truncate(Number.NaN);
+      arr.truncate(Number.POSITIVE_INFINITY);
+      arr.truncate(Number.NEGATIVE_INFINITY);
+      expect(arr.toArray()).toEqual(['a', 'b', 'c', 'd', 'e']);
+
+      // Truncates integer and fractional shrinking bounds
+      arr.truncate(3);
+      expect(arr.length).toBe(3);
+      expect(arr.back).toBe('c');
+      expect(arr.toArray()).toEqual(['a', 'b', 'c']);
+
+      arr.truncate(1.9);
+      expect(arr.length).toBe(1);
+      expect(arr.toArray()).toEqual(['a']);
+
+      arr.truncate(-0);
+      expect(arr.length).toBe(0);
+      expect(arr.isEmpty).toBe(true);
     });
 
     it('inserts elements at positive, negative, and clamped out-of-bounds indices', () => {
@@ -191,6 +236,7 @@ describe('StdArray', () => {
       expect(arr.back).toBeUndefined();
     });
   });
+
   describe('Transactional extend and representation', () => {
     it('appends items from an iterable via extend() and returns this', () => {
       const arr = StdArray.of(1, 2);
@@ -199,7 +245,6 @@ describe('StdArray', () => {
       expect(returned).toBe(arr);
       expect(arr.toArray()).toEqual([1, 2, 3, 4]);
     });
-
 
     it('rolls back buffer length atomically if source iterable throws mid-iteration', () => {
       const arr = StdArray.of('initial-1', 'initial-2');
@@ -226,7 +271,6 @@ describe('StdArray', () => {
       expect(JSON.stringify(arr)).toBe('[10,20]');
     });
 
-
     it('formats empty, numeric, and string elements properly in toString() and join()', () => {
       const empty = new StdArray<number>();
       expect(empty.toString()).toBe('StdArray(0) []');
@@ -237,5 +281,4 @@ describe('StdArray', () => {
       expect(mixed.join(' | ')).toBe('1 | two | 3');
     });
   });
-
 });
