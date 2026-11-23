@@ -4,6 +4,7 @@ import { runCacheBenchmarks } from './lru-cache.bench.js';
 import { runPipelineBenchmarks } from './pipeline.bench.js';
 import { runRingDequeBenchmarks } from './ring-deque.bench.js';
 import { runSortingBenchmarks } from './sorting.bench.js';
+import {runCombinatorsBenchmarks} from "./combinators.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -16,6 +17,7 @@ const MODULES: readonly BenchModule[] = [
   { id: 'pipeline', run: runPipelineBenchmarks },
   { id: 'sorting', run: runSortingBenchmarks },
   { id: 'lru-cache', run: runCacheBenchmarks },
+  { id: 'combinators', run: runCombinatorsBenchmarks },
 ];
 
 function parseFilter(args: readonly string[]): readonly string[] | undefined {
