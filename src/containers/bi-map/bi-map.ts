@@ -22,6 +22,8 @@ import {
 } from './iterators';
 import type { IBiMapListView, IBiMapNode } from './iterators';
 
+const MAX_FREE_NODES = 4096;
+
 const enum UndoOp {
   Added = 0,
   UpdatedValue = 1,
@@ -36,6 +38,10 @@ const enum UndoOp {
  * for O(1) lookup in both directions, O(1) bidirectional traversal, and O(1) reordering.
  */
 export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
+  /** @internal */
+  private _freeList: IBiMapNode<K, V> | null;
+  /** @internal */
+  private _freeCount: number;
   private readonly _forward: Map<K, IBiMapNode<K, V>>;
   private readonly _backward: Map<V, IBiMapNode<K, V>>;
   /** @internal */
@@ -47,6 +53,8 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
   private _inverse: IBiMap<V, K> | null;
 
   constructor(iterable?: Iterable<readonly [K, V]>) {
+    this._freeList = null;
+    this._freeCount = 0;
     this._forward = new Map<K, IBiMapNode<K, V>>();
     this._backward = new Map<V, IBiMapNode<K, V>>();
     this._head = null;
@@ -136,6 +144,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
       this._forward.delete(existingByVal.key);
       this._backward.delete(value);
       this._unlinkNode(existingByVal);
+      this._freeNode(existingByVal);
       this._size--;
     }
 
@@ -146,7 +155,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
       return this;
     }
 
-    const node = _createNode(key, value);
+    const node = this._allocNode(key, value);
     this._forward.set(key, node);
     this._backward.set(value, node);
     this._appendNode(node);
@@ -159,13 +168,14 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
       return false;
     }
 
-    const node = _createNode(key, value);
+    const node = this._allocNode(key, value);
     this._forward.set(key, node);
     this._backward.set(value, node);
     this._appendNode(node);
     this._size++;
     return true;
   }
+
 
   delete(key: K): boolean {
     const node = this._forward.get(key);
@@ -176,6 +186,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     this._forward.delete(key);
     this._backward.delete(node.value);
     this._unlinkNode(node);
+    this._freeNode(node);
     this._size--;
     return true;
   }
@@ -189,6 +200,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     this._forward.delete(node.key);
     this._backward.delete(value);
     this._unlinkNode(node);
+    this._freeNode(node);
     this._size--;
     return true;
   }
@@ -203,6 +215,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     this._forward.delete(head.key);
     this._backward.delete(head.value);
     this._unlinkNode(head);
+    this._freeNode(head);
     this._size--;
     return entry;
   }
@@ -217,9 +230,11 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     this._forward.delete(tail.key);
     this._backward.delete(tail.value);
     this._unlinkNode(tail);
+    this._freeNode(tail);
     this._size--;
     return entry;
   }
+
 
   moveToFront(key: K): boolean {
     const node = this._forward.get(key);
@@ -253,8 +268,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     let curr = this._head;
     while (curr !== null) {
       const next = curr.next;
-      curr.prev = null;
-      curr.next = null;
+      this._freeNode(curr);
       curr = next;
     }
 
@@ -296,7 +310,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
           this._backward.set(value, existingByKey);
           undoLog.push(UndoOp.UpdatedValue, existingByKey, oldValue);
         } else {
-          const node = _createNode(key, value);
+          const node = this._allocNode(key, value);
           this._forward.set(key, node);
           this._backward.set(value, node);
           this._appendNode(node);
@@ -309,8 +323,15 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
       throw err;
     }
 
+    for (let i = 0; i < undoLog.length; i += 3) {
+      if (undoLog[i] === UndoOp.Removed) {
+        this._freeNode(undoLog[i + 1] as IBiMapNode<K, V>);
+      }
+    }
+
     return this;
   }
+
 
   bidirIter(): IBidirectionalIterator<[K, V]> {
     return new BiMapEntryIterator<K, V>(this);
@@ -465,8 +486,18 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
   }
 
   static isBiMap<K = unknown, V = unknown>(value: unknown): value is IBiMap<K, V> {
-    return value instanceof BiMap || value instanceof BiMapInverseView;
+    if (typeof value !== 'object' || value === null) {
+      return false;
+    }
+    const candidate = value as IBiMap<K, V>;
+    return (
+      typeof candidate.getKey === 'function' &&
+      typeof candidate.hasValue === 'function' &&
+      typeof candidate.deleteByValue === 'function' &&
+      candidate.inverse !== undefined
+    );
   }
+
 
   static isNullOrEmpty<K, V>(value: IBiMap<K, V> | null | undefined): value is null | undefined;
   static isNullOrEmpty(value: unknown): value is null | undefined;
@@ -474,6 +505,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     return !BiMap.isBiMap(value) || value.isEmpty;
   }
 
+  /** @internal */
   /** @internal */
   _setInverse(value: V, key: K): void {
     const existingByVal = this._backward.get(value);
@@ -487,6 +519,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
       this._forward.delete(key);
       this._backward.delete(existingByKey.value);
       this._unlinkNode(existingByKey);
+      this._freeNode(existingByKey);
       this._size--;
     }
 
@@ -497,7 +530,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
       return;
     }
 
-    const node = _createNode(key, value);
+    const node = this._allocNode(key, value);
     this._forward.set(key, node);
     this._backward.set(value, node);
     this._appendNode(node);
@@ -510,7 +543,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
       return false;
     }
 
-    const node = _createNode(key, value);
+    const node = this._allocNode(key, value);
     this._forward.set(key, node);
     this._backward.set(value, node);
     this._appendNode(node);
@@ -529,6 +562,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     this._forward.delete(head.key);
     this._backward.delete(head.value);
     this._unlinkNode(head);
+    this._freeNode(head);
     this._size--;
     return entry;
   }
@@ -544,6 +578,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     this._forward.delete(tail.key);
     this._backward.delete(tail.value);
     this._unlinkNode(tail);
+    this._freeNode(tail);
     this._size--;
     return entry;
   }
@@ -579,6 +614,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
   }
 
   /** @internal */
+  /** @internal */
   _extendInverse(source: Iterable<readonly [V, K]>): void {
     const undoLog: unknown[] = [];
 
@@ -610,7 +646,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
           this._forward.set(key, existingByVal);
           undoLog.push(UndoOp.UpdatedKey, existingByVal, oldKey);
         } else {
-          const node = _createNode(key, value);
+          const node = this._allocNode(key, value);
           this._forward.set(key, node);
           this._backward.set(value, node);
           this._appendNode(node);
@@ -621,6 +657,12 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     } catch (err) {
       this._rollbackUndoLog(undoLog);
       throw err;
+    }
+
+    for (let i = 0; i < undoLog.length; i += 3) {
+      if (undoLog[i] === UndoOp.Removed) {
+        this._freeNode(undoLog[i + 1] as IBiMapNode<K, V>);
+      }
     }
   }
 
@@ -633,6 +675,7 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
         this._forward.delete(node.key);
         this._backward.delete(node.value);
         this._unlinkNode(node);
+        this._freeNode(node);
         this._size--;
       } else if (op === UndoOp.UpdatedValue) {
         const oldValue = undoLog[i + 2] as V;
@@ -719,6 +762,40 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     node.prev = null;
     node.next = null;
   }
+
+  private _allocNode(key: K, value: V): IBiMapNode<K, V> {
+    const node = this._freeList;
+    if (node !== null) {
+      this._freeList = node.next;
+      this._freeCount--;
+      node.key = key;
+      node.value = value;
+      node.next = null;
+      node.prev = null;
+      return node;
+    }
+    return {
+      key,
+      value,
+      next: null,
+      prev: null
+    };
+  }
+
+  private _freeNode(node: IBiMapNode<K, V>): void {
+    node.key = undefined as unknown as K;
+    node.value = undefined as unknown as V;
+    node.prev = null;
+
+    if (this._freeCount < MAX_FREE_NODES) {
+      node.next = this._freeList;
+      this._freeList = node;
+      this._freeCount++;
+    } else {
+      node.next = null;
+    }
+  }
+
 }
 
 /**
@@ -954,18 +1031,6 @@ class BiMapInverseView<K, V> implements IBiMap<V, K> {
 }
 
 /**
- * Allocates a monomorphic doubly-linked list node with a fixed 4-field shape for V8 hidden class stability.
- */
-function _createNode<K, V>(key: K, value: V): IBiMapNode<K, V> {
-  return {
-    key,
-    value,
-    next: null,
-    prev: null
-  };
-}
-
-/**
  * Normalizes slice bounds and constructs a lazy slice pipeline over a bidirectional entry iterator.
  */
 function _createSlicePipeline<T>(
@@ -1004,4 +1069,5 @@ function _createSlicePipeline<T>(
     operators,
     false
   );
+
 }
