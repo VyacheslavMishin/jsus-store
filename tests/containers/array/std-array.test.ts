@@ -68,6 +68,32 @@ describe('StdArray', () => {
       expect(arr.at(-4)).toBe('a');
     });
 
+    it('accesses elements directly via unsafeAt() across valid indices', () => {
+      const expected = ['a', 'b', 'c', 'd'];
+      const arr = StdArray.of('a', 'b', 'c', 'd');
+
+      for (let i = 0; i < expected.length; i++) {
+        expect(arr.unsafeAt(i)).toBe(expected[i]);
+        expect(arr.unsafeAt(i)).toBe(arr.at(i));
+      }
+    });
+
+    it('keeps unsafeAt() consistent after push, pop, and clear', () => {
+      const arr = StdArray.of(10, 20, 30);
+
+      arr.push(40);
+      expect(arr.unsafeAt(3)).toBe(40);
+
+      arr.pop();
+      expect(arr.unsafeAt(2)).toBe(30);
+
+      arr.clear();
+      arr.push(99);
+      arr.push(100);
+      expect(arr.unsafeAt(0)).toBe(99);
+      expect(arr.unsafeAt(1)).toBe(100);
+    });
+
     it('exposes front and back getters accurately', () => {
       const single = StdArray.of(42);
       expect(single.front).toBe(42);
@@ -85,6 +111,8 @@ describe('StdArray', () => {
       expect(arr.at(100)).toBeUndefined();
       expect(arr.at(-4)).toBeUndefined();
       expect(arr.at(-100)).toBeUndefined();
+      expect(arr.at(2 ** 32)).toBeUndefined();
+      expect(arr.at(-(2 ** 32))).toBeUndefined();
     });
 
     it('truncates fractional indices and handles edge numeric values safely', () => {
@@ -93,6 +121,7 @@ describe('StdArray', () => {
       expect(arr.at(0.9)).toBe('first');
       expect(arr.at(1.1)).toBe('second');
       expect(arr.at(-1.9)).toBe('third');
+      expect(arr.at(-0.5)).toBe('first');
       expect(arr.at(-0)).toBe('first');
 
       expect(arr.at(Number.NaN)).toBeUndefined();
