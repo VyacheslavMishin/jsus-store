@@ -6,6 +6,7 @@ export * from './containers/string';
 export * from './containers/map';
 export * from './containers/set';
 export * from './containers/cache';
+export * from './containers/bi-map';
 export * from './algorithms/binary-search';
 export {
   defaultComparator,
