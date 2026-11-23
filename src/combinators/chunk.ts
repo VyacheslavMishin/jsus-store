@@ -44,7 +44,6 @@ export class ChunkIterator<T> implements IForwardIterator<StdArray<T>> {
 
   reset(): void {
     this._source.reset();
-    this._buffer.clear();
     this._index = 0;
     this._isDone = false;
     this._stepResult.value = undefined;
@@ -56,30 +55,79 @@ export class ChunkIterator<T> implements IForwardIterator<StdArray<T>> {
       return this._returnDone();
     }
 
-    this._buffer.clear();
+    const buf = this._buffer;
+    const chunkSize = this._chunkSize;
+    if (buf.length < chunkSize) {
+      return this._nextFill();
+    }
 
-    while (this._buffer.length < this._chunkSize) {
-      const step = this._source.next();
+    const source = this._source;
+    let count = 0;
+
+    while (count < chunkSize) {
+      const step = source.next();
       if (step.done) {
         this._isDone = true;
         break;
       }
-      this._buffer.push(step.value);
+
+      buf.unsafeSet(count, step.value);
+      count++;
     }
 
-    if (this._buffer.length === 0) {
-      this._isDone = true;
-      return this._returnDone();
+    if (count < chunkSize) {
+      if (count === 0) {
+        return this._returnDone();
+      }
+      buf.truncate(count);
     }
 
     this._index++;
-    this._stepResult.value = this._buffer;
+    this._stepResult.value = buf;
     this._stepResult.done = false;
     return this._stepResult as IteratorStep<StdArray<T>>;
   }
 
   [Symbol.iterator](): Iterator<StdArray<T>> {
     return this;
+  }
+
+  private _nextFill(): IteratorStep<StdArray<T>> {
+    const buf = this._buffer;
+    const chunkSize = this._chunkSize;
+    const source = this._source;
+    const prevLen = buf.length;
+    let count = 0;
+
+    while (count < chunkSize) {
+      const step = source.next();
+      if (step.done) {
+        this._isDone = true;
+        break;
+      }
+
+      if (count < prevLen) {
+        buf.unsafeSet(count, step.value);
+      } else {
+        buf.push(step.value);
+      }
+
+      count++;
+    }
+
+    if (count === 0) {
+      this._isDone = true;
+      return this._returnDone();
+    }
+
+    if (count < prevLen) {
+      buf.truncate(count);
+    }
+
+    this._index++;
+    this._stepResult.value = buf;
+    this._stepResult.done = false;
+    return this._stepResult as IteratorStep<StdArray<T>>;
   }
 
   private _returnDone(): IteratorStep<StdArray<T>> {
