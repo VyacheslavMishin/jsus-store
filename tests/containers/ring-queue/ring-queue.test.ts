@@ -42,7 +42,7 @@ describe('StdRingDeque', () => {
     });
   });
 
-  describe('FIFO & Deque operations (pushBack, pushFront, popFront, popBack, at)', () => {
+  describe('FIFO & Deque operations (pushBack, pushFront, popFront, popBack, at, unsafeAt)', () => {
     it('supports pushBack and popFront in FIFO order', () => {
       const queue: IStdRingQueue<string> = new StdRingDeque<string>();
 
@@ -87,12 +87,54 @@ describe('StdRingDeque', () => {
       expect(deque.at(-1)).toBe('d');
       expect(deque.at(-4)).toBe('a');
       expect(deque.at(1.9)).toBe('b');
+      expect(deque.at(-1.9)).toBe('d');
+      expect(deque.at(-0.5)).toBe('a');
       expect(deque.at(-0)).toBe('a');
 
       expect(deque.at(4)).toBeUndefined();
       expect(deque.at(-5)).toBeUndefined();
       expect(deque.at(Number.NaN)).toBeUndefined();
       expect(deque.at(Number.POSITIVE_INFINITY)).toBeUndefined();
+      expect(deque.at(Number.NEGATIVE_INFINITY)).toBeUndefined();
+    });
+
+    it('accesses elements directly via unsafeAt() across linear and wrapped states', () => {
+      const deque = new StdRingDeque<string>({ initialCapacity: 4 });
+      deque.pushBack('a', 'b', 'c');
+
+      for (let i = 0; i < deque.length; i++) {
+        expect(deque.unsafeAt(i)).toBe(deque.at(i));
+      }
+
+      deque.popFront();
+      deque.popFront();
+      deque.pushBack('d', 'e', 'f'); // Wrapped logical: ['c', 'd', 'e', 'f']
+
+      const expected = ['c', 'd', 'e', 'f'];
+      for (let i = 0; i < expected.length; i++) {
+        expect(deque.unsafeAt(i)).toBe(expected[i]);
+        expect(deque.unsafeAt(i)).toBe(deque.at(i));
+      }
+    });
+
+    it('keeps unsafeAt() consistent after pushFront, popBack, and dynamic resize', () => {
+      const deque = new StdRingDeque<number>({ initialCapacity: 4 });
+      deque.pushBack(10, 20, 30, 40);
+      deque.popFront(); // [20, 30, 40], _head = 1
+      deque.pushFront(5); // [5, 20, 30, 40], _head = 0
+      deque.pushFront(1); // Triggers resize to 8 with wrap-around
+
+      expect(deque.capacity).toBe(8);
+      const expected = [1, 5, 20, 30, 40];
+      for (let i = 0; i < expected.length; i++) {
+        expect(deque.unsafeAt(i)).toBe(expected[i]);
+      }
+
+      deque.popFront();
+      deque.popBack();
+      expect(deque.unsafeAt(0)).toBe(5);
+      expect(deque.unsafeAt(1)).toBe(20);
+      expect(deque.unsafeAt(2)).toBe(30);
     });
 
     it('grows dynamically without losing element order across wrapped segments', () => {
