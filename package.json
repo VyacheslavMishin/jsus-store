@@ -64,6 +64,11 @@
       "import": "./dist/containers/bi-map/index.js",
       "require": "./dist/containers/bi-map/index.cjs"
     },
+    "./multi-map": {
+      "types": "./dist/containers/multi-map/index.d.ts",
+      "import": "./dist/containers/multi-map/index.js",
+      "require": "./dist/containers/multi-map/index.cjs"
+    },
     "./binary-search": {
       "types": "./dist/algorithms/binary-search/index.d.ts",
       "import": "./dist/algorithms/binary-search/index.js",
