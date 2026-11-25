@@ -156,6 +156,22 @@ export class MultiMap<K, V> implements IMultiMap<K, V>, IMultiMapView<K, V> {
   setAll(key: K, values: Iterable<V>): this {
     let bucket = this._buckets.get(key);
 
+    if (Array.isArray(values)) {
+      for (let i = 0, len = values.length; i < len; i++) {
+        if (bucket === undefined) {
+          bucket = this._allocBucket(key);
+          this._buckets.set(key, bucket);
+          this._appendBucket(bucket);
+        }
+
+        const added = this._addToBucket(bucket, values[i] as V);
+        if (added !== null) {
+          this._size++;
+        }
+      }
+      return this;
+    }
+
     for (const value of values) {
       if (bucket === undefined) {
         bucket = this._allocBucket(key);
@@ -173,54 +189,107 @@ export class MultiMap<K, V> implements IMultiMap<K, V>, IMultiMapView<K, V> {
   }
 
   replace(key: K, values: Iterable<V>): this {
+    if (Array.isArray(values) && values.length === 0) {
+      this.deleteKey(key);
+      return this;
+    }
+
     let tempHead: IMultiMapValueNode<V> | null = null;
     let tempTail: IMultiMapValueNode<V> | null = null;
     let tempCount = 0;
     let tempMap: Map<V, IMultiMapValueNode<V>> | null = null;
 
     try {
-      for (const value of values) {
-        if (tempCount === 0) {
-          const node = this._allocNode(value);
-          tempHead = node;
-          tempTail = node;
-          tempCount = 1;
-        } else if (tempMap === null) {
-          if (tempHead !== null && _sameValueZero(tempHead.value, value)) {
-            continue;
-          }
+      if (Array.isArray(values)) {
+        for (let i = 0, len = values.length; i < len; i++) {
+          const value = values[i] as V;
+          if (tempCount === 0) {
+            const node = this._allocNode(value);
+            tempHead = node;
+            tempTail = node;
+            tempCount = 1;
+          } else if (tempMap === null) {
+            if (tempHead !== null && _sameValueZero(tempHead.value, value)) {
+              continue;
+            }
 
-          const map = this._allocMap();
-          if (tempHead !== null) {
-            map.set(tempHead.value, tempHead);
-          }
+            const map = this._allocMap();
+            if (tempHead !== null) {
+              map.set(tempHead.value, tempHead);
+            }
 
-          const node = this._allocNode(value);
-          map.set(value, node);
-          tempMap = map;
+            const node = this._allocNode(value);
+            map.set(value, node);
+            tempMap = map;
 
-          node.prev = tempTail;
-          node.next = null;
-          if (tempTail !== null) {
-            tempTail.next = node;
-          }
-          tempTail = node;
-          tempCount = 2;
-        } else {
-          if (tempMap.has(value)) {
-            continue;
-          }
+            node.prev = tempTail;
+            node.next = null;
+            if (tempTail !== null) {
+              tempTail.next = node;
+            }
+            tempTail = node;
+            tempCount = 2;
+          } else {
+            if (tempMap.has(value)) {
+              continue;
+            }
 
-          const node = this._allocNode(value);
-          tempMap.set(value, node);
+            const node = this._allocNode(value);
+            tempMap.set(value, node);
 
-          node.prev = tempTail;
-          node.next = null;
-          if (tempTail !== null) {
-            tempTail.next = node;
+            node.prev = tempTail;
+            node.next = null;
+            if (tempTail !== null) {
+              tempTail.next = node;
+            }
+            tempTail = node;
+            tempCount++;
           }
-          tempTail = node;
-          tempCount++;
+        }
+      } else {
+        for (const value of values) {
+          if (tempCount === 0) {
+            const node = this._allocNode(value);
+            tempHead = node;
+            tempTail = node;
+            tempCount = 1;
+          } else if (tempMap === null) {
+            if (tempHead !== null && _sameValueZero(tempHead.value, value)) {
+              continue;
+            }
+
+            const map = this._allocMap();
+            if (tempHead !== null) {
+              map.set(tempHead.value, tempHead);
+            }
+
+            const node = this._allocNode(value);
+            map.set(value, node);
+            tempMap = map;
+
+            node.prev = tempTail;
+            node.next = null;
+            if (tempTail !== null) {
+              tempTail.next = node;
+            }
+            tempTail = node;
+            tempCount = 2;
+          } else {
+            if (tempMap.has(value)) {
+              continue;
+            }
+
+            const node = this._allocNode(value);
+            tempMap.set(value, node);
+
+            node.prev = tempTail;
+            node.next = null;
+            if (tempTail !== null) {
+              tempTail.next = node;
+            }
+            tempTail = node;
+            tempCount++;
+          }
         }
       }
     } catch (err) {
@@ -352,21 +421,42 @@ export class MultiMap<K, V> implements IMultiMap<K, V>, IMultiMapView<K, V> {
     const undoLog: unknown[] = [];
 
     try {
-      for (const entry of source) {
-        const key = entry[0];
-        const value = entry[1];
+      if (Array.isArray(source)) {
+        for (let i = 0, len = source.length; i < len; i++) {
+          const entry = source[i] as readonly [K, V];
+          const key = entry[0];
+          const value = entry[1];
 
-        let bucket = this._buckets.get(key);
-        if (bucket === undefined) {
-          bucket = this._allocBucket(key);
-          this._buckets.set(key, bucket);
-          this._appendBucket(bucket);
+          let bucket = this._buckets.get(key);
+          if (bucket === undefined) {
+            bucket = this._allocBucket(key);
+            this._buckets.set(key, bucket);
+            this._appendBucket(bucket);
+          }
+
+          const added = this._addToBucket(bucket, value);
+          if (added !== null) {
+            this._size++;
+            undoLog.push(bucket, added);
+          }
         }
+      } else {
+        for (const entry of source) {
+          const key = entry[0];
+          const value = entry[1];
 
-        const added = this._addToBucket(bucket, value);
-        if (added !== null) {
-          this._size++;
-          undoLog.push(bucket, added);
+          let bucket = this._buckets.get(key);
+          if (bucket === undefined) {
+            bucket = this._allocBucket(key);
+            this._buckets.set(key, bucket);
+            this._appendBucket(bucket);
+          }
+
+          const added = this._addToBucket(bucket, value);
+          if (added !== null) {
+            this._size++;
+            undoLog.push(bucket, added);
+          }
         }
       }
     } catch (err) {

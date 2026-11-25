@@ -48,6 +48,7 @@ export class MultiMapEntryIterator<K, V> implements IBidirectionalIterator<[K, V
   private _nodeCursor: IMultiMapValueNode<V> | null;
   private _currentIndex: number;
   private _atTailBoundary: boolean;
+  private _bucketChanged: boolean;
   private readonly _pair: [K, V];
   private readonly _stepResult: { value: [K, V] | undefined; done: boolean };
 
@@ -58,6 +59,7 @@ export class MultiMapEntryIterator<K, V> implements IBidirectionalIterator<[K, V
     this._nodeCursor = headBucket !== null ? headBucket.head : null;
     this._currentIndex = 0;
     this._atTailBoundary = view._size === 0;
+    this._bucketChanged = true;
     this._pair = [undefined as unknown as K, undefined as unknown as V];
     this._stepResult = {
       value: undefined,
@@ -76,6 +78,7 @@ export class MultiMapEntryIterator<K, V> implements IBidirectionalIterator<[K, V
     this._nodeCursor = headBucket !== null ? headBucket.head : null;
     this._currentIndex = 0;
     this._atTailBoundary = view._size === 0;
+    this._bucketChanged = true;
     this._pair[0] = undefined as unknown as K;
     this._pair[1] = undefined as unknown as V;
     this._stepResult.value = undefined;
@@ -83,14 +86,20 @@ export class MultiMapEntryIterator<K, V> implements IBidirectionalIterator<[K, V
   }
 
   next(): IteratorStep<[K, V]> {
-    const bucket = this._bucketCursor;
     const node = this._nodeCursor;
-    if (node === null || bucket === null) {
+    if (node === null) {
       this._atTailBoundary = true;
+      this._bucketChanged = true;
+      this._pair[0] = undefined as unknown as K;
+      this._pair[1] = undefined as unknown as V;
       return this._returnDone();
     }
 
-    this._pair[0] = bucket.key;
+    const bucket = this._bucketCursor as IMultiMapBucket<K, V>;
+    if (this._bucketChanged) {
+      this._pair[0] = bucket.key;
+      this._bucketChanged = false;
+    }
     this._pair[1] = node.value;
 
     const nextNode = node.next;
@@ -100,6 +109,7 @@ export class MultiMapEntryIterator<K, V> implements IBidirectionalIterator<[K, V
       const nextBucket = bucket.nextBucket;
       this._bucketCursor = nextBucket;
       this._nodeCursor = nextBucket !== null ? nextBucket.head : null;
+      this._bucketChanged = true;
     }
 
     this._currentIndex++;
@@ -120,19 +130,20 @@ export class MultiMapEntryIterator<K, V> implements IBidirectionalIterator<[K, V
     let targetBucket: IMultiMapBucket<K, V> | null;
     let targetNode: IMultiMapValueNode<V> | null;
 
-    if (this._nodeCursor === null || this._bucketCursor === null) {
+    if (this._nodeCursor === null) {
       if (!this._atTailBoundary) {
         return this._returnDone();
       }
       targetBucket = view._tailBucket;
       targetNode = targetBucket !== null ? targetBucket.tail : null;
     } else {
+      const bucket = this._bucketCursor as IMultiMapBucket<K, V>;
       const prevNode = this._nodeCursor.prev;
       if (prevNode !== null) {
-        targetBucket = this._bucketCursor;
+        targetBucket = bucket;
         targetNode = prevNode;
       } else {
-        targetBucket = this._bucketCursor.prevBucket;
+        targetBucket = bucket.prevBucket;
         targetNode = targetBucket !== null ? targetBucket.tail : null;
       }
     }
@@ -141,13 +152,17 @@ export class MultiMapEntryIterator<K, V> implements IBidirectionalIterator<[K, V
       return this._returnDone();
     }
 
+    if (this._bucketChanged || targetBucket !== this._bucketCursor) {
+      this._pair[0] = targetBucket.key;
+      this._bucketChanged = false;
+    }
+    this._pair[1] = targetNode.value;
+
     this._bucketCursor = targetBucket;
     this._nodeCursor = targetNode;
     this._currentIndex--;
     this._atTailBoundary = false;
 
-    this._pair[0] = targetBucket.key;
-    this._pair[1] = targetNode.value;
     this._stepResult.value = this._pair;
     this._stepResult.done = false;
     return this._stepResult as IteratorStep<[K, V]>;
@@ -158,8 +173,6 @@ export class MultiMapEntryIterator<K, V> implements IBidirectionalIterator<[K, V
   }
 
   private _returnDone(): IteratorStep<[K, V]> {
-    this._pair[0] = undefined as unknown as K;
-    this._pair[1] = undefined as unknown as V;
     this._stepResult.value = undefined;
     this._stepResult.done = true;
     return this._stepResult as IteratorStep<[K, V]>;
@@ -178,6 +191,7 @@ export class MultiMapReverseEntryIterator<K, V> implements IBidirectionalIterato
   private _nodeCursor: IMultiMapValueNode<V> | null;
   private _currentIndex: number;
   private _atHeadBoundary: boolean;
+  private _bucketChanged: boolean;
   private readonly _pair: [K, V];
   private readonly _stepResult: { value: [K, V] | undefined; done: boolean };
 
@@ -188,6 +202,7 @@ export class MultiMapReverseEntryIterator<K, V> implements IBidirectionalIterato
     this._nodeCursor = tailBucket !== null ? tailBucket.tail : null;
     this._currentIndex = view._size - 1;
     this._atHeadBoundary = view._size === 0;
+    this._bucketChanged = true;
     this._pair = [undefined as unknown as K, undefined as unknown as V];
     this._stepResult = {
       value: undefined,
@@ -206,6 +221,7 @@ export class MultiMapReverseEntryIterator<K, V> implements IBidirectionalIterato
     this._nodeCursor = tailBucket !== null ? tailBucket.tail : null;
     this._currentIndex = view._size - 1;
     this._atHeadBoundary = view._size === 0;
+    this._bucketChanged = true;
     this._pair[0] = undefined as unknown as K;
     this._pair[1] = undefined as unknown as V;
     this._stepResult.value = undefined;
@@ -213,14 +229,20 @@ export class MultiMapReverseEntryIterator<K, V> implements IBidirectionalIterato
   }
 
   next(): IteratorStep<[K, V]> {
-    const bucket = this._bucketCursor;
     const node = this._nodeCursor;
-    if (node === null || bucket === null) {
+    if (node === null) {
       this._atHeadBoundary = true;
+      this._bucketChanged = true;
+      this._pair[0] = undefined as unknown as K;
+      this._pair[1] = undefined as unknown as V;
       return this._returnDone();
     }
 
-    this._pair[0] = bucket.key;
+    const bucket = this._bucketCursor as IMultiMapBucket<K, V>;
+    if (this._bucketChanged) {
+      this._pair[0] = bucket.key;
+      this._bucketChanged = false;
+    }
     this._pair[1] = node.value;
 
     const prevNode = node.prev;
@@ -230,6 +252,7 @@ export class MultiMapReverseEntryIterator<K, V> implements IBidirectionalIterato
       const prevBucket = bucket.prevBucket;
       this._bucketCursor = prevBucket;
       this._nodeCursor = prevBucket !== null ? prevBucket.tail : null;
+      this._bucketChanged = true;
     }
 
     this._currentIndex--;
@@ -250,19 +273,20 @@ export class MultiMapReverseEntryIterator<K, V> implements IBidirectionalIterato
     let targetBucket: IMultiMapBucket<K, V> | null;
     let targetNode: IMultiMapValueNode<V> | null;
 
-    if (this._nodeCursor === null || this._bucketCursor === null) {
+    if (this._nodeCursor === null) {
       if (!this._atHeadBoundary) {
         return this._returnDone();
       }
       targetBucket = view._headBucket;
       targetNode = targetBucket !== null ? targetBucket.head : null;
     } else {
+      const bucket = this._bucketCursor as IMultiMapBucket<K, V>;
       const nextNode = this._nodeCursor.next;
       if (nextNode !== null) {
-        targetBucket = this._bucketCursor;
+        targetBucket = bucket;
         targetNode = nextNode;
       } else {
-        targetBucket = this._bucketCursor.nextBucket;
+        targetBucket = bucket.nextBucket;
         targetNode = targetBucket !== null ? targetBucket.head : null;
       }
     }
@@ -271,13 +295,17 @@ export class MultiMapReverseEntryIterator<K, V> implements IBidirectionalIterato
       return this._returnDone();
     }
 
+    if (this._bucketChanged || targetBucket !== this._bucketCursor) {
+      this._pair[0] = targetBucket.key;
+      this._bucketChanged = false;
+    }
+    this._pair[1] = targetNode.value;
+
     this._bucketCursor = targetBucket;
     this._nodeCursor = targetNode;
     this._currentIndex++;
     this._atHeadBoundary = false;
 
-    this._pair[0] = targetBucket.key;
-    this._pair[1] = targetNode.value;
     this._stepResult.value = this._pair;
     this._stepResult.done = false;
     return this._stepResult as IteratorStep<[K, V]>;
@@ -288,8 +316,6 @@ export class MultiMapReverseEntryIterator<K, V> implements IBidirectionalIterato
   }
 
   private _returnDone(): IteratorStep<[K, V]> {
-    this._pair[0] = undefined as unknown as K;
-    this._pair[1] = undefined as unknown as V;
     this._stepResult.value = undefined;
     this._stepResult.done = true;
     return this._stepResult as IteratorStep<[K, V]>;
@@ -722,9 +748,8 @@ export class MultiMapAllValueIterator<K, V> implements IBidirectionalIterator<V>
   }
 
   next(): IteratorStep<V> {
-    const bucket = this._bucketCursor;
     const node = this._nodeCursor;
-    if (node === null || bucket === null) {
+    if (node === null) {
       this._atTailBoundary = true;
       return this._returnDone();
     }
@@ -736,7 +761,7 @@ export class MultiMapAllValueIterator<K, V> implements IBidirectionalIterator<V>
     if (nextNode !== null) {
       this._nodeCursor = nextNode;
     } else {
-      const nextBucket = bucket.nextBucket;
+      const nextBucket = (this._bucketCursor as IMultiMapBucket<K, V>).nextBucket;
       this._bucketCursor = nextBucket;
       this._nodeCursor = nextBucket !== null ? nextBucket.head : null;
     }
@@ -757,19 +782,20 @@ export class MultiMapAllValueIterator<K, V> implements IBidirectionalIterator<V>
     let targetBucket: IMultiMapBucket<K, V> | null;
     let targetNode: IMultiMapValueNode<V> | null;
 
-    if (this._nodeCursor === null || this._bucketCursor === null) {
+    if (this._nodeCursor === null) {
       if (!this._atTailBoundary) {
         return this._returnDone();
       }
       targetBucket = view._tailBucket;
       targetNode = targetBucket !== null ? targetBucket.tail : null;
     } else {
+      const bucket = this._bucketCursor as IMultiMapBucket<K, V>;
       const prevNode = this._nodeCursor.prev;
       if (prevNode !== null) {
-        targetBucket = this._bucketCursor;
+        targetBucket = bucket;
         targetNode = prevNode;
       } else {
-        targetBucket = this._bucketCursor.prevBucket;
+        targetBucket = bucket.prevBucket;
         targetNode = targetBucket !== null ? targetBucket.tail : null;
       }
     }
@@ -841,9 +867,8 @@ export class MultiMapReverseAllValueIterator<K, V> implements IBidirectionalIter
   }
 
   next(): IteratorStep<V> {
-    const bucket = this._bucketCursor;
     const node = this._nodeCursor;
-    if (node === null || bucket === null) {
+    if (node === null) {
       this._atHeadBoundary = true;
       return this._returnDone();
     }
@@ -855,7 +880,7 @@ export class MultiMapReverseAllValueIterator<K, V> implements IBidirectionalIter
     if (prevNode !== null) {
       this._nodeCursor = prevNode;
     } else {
-      const prevBucket = bucket.prevBucket;
+      const prevBucket = (this._bucketCursor as IMultiMapBucket<K, V>).prevBucket;
       this._bucketCursor = prevBucket;
       this._nodeCursor = prevBucket !== null ? prevBucket.tail : null;
     }
@@ -876,19 +901,20 @@ export class MultiMapReverseAllValueIterator<K, V> implements IBidirectionalIter
     let targetBucket: IMultiMapBucket<K, V> | null;
     let targetNode: IMultiMapValueNode<V> | null;
 
-    if (this._nodeCursor === null || this._bucketCursor === null) {
+    if (this._nodeCursor === null) {
       if (!this._atHeadBoundary) {
         return this._returnDone();
       }
       targetBucket = view._headBucket;
       targetNode = targetBucket !== null ? targetBucket.head : null;
     } else {
+      const bucket = this._bucketCursor as IMultiMapBucket<K, V>;
       const nextNode = this._nodeCursor.next;
       if (nextNode !== null) {
-        targetBucket = this._bucketCursor;
+        targetBucket = bucket;
         targetNode = nextNode;
       } else {
-        targetBucket = this._bucketCursor.nextBucket;
+        targetBucket = bucket.nextBucket;
         targetNode = targetBucket !== null ? targetBucket.head : null;
       }
     }
