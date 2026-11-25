@@ -1,5 +1,11 @@
+// src/combinators/to-lazy-pipeline.ts
 import { IteratorKind } from '../core';
-import type { IForwardIterator, IteratorStep } from '../core';
+import type {
+  IBidirectionalIterator,
+  IForwardIterator,
+  IRandomAccessIterator,
+  IteratorStep
+} from '../core';
 import { StdLazyPipeline } from '../pipeline';
 import type { ILazyPipeline } from '../pipeline';
 import { StdArrayRandomAccessIterator } from '../containers/array';
@@ -97,39 +103,68 @@ function isLazyPipeline<T>(source: unknown): source is ILazyPipeline<T, IForward
  * Normalizes any supported `CombinatorSource<T>` into an `ILazyPipeline` in O(1) time
  * without copying elements, preserving the strongest available iterator capability tier.
  */
+export function toLazyPipeline<T, It extends IForwardIterator<T>>(
+  source: ILazyPipeline<T, It>
+): ILazyPipeline<T, It>;
+export function toLazyPipeline<T>(
+  source: IRandomAccessIterator<T>
+): ILazyPipeline<T, IRandomAccessIterator<T>>;
+export function toLazyPipeline<T>(
+  source: IBidirectionalIterator<T>
+): ILazyPipeline<T, IBidirectionalIterator<T>>;
+export function toLazyPipeline<T>(
+  source: IForwardIterator<T>
+): ILazyPipeline<T, IForwardIterator<T>>;
+export function toLazyPipeline<T>(
+  source: IRandomAccessSource<T>
+): ILazyPipeline<T, IRandomAccessIterator<T>>;
+export function toLazyPipeline<T>(
+  source: IBidirectionalSource<T>
+): ILazyPipeline<T, IBidirectionalIterator<T>>;
+export function toLazyPipeline<T>(
+  source: readonly T[]
+): ILazyPipeline<T, IRandomAccessIterator<T>>;
+export function toLazyPipeline<T>(
+  source: Iterable<T>
+): ILazyPipeline<T, IForwardIterator<T>>;
 export function toLazyPipeline<T, S extends CombinatorSource<T>>(
   source: S
-): ILazyPipeline<T, ResolveIteratorType<T, S>> {
-  type TargetIt = ResolveIteratorType<T, S>;
-
+): ILazyPipeline<T, ResolveIteratorType<T, S> & IForwardIterator<T>>;
+export function toLazyPipeline<T>(
+  source: CombinatorSource<T>
+): ILazyPipeline<T, IForwardIterator<T>> {
   if (source instanceof StdLazyPipeline) {
-    return source as unknown as ILazyPipeline<T, TargetIt>;
+    return source as unknown as ILazyPipeline<T, IForwardIterator<T>>;
   }
 
   if (Array.isArray(source)) {
-    return new StdLazyPipeline<T, TargetIt>(() => new StdArrayRandomAccessIterator<T>(source));
+    return new StdLazyPipeline<T, IForwardIterator<T>>(
+      () => new StdArrayRandomAccessIterator<T>(source)
+    );
   }
 
   if (isRawIterator<T>(source)) {
-    return new StdLazyPipeline<T, TargetIt>(source);
+    return new StdLazyPipeline<T, IForwardIterator<T>>(source);
   }
 
   if (isLazyPipeline<T>(source)) {
-    return source as unknown as ILazyPipeline<T, TargetIt>;
+    return source as unknown as ILazyPipeline<T, IForwardIterator<T>>;
   }
 
   if (typeof source === 'object' && source !== null) {
     if (typeof (source as IRandomAccessSource<T>).randomAccess === 'function') {
       const raSource = source as IRandomAccessSource<T>;
-      return new StdLazyPipeline<T, TargetIt>(() => raSource.randomAccess());
+      return new StdLazyPipeline<T, IForwardIterator<T>>(() => raSource.randomAccess());
     }
 
     if (typeof (source as IBidirectionalSource<T>).bidirIter === 'function') {
       const bidirSource = source as IBidirectionalSource<T>;
-      return new StdLazyPipeline<T, TargetIt>(() => bidirSource.bidirIter());
+      return new StdLazyPipeline<T, IForwardIterator<T>>(() => bidirSource.bidirIter());
     }
   }
 
   const iterable = source as Iterable<T>;
-  return new StdLazyPipeline<T, TargetIt>(() => new NativeIterableForwardIterator<T>(iterable));
+  return new StdLazyPipeline<T, IForwardIterator<T>>(
+    () => new NativeIterableForwardIterator<T>(iterable)
+  );
 }
