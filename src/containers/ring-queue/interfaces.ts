@@ -73,6 +73,12 @@ export interface IStdRingQueue<T> extends Iterable<T>, IExtendable<T> {
    */
   unsafeAt(index: number): T;
 
+  /**
+   * Overwrites the element at logical `index` in O(1) time without bounds checking or negative index resolution.
+   * @remarks Caller must guarantee `0 <= index < length` and that `index` is an integer.
+   */
+  unsafeSet(index: number, value: T): void;
+
 
   /**
    * Appends one or more elements to the back of the queue in amortized O(1) time.

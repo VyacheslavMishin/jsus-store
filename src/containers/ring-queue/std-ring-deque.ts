@@ -108,6 +108,10 @@ export class StdRingDeque<T> implements IStdRingDeque<T>, IRingBufferView<T> {
     return this._buffer[(this._head + index) & this._mask];
   }
 
+  unsafeSet(index: number, value: T): void {
+    this._buffer[(this._head + index) & this._mask] = value;
+  }
+
   pushBack(...items: T[]): this {
     const count = items.length;
     if (count === 0) {
