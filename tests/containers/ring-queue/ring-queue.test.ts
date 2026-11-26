@@ -42,7 +42,7 @@ describe('StdRingDeque', () => {
     });
   });
 
-  describe('FIFO & Deque operations (pushBack, pushFront, popFront, popBack, at, unsafeAt)', () => {
+  describe('FIFO & Deque operations (pushBack, pushFront, popFront, popBack, unsafeSet, at, unsafeAt)', () => {
     it('supports pushBack and popFront in FIFO order', () => {
       const queue: IStdRingQueue<string> = new StdRingDeque<string>();
 
@@ -74,6 +74,53 @@ describe('StdRingDeque', () => {
       expect(deque.popBack()).toBe(2);
       expect(deque.popBack()).toBe(1);
       expect(deque.popBack()).toBeUndefined();
+    });
+
+    it('overwrites elements in-place via unsafeSet() across linear and wrapped states', () => {
+      const deque = new StdRingDeque<string>({ initialCapacity: 4 });
+      deque.pushBack('a', 'b', 'c');
+
+      deque.unsafeSet(1, 'B');
+      expect(deque.length).toBe(3);
+      expect(deque.toArray()).toEqual(['a', 'B', 'c']);
+      expect(deque.unsafeAt(1)).toBe('B');
+
+      deque.popFront();
+      deque.popFront();
+      deque.pushBack('d', 'e', 'f'); // Wrapped logical: ['c', 'd', 'e', 'f'], _head = 2
+
+      deque.unsafeSet(0, 'C');
+      deque.unsafeSet(2, 'E');
+      deque.unsafeSet(3, 'F');
+
+      const expected = ['C', 'd', 'E', 'F'];
+      expect(deque.length).toBe(4);
+      expect(deque.front).toBe('C');
+      expect(deque.back).toBe('F');
+      expect(deque.toArray()).toEqual(expected);
+
+      for (let i = 0; i < expected.length; i++) {
+        expect(deque.unsafeAt(i)).toBe(expected[i]);
+        expect(deque.at(i)).toBe(expected[i]);
+      }
+    });
+
+    it('keeps unsafeSet() consistent via IStdRingQueue and after dynamic resize', () => {
+      const queue: IStdRingQueue<number> = new StdRingDeque<number>({ initialCapacity: 4 });
+      queue.pushBack(10, 20, 30, 40);
+      queue.popFront(); // [20, 30, 40], _head = 1
+      queue.pushBack(50, 60); // Triggers resize to 8: [20, 30, 40, 50, 60]
+
+      expect(queue.capacity).toBe(8);
+
+      queue.unsafeSet(0, 200);
+      queue.unsafeSet(2, 400);
+      queue.unsafeSet(4, 600);
+
+      expect(queue.length).toBe(5);
+      expect(queue.front).toBe(200);
+      expect(queue.back).toBe(600);
+      expect(queue.toArray()).toEqual([200, 30, 400, 50, 600]);
     });
 
     it('resolves elements via at() with positive, negative, fractional, and invalid indices', () => {
