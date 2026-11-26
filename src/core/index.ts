@@ -12,3 +12,7 @@ export type {
   ICollectionNode,
   Comparator
 } from './collection';
+
+export type {
+  PositiveSize
+} from "./types";
