@@ -47,13 +47,3 @@ export type ResolveIteratorType<T, S> =
  * Excludes all JavaScript falsy values (`false`, `0`, `0n`, `""`, `null`, `undefined`, `NaN`).
  */
 export type Truthy<T> = Exclude<T, false | 0 | 0n | '' | null | undefined>;
-
-/**
- * Compile-time guard rejecting literal `0`, negative numbers, and non-integer numeric literals.
- */
-export type PositiveSize<N extends number> =
-  number extends N
-    ? number
-    : `${N}` extends `-${string}` | '0' | `${string}.${string}`
-      ? never
-      : N;

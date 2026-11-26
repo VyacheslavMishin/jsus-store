@@ -4,7 +4,6 @@ export type {
   CombinatorSource,
   ResolveIteratorType,
   Truthy,
-  PositiveSize
 } from './types';
 
 export {

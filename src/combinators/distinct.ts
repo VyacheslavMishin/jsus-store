@@ -1,9 +1,9 @@
-import { IteratorKind } from '../core';
+import {IteratorKind, type PositiveSize} from '../core';
 import type { IForwardIterator, IteratorStep } from '../core';
 import { StdLazyPipeline } from '../pipeline';
 import type { ILazyPipeline } from '../pipeline';
 import { StdSet } from '../containers/set';
-import type { CombinatorSource, PositiveSize } from './types';
+import type { CombinatorSource } from './types';
 import { toLazyPipeline } from './source-adapter';
 
 function validateMaxSize(maxSize: number | undefined): number {

@@ -1,6 +1,7 @@
 import type { ILazyPipeline } from '../pipeline';
-import type { CombinatorSource, PositiveSize, ResolveIteratorType } from './types';
+import type { CombinatorSource, ResolveIteratorType } from './types';
 import { toLazyPipeline } from './source-adapter';
+import type {PositiveSize} from "../core";
 
 /**
  * Lazily extracts a 1-based page of elements (`page >= 1`, `pageSize >= 1`).

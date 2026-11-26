@@ -83,6 +83,11 @@
       "types": "./dist/combinators/index.d.ts",
       "import": "./dist/combinators/index.js",
       "require": "./dist/combinators/index.cjs"
+    },
+    "./undo-redo-history": {
+      "types": "./dist/behavioral/undo-redo-history/index.d.ts",
+      "import": "./dist/behavioral/undo-redo-history/index.js",
+      "require": "./dist/behavioral/undo-redo-history/index.cjs"
     }
   },
   "typesVersions": {

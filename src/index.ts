@@ -22,3 +22,4 @@ export type {
   MutableSequence
 } from './algorithms/sorting';
 export * from './combinators';
+export * from './behavioral/undo-redo-history';
