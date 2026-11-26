@@ -1,4 +1,4 @@
-import type { IBidirectionalIterator, PositiveSize } from '../../core';
+import type { IBidirectionalIterator } from '../../core';
 
 /**
  * Delta-application callback used by `undo()` and `redo()`.
@@ -62,11 +62,13 @@ export type StrategyPayloadArgs<TStrategy> = TStrategy extends (
   ) => unknown
   ? TArgs extends []
     ? []
-    : TArgs extends [payload?: infer TPayload]
-      ? undefined extends TPayload
-        ? [payload?: TPayload]
-        : [payload: TPayload]
-      : never
+    : [] extends TArgs
+      ? TArgs
+      : TArgs extends [payload: infer TPayload]
+        ? undefined extends TPayload
+          ? [payload?: TPayload]
+          : [payload: TPayload]
+        : never
   : never;
 
 /**
@@ -75,9 +77,7 @@ export type StrategyPayloadArgs<TStrategy> = TStrategy extends (
 export interface UndoRedoHistoryOptions<
   TTarget,
   TDeltaGroup,
-  TStrategies extends Record<string, UndoStrategyFn<TTarget, TDeltaGroup>>,
-  TMaxCapacity extends number = number,
-  TInitCapacity extends number = number
+  TStrategies extends Record<string, UndoStrategyFn<TTarget, TDeltaGroup>>
 > {
   /**
    * Tracked target data structure or domain context passed to every strategy and `applyDeltas`.
@@ -98,12 +98,12 @@ export interface UndoRedoHistoryOptions<
    * Maximum number of history entries retained in the circular buffer.
    * Defaults to the largest safe 32-bit ring capacity (`1 << 30`).
    */
-  readonly maxCapacity?: PositiveSize<TMaxCapacity>;
+  readonly maxCapacity?: number;
 
   /**
    * Optional initial backing capacity (rounded up to a power of two, lazily grown up to `maxCapacity`).
    */
-  readonly initialCapacity?: PositiveSize<TInitCapacity>;
+  readonly initialCapacity?: number;
 
   /**
    * Optional predicate for skipping empty undo delta groups returned by `do`-strategies.

@@ -373,21 +373,6 @@ export class UndoRedoHistory<
   }
 
   /**
-   * Factory helper enforcing compile-time `PositiveSize` literal validation on capacity options.
-   */
-  static create<
-    TTarget,
-    TDeltaGroup,
-    TStrategies extends Record<string, UndoStrategyFn<TTarget, TDeltaGroup>>,
-    TMaxCapacity extends number = number,
-    TInitCapacity extends number = number
-  >(
-    options: UndoRedoHistoryOptions<TTarget, TDeltaGroup, TStrategies, TMaxCapacity, TInitCapacity>
-  ): UndoRedoHistory<TTarget, TDeltaGroup, TStrategies> {
-    return new UndoRedoHistory<TTarget, TDeltaGroup, TStrategies>(options);
-  }
-
-  /**
    * Tree-shakable type guard checking whether `value` is an `UndoRedoHistory` instance
    * without using `instanceof` or the `in` operator.
    */
