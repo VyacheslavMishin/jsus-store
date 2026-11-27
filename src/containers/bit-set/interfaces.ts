@@ -66,16 +66,18 @@ export interface IReadonlyBitSet extends Iterable<number> {
   lastSetBit(): number;
 
   /**
-   * Returns the index of the first set bit `>= fromIndex`, or `-1` if none exists.
-   * Throws `RangeError` if `fromIndex` is invalid.
+   * Returns the index of the first set bit `>= fromIndex` (and `< endExclusive` if specified),
+   * or `-1` if none exists.
+   * Throws `RangeError` if bounds are invalid (`fromIndex` outside `[0, MAX_BIT]` or `endExclusive` outside `[0, MAX_BIT + 1]`).
    */
-  nextSetBit(fromIndex: number): number;
+  nextSetBit(fromIndex: number, endExclusive?: number): number;
 
   /**
-   * Returns the index of the first set bit `<= fromIndex`, or `-1` if none exists.
-   * Throws `RangeError` if `fromIndex` is invalid.
+   * Returns the index of the first set bit `<= fromIndex` (and `>= startInclusive` if specified),
+   * or `-1` if none exists.
+   * Throws `RangeError` if bounds are invalid (`[0, MAX_BIT]`).
    */
-  prevSetBit(fromIndex: number): number;
+  prevSetBit(fromIndex: number, startInclusive?: number): number;
 
   /**
    * Returns the index of the first clear (`0`) bit `>= fromIndex` within `[0, MAX_BIT]`, or `-1` if none exists.
@@ -88,6 +90,12 @@ export interface IReadonlyBitSet extends Iterable<number> {
    * Throws `RangeError` if `fromIndex` is invalid.
    */
   prevClearBit(fromIndex: number): number;
+
+  /**
+   * Counts set bits inside the half-open interval `[from, to)` without allocations.
+   * Throws `RangeError` if `from < 0`, `to > MAX_BIT + 1`, `from > to`, or non-integer bounds are given.
+   */
+  countRange(from: number, to: number): number;
 
   // --- Terminal mathematical predicates and cardinality metrics ---
 
