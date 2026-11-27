@@ -669,7 +669,7 @@ export class BitSetReverseRangeIterator implements IBidirectionalIterator<number
 /**
  * Zero-allocation forward random-access iterator (`direction = 1`) yielding boolean flags
  * over bit positions `[0, bitLength)`.
- * Caches each 32-bit word via `unsafeWordAt()` across consecutive bit reads.
+ * Supports O(1) `seek()` and pendulum `prev()` stepping from an exhausted tail.
  */
 export class BitSetBitsIterator implements IRandomAccessIterator<boolean> {
   readonly kind = IteratorKind.RandomAccess;
@@ -679,8 +679,6 @@ export class BitSetBitsIterator implements IRandomAccessIterator<boolean> {
   private _end: number;
   private _currentIndex: number;
   private _isDone: boolean;
-  private _cachedWordIdx: number;
-  private _cachedWord: number;
   private readonly _stepResult: { value: boolean | undefined; done: boolean };
 
   constructor(source: IReadonlyBitSet, bitLength?: number) {
@@ -689,8 +687,6 @@ export class BitSetBitsIterator implements IRandomAccessIterator<boolean> {
     this._end = bitLength !== undefined ? bitLength : source.usedWordCount * 32;
     this._currentIndex = 0;
     this._isDone = this._end === 0;
-    this._cachedWordIdx = -1;
-    this._cachedWord = 0;
     this._stepResult = {
       value: undefined,
       done: false
@@ -707,8 +703,6 @@ export class BitSetBitsIterator implements IRandomAccessIterator<boolean> {
     }
     this._currentIndex = 0;
     this._isDone = this._end === 0;
-    this._cachedWordIdx = -1;
-    this._cachedWord = 0;
     this._stepResult.value = undefined;
     this._stepResult.done = false;
   }
@@ -720,7 +714,7 @@ export class BitSetBitsIterator implements IRandomAccessIterator<boolean> {
     }
 
     const idx = this._currentIndex;
-    const value = this._readBit(idx);
+    const value = this._source.unsafeHas(idx);
     this._currentIndex = idx + 1;
 
     if (this._currentIndex >= this._end) {
@@ -743,7 +737,7 @@ export class BitSetBitsIterator implements IRandomAccessIterator<boolean> {
         const idx = this._end - 1;
         this._currentIndex = idx;
         this._isDone = false;
-        this._stepResult.value = this._readBit(idx);
+        this._stepResult.value = this._source.unsafeHas(idx);
         this._stepResult.done = false;
         return this._stepResult as IteratorStep<boolean>;
       }
@@ -754,7 +748,7 @@ export class BitSetBitsIterator implements IRandomAccessIterator<boolean> {
     if (this._currentIndex > 0) {
       const idx = this._currentIndex - 1;
       this._currentIndex = idx;
-      this._stepResult.value = this._readBit(idx);
+      this._stepResult.value = this._source.unsafeHas(idx);
       this._stepResult.done = false;
       return this._stepResult as IteratorStep<boolean>;
     }
@@ -787,16 +781,6 @@ export class BitSetBitsIterator implements IRandomAccessIterator<boolean> {
     return this;
   }
 
-  private _readBit(idx: number): boolean {
-    const wIdx = idx >>> 5;
-    if (wIdx !== this._cachedWordIdx) {
-      const source = this._source;
-      this._cachedWordIdx = wIdx;
-      this._cachedWord = wIdx < source.usedWordCount ? source.unsafeWordAt(wIdx) : 0;
-    }
-    return (this._cachedWord & (1 << (idx & 31))) !== 0;
-  }
-
   private _returnDone(): IteratorStep<boolean> {
     this._stepResult.value = undefined;
     this._stepResult.done = true;
@@ -807,7 +791,7 @@ export class BitSetBitsIterator implements IRandomAccessIterator<boolean> {
 /**
  * Zero-allocation reverse random-access iterator (`direction = -1`) yielding boolean flags
  * from `bitLength - 1` down to `0`.
- * Caches each 32-bit word via `unsafeWordAt()` across consecutive bit reads.
+ * Exposes physical bit indices and supports pendulum `prev()` recovery at the left boundary (`index = -1`).
  */
 export class BitSetReverseBitsIterator implements IRandomAccessIterator<boolean> {
   readonly kind = IteratorKind.RandomAccess;
@@ -817,8 +801,6 @@ export class BitSetReverseBitsIterator implements IRandomAccessIterator<boolean>
   private _length: number;
   private _currentIndex: number;
   private _isDone: boolean;
-  private _cachedWordIdx: number;
-  private _cachedWord: number;
   private readonly _stepResult: { value: boolean | undefined; done: boolean };
 
   constructor(source: IReadonlyBitSet, bitLength?: number) {
@@ -828,8 +810,6 @@ export class BitSetReverseBitsIterator implements IRandomAccessIterator<boolean>
     this._length = len;
     this._currentIndex = len - 1;
     this._isDone = len === 0;
-    this._cachedWordIdx = -1;
-    this._cachedWord = 0;
     this._stepResult = {
       value: undefined,
       done: false
@@ -847,8 +827,6 @@ export class BitSetReverseBitsIterator implements IRandomAccessIterator<boolean>
     this._length = len;
     this._currentIndex = len - 1;
     this._isDone = len === 0;
-    this._cachedWordIdx = -1;
-    this._cachedWord = 0;
     this._stepResult.value = undefined;
     this._stepResult.done = false;
   }
@@ -860,7 +838,7 @@ export class BitSetReverseBitsIterator implements IRandomAccessIterator<boolean>
     }
 
     const idx = this._currentIndex;
-    const value = this._readBit(idx);
+    const value = this._source.unsafeHas(idx);
     this._currentIndex = idx - 1;
 
     if (this._currentIndex < 0) {
@@ -883,7 +861,7 @@ export class BitSetReverseBitsIterator implements IRandomAccessIterator<boolean>
       if (this._currentIndex === -1) {
         this._currentIndex = 0;
         this._isDone = false;
-        this._stepResult.value = this._readBit(0);
+        this._stepResult.value = this._source.unsafeHas(0);
         this._stepResult.done = false;
         return this._stepResult as IteratorStep<boolean>;
       }
@@ -894,7 +872,7 @@ export class BitSetReverseBitsIterator implements IRandomAccessIterator<boolean>
     if (this._currentIndex < len - 1) {
       const idx = this._currentIndex + 1;
       this._currentIndex = idx;
-      this._stepResult.value = this._readBit(idx);
+      this._stepResult.value = this._source.unsafeHas(idx);
       this._stepResult.done = false;
       return this._stepResult as IteratorStep<boolean>;
     }
@@ -926,16 +904,6 @@ export class BitSetReverseBitsIterator implements IRandomAccessIterator<boolean>
 
   [Symbol.iterator](): Iterator<boolean> {
     return this;
-  }
-
-  private _readBit(idx: number): boolean {
-    const wIdx = idx >>> 5;
-    if (wIdx !== this._cachedWordIdx) {
-      const source = this._source;
-      this._cachedWordIdx = wIdx;
-      this._cachedWord = wIdx < source.usedWordCount ? source.unsafeWordAt(wIdx) : 0;
-    }
-    return (this._cachedWord & (1 << (idx & 31))) !== 0;
   }
 
   private _returnDone(): IteratorStep<boolean> {
