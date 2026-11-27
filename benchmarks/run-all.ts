@@ -7,6 +7,7 @@ import { runSortingBenchmarks } from './sorting.bench.js';
 import {runCombinatorsBenchmarks} from "./combinators.bench.js";
 import {runBiMapBenchmarks} from "./bi-map.bench.js";
 import {runMultiMapBenchmarks} from "./multi-map.bench.js";
+import {runBitSetBenchmarks} from "./bit-set.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -20,8 +21,9 @@ const MODULES: readonly BenchModule[] = [
   { id: 'sorting', run: runSortingBenchmarks },
   { id: 'lru-cache', run: runCacheBenchmarks },
   { id: 'combinators', run: runCombinatorsBenchmarks },
-  { id: 'bi-map', run: runBiMapBenchmarks},
-  {id: 'multi-map', run: runMultiMapBenchmarks },
+  { id: 'bi-map', run: runBiMapBenchmarks },
+  { id: 'multi-map', run: runMultiMapBenchmarks },
+  { id: 'bit-set', run: runBitSetBenchmarks },
 ];
 
 function parseFilter(args: readonly string[]): readonly string[] | undefined {
