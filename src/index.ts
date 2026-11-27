@@ -8,6 +8,7 @@ export * from './containers/set';
 export * from './containers/cache';
 export * from './containers/bi-map';
 export * from './containers/multi-map';
+export * from './containers/bit-set';
 export * from './algorithms/binary-search';
 export {
   defaultComparator,
