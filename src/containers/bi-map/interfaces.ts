@@ -195,6 +195,12 @@ export interface IBiMap<K, V> extends Iterable<[K, V]>, IExtendable<readonly [K,
   slice(start?: number, end?: number): ILazyPipeline<[K, V], IBidirectionalIterator<[K, V]>>;
 
   /**
+   * Creates an independent structural copy of this bi-map preserving entry order,
+   * without sharing internal node pools or the cached `inverse` view.
+   */
+  clone(): IBiMap<K, V>;
+
+  /**
    * Returns an isolated shallow copy of entries in list order as an array of `[K, V]` tuples.
    */
   toArray(): [K, V][];

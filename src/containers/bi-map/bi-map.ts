@@ -387,6 +387,45 @@ export class BiMap<K, V> implements IBiMap<K, V>, IBiMapListView<K, V> {
     return 'BiMap';
   }
 
+  clone(): BiMap<K, V> {
+    const copy = new BiMap<K, V>();
+    const size = this._size;
+    if (size === 0) {
+      return copy;
+    }
+
+    const fwd = copy._forward;
+    const bwd = copy._backward;
+    let curr = this._head;
+    let prevCopy: IBiMapNode<K, V> | null = null;
+
+    while (curr !== null) {
+      const k = curr.key;
+      const v = curr.value;
+      const node: IBiMapNode<K, V> = {
+        key: k,
+        value: v,
+        next: null,
+        prev: prevCopy
+      };
+
+      if (prevCopy !== null) {
+        prevCopy.next = node;
+      } else {
+        copy._head = node;
+      }
+      prevCopy = node;
+
+      fwd.set(k, node);
+      bwd.set(v, node);
+      curr = curr.next;
+    }
+
+    copy._tail = prevCopy;
+    copy._size = size;
+    return copy;
+  }
+
   toArray(): [K, V][] {
     const size = this._size;
     if (size === 0) {
@@ -961,6 +1000,16 @@ class BiMapInverseView<K, V> implements IBiMap<V, K> {
 
   get [Symbol.toStringTag](): string {
     return 'BiMapInverse';
+  }
+
+  clone(): BiMap<V, K> {
+    const copy = new BiMap<V, K>();
+    let curr = this._origin._head;
+    while (curr !== null) {
+      copy.set(curr.value, curr.key);
+      curr = curr.next;
+    }
+    return copy;
   }
 
   toArray(): [V, K][] {
