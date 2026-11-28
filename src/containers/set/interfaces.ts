@@ -134,6 +134,11 @@ export interface IStdSet<T> extends Iterable<T>, IExtendable<T> {
   isDisjointFrom(other: Iterable<T>): boolean;
 
   /**
+   * Creates an independent structural copy of this set preserving element order.
+   */
+  clone(): IStdSet<T>;
+
+  /**
    * Returns an isolated shallow copy of elements in list order as a native array.
    */
   toArray(): T[];

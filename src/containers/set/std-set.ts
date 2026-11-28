@@ -437,6 +437,42 @@ export class StdSet<T> implements IStdSet<T>, ISetListView<T> {
     return 'StdSet';
   }
 
+  clone(): StdSet<T> {
+    const copy = new StdSet<T>();
+    const size = this._size;
+    if (size === 0) {
+      return copy;
+    }
+
+    const map = copy._map;
+    let curr = this._head;
+    let prevCopy: ICollectionNode<T, undefined> | null = null;
+
+    while (curr !== null) {
+      const k = curr.key;
+      const node: ICollectionNode<T, undefined> = {
+        key: k,
+        value: undefined,
+        next: null,
+        prev: prevCopy
+      };
+
+      if (prevCopy !== null) {
+        prevCopy.next = node;
+      } else {
+        copy._head = node;
+      }
+      prevCopy = node;
+
+      map.set(k, node);
+      curr = curr.next;
+    }
+
+    copy._tail = prevCopy;
+    copy._size = size;
+    return copy;
+  }
+
   toArray(): T[] {
     const size = this._size;
     if (size === 0) {
