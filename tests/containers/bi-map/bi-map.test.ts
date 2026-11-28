@@ -94,6 +94,45 @@ describe('BiMap', () => {
       expect(biMap.size).toBe(3);
     });
 
+    it('creates isolated clones from both BiMap and its inverse view preserving order', () => {
+      const emptyClone = new BiMap<string, number>().clone();
+      expect(emptyClone.isEmpty).toBe(true);
+
+      const bm = new BiMap<string, number>([
+        ['a', 1],
+        ['b', 2],
+        ['c', 3]
+      ]);
+      bm.moveToFront('c'); // order: c, a, b
+
+      const copy = bm.clone();
+      expect(copy).not.toBe(bm);
+      expect(copy.toArray()).toEqual([
+        ['c', 3],
+        ['a', 1],
+        ['b', 2]
+      ]);
+      expect(copy.inverse).not.toBe(bm.inverse);
+      expect(copy.inverse.inverse).toBe(copy);
+
+      copy.set('d', 4);
+      copy.delete('a');
+      expect(bm.has('d')).toBe(false);
+      expect(bm.get('a')).toBe(1);
+      expect(bm.size).toBe(3);
+
+      const invCopy = bm.inverse.clone();
+      expect(invCopy).toBeInstanceOf(BiMap);
+      expect(invCopy.toArray()).toEqual([
+        [3, 'c'],
+        [1, 'a'],
+        [2, 'b']
+      ]);
+      invCopy.set(99, 'z');
+      expect(bm.hasValue(99)).toBe(false);
+      expect(bm.inverse.has(99)).toBe(false);
+    });
+
     it('handles single-side and double-side collisions in set() while preserving key position', () => {
       const biMap = BiMap.of(pair('a', 1), pair('b', 2), pair('c', 3));
 
