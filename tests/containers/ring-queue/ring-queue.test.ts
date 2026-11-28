@@ -356,6 +356,32 @@ describe('StdRingDeque', () => {
       expect(sliced.collect(StdRingDeque).toArray()).toEqual(Array.of(20, 30, 40));
       expect(deque.slice(-2).collect(StdRingDeque).toArray()).toEqual(Array.of(40, 50));
     });
+
+    it('creates an independent clone preserving wrapped order, capacity, and maxCapacity', () => {
+      const emptyCopy = new StdRingDeque<number>({ initialCapacity: 8, maxCapacity: 10 }).clone();
+      expect(emptyCopy.isEmpty).toBe(true);
+      expect(emptyCopy.capacity).toBe(8);
+      expect(emptyCopy.maxCapacity).toBe(10);
+
+      // Force wrap-around: head near end of capacity-4 ring
+      const dq = new StdRingDeque<number>({ initialCapacity: 4, maxCapacity: 4 });
+      dq.pushBack(1, 2, 3);
+      dq.popFront();
+      dq.popFront(); // _head = 2, _size = 1 -> [3]
+      dq.pushBack(4, 5, 6); // wrapped: logical [3, 4, 5, 6]
+
+      const copy = dq.clone();
+      expect(copy).not.toBe(dq);
+      expect(copy.capacity).toBe(4);
+      expect(copy.maxCapacity).toBe(4);
+      expect(copy.isFull).toBe(true);
+      expect(copy.toArray()).toEqual([3, 4, 5, 6]);
+
+      // Mutating clone (including overwrite eviction) must not affect original
+      copy.pushBackOverwrite(99);
+      expect(copy.toArray()).toEqual([4, 5, 6, 99]);
+      expect(dq.toArray()).toEqual([3, 4, 5, 6]);
+    });
   });
 
 
