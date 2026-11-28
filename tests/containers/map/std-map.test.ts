@@ -188,6 +188,34 @@ describe('StdMap', () => {
       expect(StdMap.of().isEmpty).toBe(true);
     });
 
+    it('creates an independent clone preserving entry order', () => {
+      const emptyCopy = new StdMap<string, number>().clone();
+      expect(emptyCopy.isEmpty).toBe(true);
+
+      const map = new StdMap<string, number>([
+        ['a', 1],
+        ['b', 2],
+        ['c', 3]
+      ]);
+      map.moveToFront('c'); // order: c, a, b
+
+      const copy = map.clone();
+      expect(copy).not.toBe(map);
+      expect(copy.toArray()).toEqual([
+        ['c', 3],
+        ['a', 1],
+        ['b', 2]
+      ]);
+
+      copy.set('d', 4);
+      copy.set('a', 100);
+      copy.delete('b');
+      expect(map.has('d')).toBe(false);
+      expect(map.get('a')).toBe(1);
+      expect(map.get('b')).toBe(2);
+      expect(map.size).toBe(3);
+    });
+
     it('provides accurate type guards isStdMap and isNullOrEmpty', () => {
       const empty = new StdMap<string, number>();
       const filled = StdMap.of(pair('a', 1));

@@ -150,6 +150,11 @@ export interface IStdMap<K, V> extends Iterable<[K, V]>, IExtendable<readonly [K
   slice(start?: number, end?: number): ILazyPipeline<[K, V], IBidirectionalIterator<[K, V]>>;
 
   /**
+   * Creates an independent structural copy of this map preserving entry order.
+   */
+  clone(): IStdMap<K, V>;
+
+  /**
    * Returns an isolated shallow copy of entries in list order as an array of `[K, V]` tuples.
    */
   toArray(): [K, V][];

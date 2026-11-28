@@ -322,6 +322,42 @@ export class StdMap<K, V> implements IStdMap<K, V>, IMapListView<K, V> {
     return 'StdMap';
   }
 
+  clone(): StdMap<K, V> {
+    const copy = new StdMap<K, V>();
+    const size = this._size;
+    if (size === 0) {
+      return copy;
+    }
+
+    const map = copy._map;
+    let curr = this._head;
+    let prevCopy: ICollectionNode<K, V> | null = null;
+
+    while (curr !== null) {
+      const k = curr.key;
+      const node: ICollectionNode<K, V> = {
+        key: k,
+        value: curr.value,
+        next: null,
+        prev: prevCopy
+      };
+
+      if (prevCopy !== null) {
+        prevCopy.next = node;
+      } else {
+        copy._head = node;
+      }
+      prevCopy = node;
+
+      map.set(k, node);
+      curr = curr.next;
+    }
+
+    copy._tail = prevCopy;
+    copy._size = size;
+    return copy;
+  }
+
   toArray(): [K, V][] {
     const size = this._size;
     if (size === 0) {
