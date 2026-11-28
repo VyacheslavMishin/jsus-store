@@ -8,6 +8,7 @@ import {runCombinatorsBenchmarks} from "./combinators.bench.js";
 import {runBiMapBenchmarks} from "./bi-map.bench.js";
 import {runMultiMapBenchmarks} from "./multi-map.bench.js";
 import {runBitSetBenchmarks} from "./bit-set.bench.js";
+import {runDisjointSetBenchmarks} from "./disjoint-set.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -24,6 +25,7 @@ const MODULES: readonly BenchModule[] = [
   { id: 'bi-map', run: runBiMapBenchmarks },
   { id: 'multi-map', run: runMultiMapBenchmarks },
   { id: 'bit-set', run: runBitSetBenchmarks },
+  { id: 'disjoint-set', run: runDisjointSetBenchmarks },
 ];
 
 function parseFilter(args: readonly string[]): readonly string[] | undefined {
