@@ -74,6 +74,11 @@
       "import": "./dist/containers/bit-set/index.js",
       "require": "./dist/containers/bit-set/index.cjs"
     },
+    "./disjoint-set": {
+      "types": "./dist/containers/disjoint-set/index.d.ts",
+      "import": "./dist/containers/disjoint-set/index.js",
+      "require": "./dist/containers/disjoint-set/index.cjs"
+    },
     "./binary-search": {
       "types": "./dist/algorithms/binary-search/index.d.ts",
       "import": "./dist/algorithms/binary-search/index.js",

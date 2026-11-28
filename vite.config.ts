@@ -18,6 +18,7 @@ export default defineConfig({
         'containers/bi-map/index': resolve(__dirname, 'src/containers/bi-map/index.ts'),
         'containers/multi-map/index': resolve(__dirname, 'src/containers/multi-map/index.ts'),
         'containers/bit-set/index': resolve(__dirname, 'src/containers/bit-set/index.ts'),
+        'containers/disjoint-set/index': resolve(__dirname, 'src/containers/disjoint-set/index.ts'),
         'algorithms/binary-search/index': resolve(__dirname, 'src/algorithms/binary-search/index.ts'),
         'algorithms/sorting/index': resolve(__dirname, 'src/algorithms/sorting/index.ts'),
         'combinators/index': resolve(__dirname, 'src/combinators/index.ts'),
