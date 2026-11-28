@@ -55,8 +55,11 @@ export class DisjointSet implements IDisjointSet {
    * Branded runtime type guard identifying `DisjointSet` instances without `instanceof`.
    */
   static isDisjointSet(value: unknown): value is DisjointSet {
-    return (value !== null &&
-      typeof value === 'object' && (value as DisjointSet)._isDisjointSet);
+    return (
+      value !== null &&
+      typeof value === 'object' &&
+      (value as DisjointSet)._isDisjointSet === true
+    );
   }
 
   /**
