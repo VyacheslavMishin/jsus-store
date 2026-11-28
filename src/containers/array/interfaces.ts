@@ -95,6 +95,11 @@ export interface IStdArray<T> extends Iterable<T>, IExtendable<T> {
   slice(start?: number, end?: number): ILazyPipeline<T, IRandomAccessIterator<T>>;
 
   /**
+   * Creates an independent structural copy of this array.
+   */
+  clone(): IStdArray<T>;
+
+  /**
    * Returns an isolated shallow copy of the underlying elements as a native JS array.
    */
   toArray(): T[];

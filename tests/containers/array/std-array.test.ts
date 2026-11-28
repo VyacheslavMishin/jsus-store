@@ -271,6 +271,22 @@ describe('StdArray', () => {
       expect(JSON.stringify(arr)).toBe('[10,20]');
     });
 
+    it('creates an independent clone preserving element order', () => {
+      const emptyCopy = new StdArray<number>().clone();
+      expect(emptyCopy.isEmpty).toBe(true);
+
+      const arr = new StdArray<number>([10, 20, 30]);
+      const copy = arr.clone();
+
+      expect(copy).not.toBe(arr);
+      expect(copy.toArray()).toEqual([10, 20, 30]);
+
+      copy.push(40);
+      copy.unsafeSet(0, 999);
+      copy.pop();
+      expect(arr.toArray()).toEqual([10, 20, 30]);
+    });
+
     it('formats empty, numeric, and string elements properly in toString() and join()', () => {
       const empty = new StdArray<number>();
       expect(empty.toString()).toBe('StdArray(0) []');

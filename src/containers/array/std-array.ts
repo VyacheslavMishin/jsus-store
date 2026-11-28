@@ -189,6 +189,14 @@ export class StdArray<T> implements IStdArray<T> {
     );
   }
 
+  clone(): StdArray<T> {
+    const copy = new StdArray<T>();
+    if (this._buffer.length > 0) {
+      const src = this._buffer; const dst = copy._buffer; for (let i = 0; i < src.length; i++) dst.push(src[i]);
+    }
+    return copy;
+  }
+
   [Symbol.iterator](): Iterator<T> {
     return this.randomAccess();
   }
