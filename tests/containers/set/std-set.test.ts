@@ -188,6 +188,23 @@ describe('StdSet', () => {
       expect(StdSet.of().isEmpty).toBe(true);
     });
 
+    it('creates an independent clone preserving element order', () => {
+      const emptyCopy = new StdSet<number>().clone();
+      expect(emptyCopy.isEmpty).toBe(true);
+
+      const set = new StdSet<string>(['a', 'b', 'c']);
+      set.moveToFront('c'); // order: c, a, b
+
+      const copy = set.clone();
+      expect(copy).not.toBe(set);
+      expect(copy.toArray()).toEqual(['c', 'a', 'b']);
+
+      copy.add('d');
+      copy.delete('a');
+      expect(set.has('d')).toBe(false);
+      expect(set.toArray()).toEqual(['c', 'a', 'b']);
+    });
+
     it('provides accurate type guards isStdSet and isNullOrEmpty', () => {
       const empty = new StdSet<number>();
       const filled = StdSet.of(1);
