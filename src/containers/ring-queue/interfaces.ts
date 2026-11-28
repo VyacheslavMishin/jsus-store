@@ -157,6 +157,12 @@ export interface IStdRingQueue<T> extends Iterable<T>, IExtendable<T> {
   slice(start?: number, end?: number): ILazyPipeline<T, IRandomAccessIterator<T>>;
 
   /**
+   * Creates an independent structural copy of this queue preserving logical element order,
+   * `capacity`, and `maxCapacity`.
+   */
+  clone(): IStdRingQueue<T>;
+
+  /**
    * Returns an isolated shallow copy of the elements in logical order as a native JS array.
    */
   toArray(): T[];
@@ -210,4 +216,6 @@ export interface IStdRingDeque<T> extends IStdRingQueue<T> {
    * @returns `this` for fluent chaining.
    */
   rotateRight(k: number): this;
+
+  clone(): IStdRingDeque<T>;
 }

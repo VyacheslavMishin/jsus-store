@@ -506,6 +506,42 @@ export class StdRingDeque<T> implements IStdRingDeque<T>, IRingBufferView<T> {
     );
   }
 
+  clone(): StdRingDeque<T> {
+    const cap = this._buffer.length;
+    const maxCap = this._maxCapacity;
+    const copy = new StdRingDeque<T>({
+      initialCapacity: cap > maxCap ? maxCap : cap,
+      maxCapacity: maxCap
+    });
+
+    const size = this._size;
+    if (size === 0) {
+      return copy;
+    }
+
+    const src = this._buffer;
+    const dst = copy._buffer;
+    const head = this._head;
+    const firstPart = cap - head;
+
+    if (size <= firstPart) {
+      for (let i = 0; i < size; i++) {
+        dst[i] = src[head + i];
+      }
+    } else {
+      for (let i = 0; i < firstPart; i++) {
+        dst[i] = src[head + i];
+      }
+      const secondPart = size - firstPart;
+      for (let i = 0; i < secondPart; i++) {
+        dst[firstPart + i] = src[i];
+      }
+    }
+
+    copy._size = size;
+    return copy;
+  }
+
   [Symbol.iterator](): Iterator<T> {
     return this.randomAccess();
   }
