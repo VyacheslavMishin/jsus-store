@@ -209,6 +209,31 @@ describe('LRUCache', () => {
       ).toEqual([pair('c', 3), pair('b', 2)]);
     });
 
+    it('creates an independent clone preserving capacity and MRU->LRU eviction order', () => {
+      const emptyCopy = new LRUCache<string, number>(4).clone();
+      expect(emptyCopy.capacity).toBe(4);
+      expect(emptyCopy.isEmpty).toBe(true);
+
+      const lru = new LRUCache<string, number>(3);
+      lru.set('a', 1).set('b', 2).set('c', 3); // MRU -> LRU: c, b, a
+      lru.get('a'); // MRU -> LRU: a, c, b
+
+      const copy = lru.clone();
+      expect(copy).not.toBe(lru);
+      expect(copy.capacity).toBe(3);
+      expect(copy.toArray()).toEqual([
+        ['a', 1],
+        ['c', 3],
+        ['b', 2]
+      ]);
+
+      // Eviction on clone must evict 'b' (LRU) and never mutate original
+      copy.set('d', 4);
+      expect(copy.has('b')).toBe(false);
+      expect(lru.get('b')).toBe(2);
+      expect(lru.has('d')).toBe(false);
+    });
+
     it('implements toString(), toMap(), toJSON(), valueOf(), and Node inspect', () => {
       const empty = new LRUCache<string, number>(3);
       expect(Object.prototype.toString.call(empty)).toBe('[object LRUCache]');
