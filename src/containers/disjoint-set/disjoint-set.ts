@@ -465,6 +465,22 @@ export class DisjointSet implements IDisjointSet {
     }
 
     const size = this._size;
+    if (components === 1) {
+      const single = new Array<number>(size);
+      for (let i = 0; i < size; i++) {
+        single[i] = i;
+      }
+      return [single];
+    }
+
+    if (components === size) {
+      const groups = new Array<number[]>(size);
+      for (let i = 0; i < size; i++) {
+        groups[i] = [i];
+      }
+      return groups;
+    }
+
     const data = this._data;
     const groups = new Array<number[]>(components);
     const groupIndex = new Int32Array(size);
