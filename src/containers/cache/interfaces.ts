@@ -196,6 +196,12 @@ export interface ICache<K, V> extends Iterable<[K, V]>, IExtendable<readonly [K,
   slice(start?: number, end?: number): ILazyPipeline<[K, V], IBidirectionalIterator<[K, V]>>;
 
   /**
+   * Creates an independent structural copy of this cache preserving `capacity`
+   * and recency order (`MRU -> LRU`), without sharing pooled `_freeHead` node shells.
+   */
+  clone(): ICache<K, V>;
+
+  /**
    * Returns an isolated shallow copy of entries in recency order (`MRU -> LRU`) as an array of `[K, V]` tuples.
    */
   toArray(): [K, V][];
@@ -214,10 +220,14 @@ export interface ICache<K, V> extends Iterable<[K, V]>, IExtendable<readonly [K,
  * Least Recently Used (LRU) cache contract.
  * When full, inserting a new key evicts the **least recently used** (`back`) entry.
  */
-export interface ILRUCache<K, V> extends ICache<K, V> {}
+export interface ILRUCache<K, V> extends ICache<K, V> {
+  clone(): ILRUCache<K, V>;
+}
 
 /**
  * Most Recently Used (MRU) cache contract.
  * When full, inserting a new key evicts the **most recently used** (`front`) entry.
  */
-export interface IMRUCache<K, V> extends ICache<K, V> {}
+export interface IMRUCache<K, V> extends ICache<K, V> {
+  clone(): IMRUCache<K, V>;
+}

@@ -288,6 +288,42 @@ export class MRUCache<K, V> implements IMRUCache<K, V>, ICacheListView<K, V> {
     );
   }
 
+  clone(): MRUCache<K, V> {
+    const copy = new MRUCache<K, V>(this._capacity);
+    const size = this._size;
+    if (size === 0) {
+      return copy;
+    }
+
+    const map = copy._map;
+    let curr = this._head;
+    let prevCopy: IMutableCacheNode<K, V> | null = null;
+
+    while (curr !== null) {
+      const k = curr.key;
+      const node: IMutableCacheNode<K, V> = {
+        key: k,
+        value: curr.value,
+        next: null,
+        prev: prevCopy
+      };
+
+      if (prevCopy !== null) {
+        prevCopy.next = node;
+      } else {
+        copy._head = node;
+      }
+      prevCopy = node;
+
+      map.set(k, node);
+      curr = curr.next;
+    }
+
+    copy._tail = prevCopy;
+    copy._size = size;
+    return copy;
+  }
+
   get [Symbol.toStringTag](): string {
     return 'MRUCache';
   }
