@@ -168,8 +168,8 @@ export class BinaryHeapDrainIterator<T> implements IForwardIterator<T> {
     return this._stepResult as IteratorStep<T>;
   }
 
-  /** Returns this iterator for `for..of` and pipeline compatibility. */
-  [Symbol.iterator](): IForwardIterator<T> {
+  /** Returns this iterator for `for..of` and `Iterable<T>` compatibility. */
+  [Symbol.iterator](): Iterator<T> {
     return this;
   }
 

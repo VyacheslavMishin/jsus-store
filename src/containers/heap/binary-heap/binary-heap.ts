@@ -434,9 +434,9 @@ export class BinaryHeap<T> implements IHeap<T>, IHeapBufferView<T> {
   }
 
   /**
-   * Returns a forward iterator over elements in internal heap (level) order.
+   * Returns a standard iterator over elements in internal heap (level) order.
    */
-  [Symbol.iterator](): IForwardIterator<T> {
+  [Symbol.iterator](): Iterator<T> {
     return this.iterator();
   }
 
