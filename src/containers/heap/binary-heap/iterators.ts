@@ -12,8 +12,11 @@ export interface IHeapBufferView<T> {
   /** Current number of active elements in the prefix `[0 .. size)`. */
   readonly size: number;
 
-  /** Reference to the backing storage array (may change on reallocation). */
-  readonly buffer: readonly (T | undefined)[];
+  /**
+   * Unchecked O(1) read from the underlying heap buffer in internal heap order.
+   * Caller must ensure `0 <= index < size`.
+   */
+  unsafeAt(index: number): T;
 }
 
 /**
@@ -74,7 +77,7 @@ export class BinaryHeapIterator<T> implements IForwardIterator<T> {
       return this._returnDone();
     }
 
-    const value = this._view.buffer[this._currentIndex] as T;
+    const value = this._view.unsafeAt(this._currentIndex);
     this._currentIndex++;
 
     if (this._currentIndex >= this._end) {
