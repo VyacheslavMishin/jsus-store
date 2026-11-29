@@ -211,11 +211,12 @@ export class BinaryHeap<T> implements IHeap<T>, IHeapBufferView<T> {
 
   /**
    * Unchecked atomic replacement of the top element with `value`.
+   * Uses Floyd's bounce `siftDown` to halve comparator calls on deep sinks.
    * Caller must ensure `!isEmpty`.
    */
   unsafeReplace(value: T): T {
     const top = this._data[0] as T;
-    this._siftDown(0, value, this._size);
+    this._siftDownBounce(0, value, this._size);
     return top;
   }
 
