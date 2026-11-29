@@ -332,8 +332,15 @@ export class BinaryHeap<T> implements IHeap<T>, IHeapBufferView<T> {
     if (size === 0) {
       return [];
     }
-    const result = this._data.slice(0, size) as T[];
-    return size === 1 ? result : result.sort(this._comparator);
+    if (size === 1) {
+      return [this._data[0] as T];
+    }
+
+    const copy = new BinaryHeap<T>(this._comparator, 0);
+    copy._data = this._data.slice(0, size);
+    copy._size = size;
+    copy._capacity = size;
+    return copy.drain();
   }
 
   /**
