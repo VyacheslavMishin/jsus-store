@@ -12,6 +12,7 @@ export * from './containers/bit-set';
 export * from './containers/disjoint-set';
 export * from './containers/heap/interfaces';
 export * from './containers/heap/binary-heap';
+export * from './containers/heap/quad-heap';
 export * from './algorithms/binary-search';
 export {
   defaultComparator,

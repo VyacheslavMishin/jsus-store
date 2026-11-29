@@ -84,6 +84,11 @@
       "import": "./dist/containers/heap/binary-heap/index.js",
       "require": "./dist/containers/heap/binary-heap/index.cjs"
     },
+    "./quad-heap": {
+      "types": "./dist/containers/heap/quad-heap/index.d.ts",
+      "import": "./dist/containers/heap/quad-heap/index.js",
+      "require": "./dist/containers/heap/quad-heap/index.cjs"
+    },
     "./binary-search": {
       "types": "./dist/algorithms/binary-search/index.d.ts",
       "import": "./dist/algorithms/binary-search/index.js",

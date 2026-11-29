@@ -20,6 +20,7 @@ export default defineConfig({
         'containers/bit-set/index': resolve(__dirname, 'src/containers/bit-set/index.ts'),
         'containers/disjoint-set/index': resolve(__dirname, 'src/containers/disjoint-set/index.ts'),
         'containers/heap/binary-heap/index': resolve(__dirname, 'src/containers/heap/binary-heap/index.ts'),
+        'containers/heap/quad-heap/index': resolve(__dirname, 'src/containers/heap/quad-heap/index.ts'),
         'algorithms/binary-search/index': resolve(__dirname, 'src/algorithms/binary-search/index.ts'),
         'algorithms/sorting/index': resolve(__dirname, 'src/algorithms/sorting/index.ts'),
         'combinators/index': resolve(__dirname, 'src/combinators/index.ts'),
