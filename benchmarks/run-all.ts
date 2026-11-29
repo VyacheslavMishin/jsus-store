@@ -10,6 +10,7 @@ import {runMultiMapBenchmarks} from "./multi-map.bench.js";
 import {runBitSetBenchmarks} from "./bit-set.bench.js";
 import {runDisjointSetBenchmarks} from "./disjoint-set.bench.js";
 import {runBinaryHeapBenchmarks} from "./binary-heap.bench.js";
+import {runQuadHeapBenchmarks} from "./quad-heap.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -27,7 +28,8 @@ const MODULES: readonly BenchModule[] = [
   { id: 'multi-map', run: runMultiMapBenchmarks },
   { id: 'bit-set', run: runBitSetBenchmarks },
   { id: 'disjoint-set', run: runDisjointSetBenchmarks },
-  { id: 'binary-heap', run: runBinaryHeapBenchmarks }
+  { id: 'binary-heap', run: runBinaryHeapBenchmarks },
+  { id: 'quad-heap', run: runQuadHeapBenchmarks },
 ];
 
 function parseFilter(args: readonly string[]): readonly string[] | undefined {
