@@ -89,6 +89,11 @@
       "import": "./dist/containers/heap/quad-heap/index.js",
       "require": "./dist/containers/heap/quad-heap/index.cjs"
     },
+    "./indexed-priority-queue": {
+      "types": "./dist/containers/indexed-priority-queue/index.d.ts",
+      "import": "./dist/containers/indexed-priority-queue/index.js",
+      "require": "./dist/containers/indexed-priority-queue/index.cjs"
+    },
     "./binary-search": {
       "types": "./dist/algorithms/binary-search/index.d.ts",
       "import": "./dist/algorithms/binary-search/index.js",
