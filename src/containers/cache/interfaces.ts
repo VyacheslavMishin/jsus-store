@@ -21,23 +21,14 @@ export interface IMutableCacheNode<K, V> {
 }
 
 /**
- * Fixed-capacity associative cache contract backed by a native V8 `Map` for O(1) lookup
- * and a monomorphic doubly-linked list for O(1) recency tracking and zero-allocation node reuse.
- *
- * List orientation follows standard cache semantics:
- * - `front` (`head`) holds the **most recently used (MRU)** entry.
- * - `back` (`tail`) holds the **least recently used (LRU)** entry.
+ * Read-only associative cache view supporting O(1) non-mutating inspection
+ * and forward iteration without altering eviction metadata.
  */
-export interface ICache<K, V> extends Iterable<[K, V]>, IExtendable<readonly [K, V]> {
+export interface IReadonlyCache<K, V> extends Iterable<[K, V]> {
   /**
    * Number of key-value entries currently stored in the cache.
    */
   readonly size: number;
-
-  /**
-   * Maximum number of entries the cache can hold before evicting according to its policy.
-   */
-  readonly capacity: number;
 
   /**
    * Indicates whether the cache contains zero entries.
@@ -45,82 +36,115 @@ export interface ICache<K, V> extends Iterable<[K, V]>, IExtendable<readonly [K,
   readonly isEmpty: boolean;
 
   /**
-   * Indicates whether `size === capacity`.
-   */
-  readonly isFull: boolean;
-
-  /**
-   * Most recently used (`front`) `[key, value]` entry, or `undefined` if empty.
-   * Does not alter recency order.
-   */
-  readonly front: [K, V] | undefined;
-
-  /**
-   * Least recently used (`back`) `[key, value]` entry, or `undefined` if empty.
-   * Does not alter recency order.
-   */
-  readonly back: [K, V] | undefined;
-
-  /**
-   * Key of the most recently used (`front`) entry without tuple allocation, or `undefined` if empty.
-   */
-  readonly frontKey: K | undefined;
-
-  /**
-   * Value of the most recently used (`front`) entry without tuple allocation, or `undefined` if empty.
-   */
-  readonly frontValue: V | undefined;
-
-  /**
-   * Key of the least recently used (`back`) entry without tuple allocation, or `undefined` if empty.
-   */
-  readonly backKey: K | undefined;
-
-  /**
-   * Value of the least recently used (`back`) entry without tuple allocation, or `undefined` if empty.
-   */
-  readonly backValue: V | undefined;
-
-  /**
-   * Retrieves the value associated with `key` in O(1) time and promotes the entry
-   * to the `front` (MRU) position if found.
-   *
-   * @returns The cached value, or `undefined` on a cache miss.
-   */
-  get(key: K): V | undefined;
-
-  /**
-   * Retrieves the value associated with `key` in O(1) time **without** modifying its recency position.
+   * Retrieves the value associated with `key` **without** modifying eviction metadata.
    *
    * @returns The cached value, or `undefined` on a cache miss.
    */
   peek(key: K): V | undefined;
 
   /**
-   * Checks whether `key` exists in the cache in O(1) time **without** modifying its recency position.
+   * Checks whether `key` exists in the cache **without** modifying eviction metadata.
    */
   has(key: K): boolean;
 
   /**
-   * Inserts or updates a `key`-`value` entry in O(1) time and promotes it to the `front` (MRU) position.
-   * When inserting a new key into a full cache, reuses the evicted victim node in-place (zero allocation).
+   * Creates a forward iterator over cached keys without mutating eviction metadata.
+   */
+  keys(): IForwardIterator<K>;
+
+  /**
+   * Creates a forward iterator over cached values without mutating eviction metadata.
+   */
+  values(): IForwardIterator<V>;
+
+  /**
+   * Creates an independent structural copy of this cache preserving its configuration
+   * and entries without sharing internal pooled shells.
+   */
+  clone(): IReadonlyCache<K, V>;
+
+  /**
+   * Returns an isolated shallow copy of entries as an array of `[K, V]` tuples.
+   */
+  toArray(): [K, V][];
+
+  /**
+   * Materializes cached entries into a standard native JS `Map<K, V>`.
+   */
+  toMap(): Map<K, V>;
+
+  toString(): string;
+  toJSON(): [K, V][];
+  valueOf(): [K, V][];
+}
+
+/**
+ * Policy-agnostic mutable associative cache contract backed by O(1) key lookup
+ * and zero-allocation internal node/slot pooling.
+ */
+export interface ICache<K, V>
+  extends IReadonlyCache<K, V>, IExtendable<readonly [K, V]> {
+  /**
+   * Retrieves the value associated with `key` and updates eviction metadata
+   * according to the cache policy if found.
+   *
+   * @returns The cached value, or `undefined` on a cache miss.
+   */
+  get(key: K): V | undefined;
+
+  /**
+   * Inserts or updates a `key`-`value` entry according to the cache policy,
+   * evicting an entry if required by capacity constraints.
    *
    * @returns `this` for fluent chaining.
    */
   set(key: K, value: V): this;
 
   /**
-   * Removes the entry for `key` in O(1) time, clears its references for GC safety,
-   * and returns the unlinked node shell to the internal `freeList` pool for future reuse.
+   * Removes the entry for `key`, clearing its references for GC safety
+   * and returning any released internal node shell to the pool.
    *
    * @returns `true` if the entry existed and was removed; `false` otherwise.
    */
   delete(key: K): boolean;
 
   /**
+   * Removes all active entries, clearing key/value references for GC safety
+   * while retaining pooled internal shells to prevent future allocations.
+   */
+  clear(): void;
+
+  /**
+   * Releases all pooled unused node shells so the garbage collector can reclaim
+   * their memory. Does not affect active cached entries.
+   */
+  trim(): void;
+
+  /**
+   * Creates an independent structural copy of this cache preserving its configuration
+   * and entries without sharing internal pooled shells.
+   */
+  clone(): ICache<K, V>;
+}
+
+/**
+ * Fixed-capacity cache contract supporting capacity inspection and runtime resizing.
+ */
+export interface IBoundedCache<K, V> extends ICache<K, V> {
+  /**
+   * Maximum number of entries the cache can hold before evicting according to its policy.
+   */
+  readonly capacity: number;
+
+  /**
+   * Indicates whether `size === capacity`.
+   */
+  readonly isFull: boolean;
+
+  /**
    * Adjusts the maximum `capacity` of the cache.
    * If `newCapacity < size`, excess entries are evicted according to the cache policy
-   * and moved into the internal `freeList` pool.
+   * and returned to the internal pool.
    *
    * @throws {RangeError} If `newCapacity` is not a positive safe Smi integer within `[1, MAX_CAPACITY]`.
    * @returns `this` for fluent chaining.
@@ -128,54 +152,86 @@ export interface ICache<K, V> extends Iterable<[K, V]>, IExtendable<readonly [K,
   resize(newCapacity: number): this;
 
   /**
-   * Removes all active entries in O(N) time, clearing key/value references for GC safety
-   * while retaining empty node shells in the internal `freeList` pool to prevent future allocations.
+   * Creates an independent structural copy of this cache preserving `capacity`
+   * and entries without sharing internal pooled shells.
    */
-  clear(): void;
+  clone(): IBoundedCache<K, V>;
+}
+
+/**
+ * Ordered bounded cache contract supporting O(1) head/tail inspection,
+ * bidirectional traversal (`front <-> back`), and lazy pipeline creation.
+ */
+export interface IBidirectionalCache<K, V> extends IBoundedCache<K, V> {
+  /**
+   * `front` `[key, value]` entry, or `undefined` if empty.
+   * Does not alter eviction metadata.
+   */
+  readonly front: [K, V] | undefined;
 
   /**
-   * Releases all pooled empty node shells in the internal `freeList` so the garbage collector
-   * can reclaim their memory. Does not affect active cached entries.
+   * `back` `[key, value]` entry, or `undefined` if empty.
+   * Does not alter eviction metadata.
    */
-  trim(): void;
+  readonly back: [K, V] | undefined;
 
   /**
-   * Creates a forward bidirectional iterator (`front` MRU -> `back` LRU) yielding `[K, V]` pairs.
-   * Traversal does not mutate recency order.
+   * Key of the `front` entry without tuple allocation, or `undefined` if empty.
+   */
+  readonly frontKey: K | undefined;
+
+  /**
+   * Value of the `front` entry without tuple allocation, or `undefined` if empty.
+   */
+  readonly frontValue: V | undefined;
+
+  /**
+   * Key of the `back` entry without tuple allocation, or `undefined` if empty.
+   */
+  readonly backKey: K | undefined;
+
+  /**
+   * Value of the `back` entry without tuple allocation, or `undefined` if empty.
+   */
+  readonly backValue: V | undefined;
+
+  /**
+   * Creates a forward bidirectional iterator (`front` -> `back`) yielding `[K, V]` pairs.
+   * Traversal does not mutate eviction metadata.
    *
    * @warning Reuses a shared mutable `[K, V]` tuple across steps for zero-allocation traversal.
    */
   bidirIter(): IBidirectionalIterator<[K, V]>;
 
   /**
-   * Creates a reverse bidirectional iterator (`back` LRU -> `front` MRU) yielding `[K, V]` pairs.
-   * Traversal does not mutate recency order.
+   * Creates a reverse bidirectional iterator (`back` -> `front`) yielding `[K, V]` pairs.
+   * Traversal does not mutate eviction metadata.
    *
    * @warning Reuses a shared mutable `[K, V]` tuple across steps for zero-allocation traversal.
    */
   reverseIter(): IBidirectionalIterator<[K, V]>;
 
   /**
-   * Creates a forward bidirectional iterator (`front` MRU -> `back` LRU) over keys.
-   * Traversal does not mutate recency order.
+   * Creates a forward bidirectional iterator (`front` -> `back`) over keys.
+   * Traversal does not mutate eviction metadata.
    */
   keys(): IBidirectionalIterator<K>;
 
   /**
-   * Creates a reverse bidirectional iterator (`back` LRU -> `front` MRU) over keys.
-   * Traversal does not mutate recency order.
+   * Creates a reverse bidirectional iterator (`back` -> `front`) over keys.
+   * Traversal does not mutate eviction metadata.
    */
   reverseKeys(): IBidirectionalIterator<K>;
 
   /**
-   * Creates a forward bidirectional iterator (`front` MRU -> `back` LRU) over values.
-   * Traversal does not mutate recency order.
+   * Creates a forward bidirectional iterator (`front` -> `back`) over values.
+   * Traversal does not mutate eviction metadata.
    */
   values(): IBidirectionalIterator<V>;
 
   /**
-   * Creates a reverse bidirectional iterator (`back` LRU -> `front` MRU) over values.
-   * Traversal does not mutate recency order.
+   * Creates a reverse bidirectional iterator (`back` -> `front`) over values.
+   * Traversal does not mutate eviction metadata.
    */
   reverseValues(): IBidirectionalIterator<V>;
 
@@ -197,30 +253,33 @@ export interface ICache<K, V> extends Iterable<[K, V]>, IExtendable<readonly [K,
 
   /**
    * Creates an independent structural copy of this cache preserving `capacity`
-   * and recency order (`MRU -> LRU`), without sharing pooled `_freeHead` node shells.
+   * and traversal order (`front` -> `back`), without sharing internal pooled shells.
    */
-  clone(): ICache<K, V>;
+  clone(): IBidirectionalCache<K, V>;
+}
 
+/**
+ * Recency-ordered bounded cache contract backed by a native V8 `Map` for O(1) lookup
+ * and a monomorphic doubly-linked list for O(1) recency tracking and zero-allocation node reuse.
+ *
+ * List orientation follows standard recency cache semantics:
+ * - `front` (`head`) holds the **most recently used (MRU)** entry.
+ * - `back` (`tail`) holds the **least recently used (LRU)** entry.
+ * - `get()` and `set()` promote accessed/inserted entries to the `front` (MRU) position.
+ */
+export interface IRecencyCache<K, V> extends IBidirectionalCache<K, V> {
   /**
-   * Returns an isolated shallow copy of entries in recency order (`MRU -> LRU`) as an array of `[K, V]` tuples.
+   * Creates an independent structural copy of this cache preserving `capacity`
+   * and recency order (`MRU -> LRU`), without sharing pooled node shells.
    */
-  toArray(): [K, V][];
-
-  /**
-   * Materializes cached entries into a standard native JS `Map<K, V>` in recency order (`MRU -> LRU`).
-   */
-  toMap(): Map<K, V>;
-
-  toString(): string;
-  toJSON(): [K, V][];
-  valueOf(): [K, V][];
+  clone(): IRecencyCache<K, V>;
 }
 
 /**
  * Least Recently Used (LRU) cache contract.
  * When full, inserting a new key evicts the **least recently used** (`back`) entry.
  */
-export interface ILRUCache<K, V> extends ICache<K, V> {
+export interface ILRUCache<K, V> extends IRecencyCache<K, V> {
   clone(): ILRUCache<K, V>;
 }
 
@@ -228,6 +287,6 @@ export interface ILRUCache<K, V> extends ICache<K, V> {
  * Most Recently Used (MRU) cache contract.
  * When full, inserting a new key evicts the **most recently used** (`front`) entry.
  */
-export interface IMRUCache<K, V> extends ICache<K, V> {
+export interface IMRUCache<K, V> extends IRecencyCache<K, V> {
   clone(): IMRUCache<K, V>;
 }
