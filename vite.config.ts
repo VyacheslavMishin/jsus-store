@@ -16,6 +16,7 @@ export default defineConfig({
         'containers/set/index': resolve(__dirname, 'src/containers/set/index.ts'),
         'containers/cache/index': resolve(__dirname, 'src/containers/cache/index.ts'),
         'containers/cache/lfu-cache/index': resolve(__dirname, 'src/containers/cache/lfu-cache/index.ts'),
+        'containers/cache/two-q-cache/index': resolve(__dirname, 'src/containers/cache/two-q-cache/index.ts'),
         'containers/bi-map/index': resolve(__dirname, 'src/containers/bi-map/index.ts'),
         'containers/multi-map/index': resolve(__dirname, 'src/containers/multi-map/index.ts'),
         'containers/bit-set/index': resolve(__dirname, 'src/containers/bit-set/index.ts'),

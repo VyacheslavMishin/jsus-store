@@ -7,6 +7,7 @@ export * from './containers/map';
 export * from './containers/set';
 export * from './containers/cache';
 export * from './containers/cache/lfu-cache';
+export * from './containers/cache/two-q-cache';
 export * from './containers/bi-map';
 export * from './containers/multi-map';
 export * from './containers/bit-set';

@@ -64,6 +64,11 @@
       "import": "./dist/containers/cache/lfu-cache/index.js",
       "require": "./dist/containers/cache/lfu-cache/index.cjs"
     },
+    "./two-q-cache": {
+      "types": "./dist/containers/cache/two-q-cache/index.d.ts",
+      "import": "./dist/containers/cache/two-q-cache/index.js",
+      "require": "./dist/containers/cache/two-q-cache/index.cjs"
+    },
     "./bi-map": {
       "types": "./dist/containers/bi-map/index.d.ts",
       "import": "./dist/containers/bi-map/index.js",
