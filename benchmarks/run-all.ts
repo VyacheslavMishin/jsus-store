@@ -13,6 +13,7 @@ import {runBinaryHeapBenchmarks} from "./binary-heap.bench.js";
 import {runQuadHeapBenchmarks} from "./quad-heap.bench.js";
 import {runIndexedPriorityQueueBenchmarks} from "./indexed-priority-queue.bench.js";
 import {runLFUCacheBenchmarks} from "./lfu-cache.bench.js";
+import {runTwoQCacheBenchmarks} from "./two-q-cache.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -26,6 +27,7 @@ const MODULES: readonly BenchModule[] = [
   { id: 'sorting', run: runSortingBenchmarks },
   { id: 'lru-cache', run: runCacheBenchmarks },
   { id: 'lfu-cache', run: runLFUCacheBenchmarks },
+  { id: 'two-q-cache', run: runTwoQCacheBenchmarks },
   { id: 'combinators', run: runCombinatorsBenchmarks },
   { id: 'bi-map', run: runBiMapBenchmarks },
   { id: 'multi-map', run: runMultiMapBenchmarks },
