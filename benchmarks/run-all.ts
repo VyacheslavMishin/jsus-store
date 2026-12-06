@@ -15,6 +15,7 @@ import {runIndexedPriorityQueueBenchmarks} from "./indexed-priority-queue.bench.
 import {runLFUCacheBenchmarks} from "./lfu-cache.bench.js";
 import {runTwoQCacheBenchmarks} from "./two-q-cache.bench.js";
 import {runSLRUCacheBenchmarks} from "./slru-cache.bench.js";
+import {runTTLCacheBenchmarks} from "./ttl-cache.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -30,6 +31,7 @@ const MODULES: readonly BenchModule[] = [
   { id: 'lfu-cache', run: runLFUCacheBenchmarks },
   { id: 'two-q-cache', run: runTwoQCacheBenchmarks },
   { id: 'slru-cache', run: runSLRUCacheBenchmarks },
+  { id: 'ttl-cache', run: runTTLCacheBenchmarks },
   { id: 'combinators', run: runCombinatorsBenchmarks },
   { id: 'bi-map', run: runBiMapBenchmarks },
   { id: 'multi-map', run: runMultiMapBenchmarks },
