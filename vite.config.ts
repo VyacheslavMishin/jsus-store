@@ -18,6 +18,7 @@ export default defineConfig({
         'containers/cache/lfu-cache/index': resolve(__dirname, 'src/containers/cache/lfu-cache/index.ts'),
         'containers/cache/two-q-cache/index': resolve(__dirname, 'src/containers/cache/two-q-cache/index.ts'),
         'containers/cache/slru-cache/index': resolve(__dirname, 'src/containers/cache/slru-cache/index.ts'),
+        'containers/cache/ttl-cache/index': resolve(__dirname, 'src/containers/cache/ttl-cache/index.ts'),
         'containers/bi-map/index': resolve(__dirname, 'src/containers/bi-map/index.ts'),
         'containers/multi-map/index': resolve(__dirname, 'src/containers/multi-map/index.ts'),
         'containers/bit-set/index': resolve(__dirname, 'src/containers/bit-set/index.ts'),
