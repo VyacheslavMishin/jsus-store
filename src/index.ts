@@ -17,6 +17,7 @@ export * from './containers/disjoint-set';
 export * from './containers/heap/interfaces';
 export * from './containers/heap/binary-heap';
 export * from './containers/heap/quad-heap';
+export * from './containers/prefix/trie';
 export * from './containers/indexed-priority-queue';
 export * from './algorithms/binary-search';
 export {

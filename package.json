@@ -109,6 +109,11 @@
       "import": "./dist/containers/heap/quad-heap/index.js",
       "require": "./dist/containers/heap/quad-heap/index.cjs"
     },
+    "./trie": {
+      "types": "./dist/containers/prefix/trie/index.d.ts",
+      "import": "./dist/containers/prefix/trie/index.js",
+      "require": "./dist/containers/prefix/trie/index.cjs"
+    },
     "./indexed-priority-queue": {
       "types": "./dist/containers/indexed-priority-queue/index.d.ts",
       "import": "./dist/containers/indexed-priority-queue/index.js",
