@@ -16,6 +16,7 @@ import {runLFUCacheBenchmarks} from "./lfu-cache.bench.js";
 import {runTwoQCacheBenchmarks} from "./two-q-cache.bench.js";
 import {runSLRUCacheBenchmarks} from "./slru-cache.bench.js";
 import {runTTLCacheBenchmarks} from "./ttl-cache.bench.js";
+import {runTrieBenchmarks} from "./trie.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -40,6 +41,7 @@ const MODULES: readonly BenchModule[] = [
   { id: 'binary-heap', run: runBinaryHeapBenchmarks },
   { id: 'quad-heap', run: runQuadHeapBenchmarks },
   { id: 'indexed-priority-queue', run: runIndexedPriorityQueueBenchmarks },
+  { id: 'trie', run: runTrieBenchmarks },
 ];
 
 function parseFilter(args: readonly string[]): readonly string[] | undefined {
