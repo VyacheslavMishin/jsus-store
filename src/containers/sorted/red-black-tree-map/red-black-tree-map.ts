@@ -67,6 +67,7 @@ export class RedBlackTreeMap<K, V>
   private readonly _isRedBlackTreeMap: true;
   /** @internal */
   _comparator: Comparator<K>;
+  private _isDefaultCmp: boolean;
   /** @internal */
   _nodes: Int32Array;
   /** @internal */
@@ -100,12 +101,14 @@ export class RedBlackTreeMap<K, V>
     }
 
     const initialCapacity = rawCapacity === undefined ? 0 : rawCapacity;
-
-    this._isRedBlackTreeMap = true;
-    this._comparator =
+    const cmp =
       rawComparator === undefined
         ? (defaultComparator as Comparator<K>)
         : rawComparator;
+
+    this._isRedBlackTreeMap = true;
+    this._comparator = cmp;
+    this._isDefaultCmp = cmp === (defaultComparator as Comparator<K>);
     this._size = 0;
     this._tail = 0;
     this._freeHead = NIL;
@@ -120,13 +123,9 @@ export class RedBlackTreeMap<K, V>
       this._capacity = 0;
     } else {
       RedBlackTreeMap._assertValidCapacity(initialCapacity);
-      const keys = new Array<K>(initialCapacity);
-      const values = new Array<V>(initialCapacity);
-      keys.fill(undefined as unknown as K);
-      values.fill(undefined as unknown as V);
       this._nodes = new Int32Array(initialCapacity * STRIDE);
-      this._keys = keys;
-      this._values = values;
+      this._keys = new Array<K>(initialCapacity);
+      this._values = new Array<V>(initialCapacity);
       this._capacity = initialCapacity;
     }
   }
@@ -299,13 +298,63 @@ export class RedBlackTreeMap<K, V>
    * @returns `this` for fluent chaining.
    */
   set(key: K, value: V): this {
-    const cmp = this._comparator;
-    if (cmp === (defaultComparator as Comparator<K>) && key !== key) {
-      RedBlackTreeMap._throwInvalidNaNKey();
+    if (this._isDefaultCmp) {
+      if (key !== key) {
+        RedBlackTreeMap._throwInvalidNaNKey();
+      }
+
+      if (this._root === NIL) {
+        const root = this._allocNode(key, value, NIL);
+        this._nodes[(root << 2) + COLOR] = BLACK;
+        this._root = root;
+        this._minNode = root;
+        this._maxNode = root;
+        this._size = 1;
+        return this;
+      }
+
+      const keys = this._keys;
+      let nodes = this._nodes;
+      let cur = this._root;
+      let parent = NIL;
+      let goLeft = false;
+
+      while (cur !== NIL) {
+        parent = cur;
+        const curKey = keys[cur] as K;
+        if (key < curKey) {
+          goLeft = true;
+          cur = nodes[cur << 2];
+        } else if (key > curKey) {
+          goLeft = false;
+          cur = nodes[(cur << 2) + RIGHT];
+        } else {
+          this._values[cur] = value;
+          return this;
+        }
+      }
+
+      const z = this._allocNode(key, value, parent);
+      nodes = this._nodes;
+      if (goLeft) {
+        nodes[parent << 2] = z;
+        if (parent === this._minNode) {
+          this._minNode = z;
+        }
+      } else {
+        nodes[(parent << 2) + RIGHT] = z;
+        if (parent === this._maxNode) {
+          this._maxNode = z;
+        }
+      }
+
+      this._size++;
+      this._insertFixup(z);
+      return this;
     }
 
     if (this._root === NIL) {
-      const root = this._allocNode(key, value);
+      const root = this._allocNode(key, value, NIL);
       this._nodes[(root << 2) + COLOR] = BLACK;
       this._root = root;
       this._minNode = root;
@@ -314,6 +363,7 @@ export class RedBlackTreeMap<K, V>
       return this;
     }
 
+    const cmp = this._comparator;
     const keys = this._keys;
     let nodes = this._nodes;
     let cur = this._root;
@@ -330,9 +380,8 @@ export class RedBlackTreeMap<K, V>
       cur = order < 0 ? nodes[cur << 2] : nodes[(cur << 2) + RIGHT];
     }
 
-    const z = this._allocNode(key, value);
+    const z = this._allocNode(key, value, parent);
     nodes = this._nodes;
-    nodes[(z << 2) + PARENT] = parent;
 
     if (order < 0) {
       nodes[parent << 2] = z;
@@ -428,10 +477,6 @@ export class RedBlackTreeMap<K, V>
       nextKeys[i] = oldKeys[i] as K;
       nextValues[i] = oldValues[i] as V;
     }
-    if (tail < minCapacity) {
-      nextKeys.fill(undefined as unknown as K, tail, minCapacity);
-      nextValues.fill(undefined as unknown as V, tail, minCapacity);
-    }
 
     this._nodes = nextNodes;
     this._keys = nextKeys;
@@ -495,6 +540,7 @@ export class RedBlackTreeMap<K, V>
     }
 
     this._comparator = other._comparator;
+    this._isDefaultCmp = other._isDefaultCmp;
     const otherSize = other._size;
 
     if (otherSize === 0) {
@@ -735,12 +781,18 @@ export class RedBlackTreeMap<K, V>
   /** @internal */
   _successorNode(node: number): number {
     const nodes = this._nodes;
-    const right = nodes[(node << 2) + RIGHT];
-    if (right !== NIL) {
-      return this._minSubtree(right);
+    let cur = nodes[(node << 2) + RIGHT];
+    if (cur !== NIL) {
+      while (true) {
+        const left = nodes[cur << 2];
+        if (left === NIL) {
+          return cur;
+        }
+        cur = left;
+      }
     }
 
-    let cur = node;
+    cur = node;
     let parent = nodes[(cur << 2) + PARENT];
     while (parent !== NIL && cur === nodes[(parent << 2) + RIGHT]) {
       cur = parent;
@@ -752,12 +804,18 @@ export class RedBlackTreeMap<K, V>
   /** @internal */
   _predecessorNode(node: number): number {
     const nodes = this._nodes;
-    const left = nodes[node << 2];
-    if (left !== NIL) {
-      return this._maxSubtree(left);
+    let cur = nodes[node << 2];
+    if (cur !== NIL) {
+      while (true) {
+        const right = nodes[(cur << 2) + RIGHT];
+        if (right === NIL) {
+          return cur;
+        }
+        cur = right;
+      }
     }
 
-    let cur = node;
+    cur = node;
     let parent = nodes[(cur << 2) + PARENT];
     while (parent !== NIL && cur === nodes[parent << 2]) {
       cur = parent;
@@ -779,15 +837,20 @@ export class RedBlackTreeMap<K, V>
       return NIL;
     }
 
-    const cmp = this._comparator;
-    if (cmp === (defaultComparator as Comparator<K>)) {
+    if (this._isDefaultCmp) {
       if ((hasFrom && fromKey !== fromKey) || (hasTo && toKey !== toKey)) {
         return NIL;
       }
-    }
-
-    if (hasFrom && hasTo) {
-      const boundCmp = cmp(fromKey, toKey);
+      if (hasFrom && hasTo) {
+        if (
+          fromKey > toKey ||
+          (!(fromKey < toKey) && (!fromInclusive || !toInclusive))
+        ) {
+          return NIL;
+        }
+      }
+    } else if (hasFrom && hasTo) {
+      const boundCmp = this._comparator(fromKey, toKey);
       if (boundCmp > 0 || (boundCmp === 0 && (!fromInclusive || !toInclusive))) {
         return NIL;
       }
@@ -823,50 +886,44 @@ export class RedBlackTreeMap<K, V>
       return NIL;
     }
 
-    if (
-      lowNode !== highNode &&
-      this._comparator(this._keys[lowNode] as K, this._keys[highNode] as K) > 0
-    ) {
-      return NIL;
+    if (lowNode !== highNode) {
+      const lowKey = this._keys[lowNode] as K;
+      const highKey = this._keys[highNode] as K;
+      if (this._isDefaultCmp) {
+        if (lowKey > highKey) {
+          return NIL;
+        }
+      } else if (this._comparator(lowKey, highKey) > 0) {
+        return NIL;
+      }
     }
 
     return highNode;
   }
 
-  private _minSubtree(node: number): number {
-    const nodes = this._nodes;
-    let cur = node;
-    while (true) {
-      const left = nodes[cur << 2];
-      if (left === NIL) {
-        return cur;
-      }
-      cur = left;
-    }
-  }
-
-  private _maxSubtree(node: number): number {
-    const nodes = this._nodes;
-    let cur = node;
-    while (true) {
-      const right = nodes[(cur << 2) + RIGHT];
-      if (right === NIL) {
-        return cur;
-      }
-      cur = right;
-    }
-  }
-
   private _findNode(key: K): number {
-    const cmp = this._comparator;
-    if (cmp === (defaultComparator as Comparator<K>) && key !== key) {
-      return NIL;
-    }
-
     const nodes = this._nodes;
     const keys = this._keys;
     let cur = this._root;
 
+    if (this._isDefaultCmp) {
+      if (key !== key) {
+        return NIL;
+      }
+      while (cur !== NIL) {
+        const curKey = keys[cur] as K;
+        if (key < curKey) {
+          cur = nodes[cur << 2];
+        } else if (key > curKey) {
+          cur = nodes[(cur << 2) + RIGHT];
+        } else {
+          return cur;
+        }
+      }
+      return NIL;
+    }
+
+    const cmp = this._comparator;
     while (cur !== NIL) {
       const order = cmp(key, keys[cur] as K);
       if (order === 0) {
@@ -879,16 +936,30 @@ export class RedBlackTreeMap<K, V>
   }
 
   private _floorNode(key: K): number {
-    const cmp = this._comparator;
-    if (cmp === (defaultComparator as Comparator<K>) && key !== key) {
-      return NIL;
-    }
-
     const nodes = this._nodes;
     const keys = this._keys;
     let cur = this._root;
     let best = NIL;
 
+    if (this._isDefaultCmp) {
+      if (key !== key) {
+        return NIL;
+      }
+      while (cur !== NIL) {
+        const curKey = keys[cur] as K;
+        if (curKey < key) {
+          best = cur;
+          cur = nodes[(cur << 2) + RIGHT];
+        } else if (curKey > key) {
+          cur = nodes[cur << 2];
+        } else {
+          return cur;
+        }
+      }
+      return best;
+    }
+
+    const cmp = this._comparator;
     while (cur !== NIL) {
       const order = cmp(keys[cur] as K, key);
       if (order === 0) {
@@ -906,16 +977,30 @@ export class RedBlackTreeMap<K, V>
   }
 
   private _ceilingNode(key: K): number {
-    const cmp = this._comparator;
-    if (cmp === (defaultComparator as Comparator<K>) && key !== key) {
-      return NIL;
-    }
-
     const nodes = this._nodes;
     const keys = this._keys;
     let cur = this._root;
     let best = NIL;
 
+    if (this._isDefaultCmp) {
+      if (key !== key) {
+        return NIL;
+      }
+      while (cur !== NIL) {
+        const curKey = keys[cur] as K;
+        if (curKey > key) {
+          best = cur;
+          cur = nodes[cur << 2];
+        } else if (curKey < key) {
+          cur = nodes[(cur << 2) + RIGHT];
+        } else {
+          return cur;
+        }
+      }
+      return best;
+    }
+
+    const cmp = this._comparator;
     while (cur !== NIL) {
       const order = cmp(keys[cur] as K, key);
       if (order === 0) {
@@ -933,16 +1018,28 @@ export class RedBlackTreeMap<K, V>
   }
 
   private _lowerNode(key: K): number {
-    const cmp = this._comparator;
-    if (cmp === (defaultComparator as Comparator<K>) && key !== key) {
-      return NIL;
-    }
-
     const nodes = this._nodes;
     const keys = this._keys;
     let cur = this._root;
     let best = NIL;
 
+    if (this._isDefaultCmp) {
+      if (key !== key) {
+        return NIL;
+      }
+      while (cur !== NIL) {
+        const curKey = keys[cur] as K;
+        if (curKey < key) {
+          best = cur;
+          cur = nodes[(cur << 2) + RIGHT];
+        } else {
+          cur = nodes[cur << 2];
+        }
+      }
+      return best;
+    }
+
+    const cmp = this._comparator;
     while (cur !== NIL) {
       const order = cmp(keys[cur] as K, key);
       if (order < 0) {
@@ -957,16 +1054,28 @@ export class RedBlackTreeMap<K, V>
   }
 
   private _higherNode(key: K): number {
-    const cmp = this._comparator;
-    if (cmp === (defaultComparator as Comparator<K>) && key !== key) {
-      return NIL;
-    }
-
     const nodes = this._nodes;
     const keys = this._keys;
     let cur = this._root;
     let best = NIL;
 
+    if (this._isDefaultCmp) {
+      if (key !== key) {
+        return NIL;
+      }
+      while (cur !== NIL) {
+        const curKey = keys[cur] as K;
+        if (curKey > key) {
+          best = cur;
+          cur = nodes[cur << 2];
+        } else {
+          cur = nodes[(cur << 2) + RIGHT];
+        }
+      }
+      return best;
+    }
+
+    const cmp = this._comparator;
     while (cur !== NIL) {
       const order = cmp(keys[cur] as K, key);
       if (order > 0) {
@@ -980,7 +1089,7 @@ export class RedBlackTreeMap<K, V>
     return best;
   }
 
-  private _allocNode(key: K, value: V): number {
+  private _allocNode(key: K, value: V, parent: number): number {
     let idx = this._freeHead;
     if (idx !== NIL) {
       const base = idx << 2;
@@ -988,7 +1097,7 @@ export class RedBlackTreeMap<K, V>
       this._freeHead = nodes[base + PARENT];
       nodes[base] = NIL;
       nodes[base + RIGHT] = NIL;
-      nodes[base + PARENT] = NIL;
+      nodes[base + PARENT] = parent;
       nodes[base + COLOR] = RED;
       this._keys[idx] = key;
       this._values[idx] = value;
@@ -1005,7 +1114,7 @@ export class RedBlackTreeMap<K, V>
     const nodes = this._nodes;
     nodes[base] = NIL;
     nodes[base + RIGHT] = NIL;
-    nodes[base + PARENT] = NIL;
+    nodes[base + PARENT] = parent;
     nodes[base + COLOR] = RED;
     this._keys[idx] = key;
     this._values[idx] = value;
@@ -1053,10 +1162,6 @@ export class RedBlackTreeMap<K, V>
     for (let i = 0; i < tail; i++) {
       nextKeys[i] = oldKeys[i] as K;
       nextValues[i] = oldValues[i] as V;
-    }
-    if (tail < nextCap) {
-      nextKeys.fill(undefined as unknown as K, tail, nextCap);
-      nextValues.fill(undefined as unknown as V, tail, nextCap);
     }
 
     this._nodes = nextNodes;
@@ -1223,7 +1328,15 @@ export class RedBlackTreeMap<K, V>
       xParent = nodes[zBase + PARENT];
       this._transplant(z, zLeft);
     } else {
-      y = this._minSubtree(zRight);
+      y = zRight;
+      while (true) {
+        const yLeft = nodes[y << 2];
+        if (yLeft === NIL) {
+          break;
+        }
+        y = yLeft;
+      }
+
       const yBase = y << 2;
       yOriginalColor = nodes[yBase + COLOR];
       x = nodes[yBase + RIGHT];
