@@ -79,6 +79,11 @@
       "import": "./dist/containers/cache/ttl-cache/index.js",
       "require": "./dist/containers/cache/ttl-cache/index.cjs"
     },
+    "./red-black-tree-map": {
+      "types": "./dist/containers/sorted/red-black-tree-map/index.d.ts",
+      "import": "./dist/containers/sorted/red-black-tree-map/index.js",
+      "require": "./dist/containers/sorted/red-black-tree-map/index.cjs"
+    },
     "./bi-map": {
       "types": "./dist/containers/bi-map/index.d.ts",
       "import": "./dist/containers/bi-map/index.js",
