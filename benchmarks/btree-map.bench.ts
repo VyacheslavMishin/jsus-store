@@ -1230,6 +1230,158 @@ export async function runBTreeMapBenchmarks(): Promise<void> {
       })
     ]
   });
+
+  const LARGE_SIZE = 65_536;
+  const LARGE_READS = 10_000;
+  const LARGE_RANGES = 200;
+
+  await runSuite({
+    name: `BTreeMap — Large Scale Lookup get() (${LARGE_SIZE} keys, ${LARGE_READS} hits, out-of-L2)`,
+    cases: [
+      defineCase({
+        name: 'NaiveObjectRbtMap: get()',
+        baseline: true,
+        allocIterations: 20,
+        setup: () => {
+          const keys = createShuffledKeys(LARGE_SIZE);
+          return {
+            keys,
+            ops: createProbeKeys(LARGE_SIZE, LARGE_READS),
+            map: fillNaiveRbt(keys)
+          };
+        },
+        fn(s) {
+          const { keys, ops, map } = s;
+          let sum = 0;
+          for (let i = 0; i < ops.length; i++) {
+            const v = map.get(keys[ops[i]]);
+            if (v !== undefined) sum += v;
+          }
+          return sum;
+        }
+      }),
+      defineCase({
+        name: 'RedBlackTreeMap (AoSoA): get() [0 B/op]',
+        allocIterations: 20,
+        setup: () => {
+          const keys = createShuffledKeys(LARGE_SIZE);
+          return {
+            keys,
+            ops: createProbeKeys(LARGE_SIZE, LARGE_READS),
+            map: fillRbt(keys)
+          };
+        },
+        fn(s) {
+          const { keys, ops, map } = s;
+          let sum = 0;
+          for (let i = 0; i < ops.length; i++) {
+            const v = map.get(keys[ops[i]]);
+            if (v !== undefined) sum += v;
+          }
+          return sum;
+        }
+      }),
+      defineCase({
+        name: 'BTreeMap (t=8): get() [0 B/op]',
+        allocIterations: 20,
+        setup: () => {
+          const keys = createShuffledKeys(LARGE_SIZE);
+          return {
+            keys,
+            ops: createProbeKeys(LARGE_SIZE, LARGE_READS),
+            map: fillBTree(keys)
+          };
+        },
+        fn(s) {
+          const { keys, ops, map } = s;
+          let sum = 0;
+          for (let i = 0; i < ops.length; i++) {
+            const v = map.get(keys[ops[i]]);
+            if (v !== undefined) sum += v;
+          }
+          return sum;
+        }
+      })
+    ]
+  });
+
+  await runSuite({
+    name: `BTreeMap — Large Scale Bounded Range (${LARGE_SIZE} keys, ${LARGE_RANGES} ranges)`,
+    cases: [
+      defineCase({
+        name: 'NaiveObjectRbtMap: eager valuesRangeEager()',
+        baseline: true,
+        allocIterations: 15,
+        setup: () => {
+          const keys = createShuffledKeys(LARGE_SIZE);
+          return {
+            ranges: createRangeQueries(LARGE_SIZE * 4, LARGE_RANGES),
+            map: fillNaiveRbt(keys)
+          };
+        },
+        fn(s) {
+          const { ranges, map } = s;
+          let sum = 0;
+          for (let i = 0; i < ranges.length; i++) {
+            const { from, to } = ranges[i];
+            const vals = map.valuesRangeEager(from, to);
+            for (let j = 0; j < vals.length; j++) {
+              sum += vals[j];
+            }
+          }
+          return sum;
+        }
+      }),
+      defineCase({
+        name: 'RedBlackTreeMap: valuesRange() [lazy full range]',
+        allocIterations: 20,
+        setup: () => {
+          const keys = createShuffledKeys(LARGE_SIZE);
+          return {
+            ranges: createRangeQueries(LARGE_SIZE * 4, LARGE_RANGES),
+            map: fillRbt(keys)
+          };
+        },
+        fn(s) {
+          const { ranges, map } = s;
+          let sum = 0;
+          for (let i = 0; i < ranges.length; i++) {
+            const it = map.valuesRange(ranges[i]);
+            let step = it.next();
+            while (!step.done) {
+              sum += step.value;
+              step = it.next();
+            }
+          }
+          return sum;
+        }
+      }),
+      defineCase({
+        name: 'BTreeMap (t=8): valuesRange() [lazy full range]',
+        allocIterations: 20,
+        setup: () => {
+          const keys = createShuffledKeys(LARGE_SIZE);
+          return {
+            ranges: createRangeQueries(LARGE_SIZE * 4, LARGE_RANGES),
+            map: fillBTree(keys)
+          };
+        },
+        fn(s) {
+          const { ranges, map } = s;
+          let sum = 0;
+          for (let i = 0; i < ranges.length; i++) {
+            const it = map.valuesRange(ranges[i]);
+            let step = it.next();
+            while (!step.done) {
+              sum += step.value;
+              step = it.next();
+            }
+          }
+          return sum;
+        }
+      })
+    ]
+  });
 }
 
 const entryHref =

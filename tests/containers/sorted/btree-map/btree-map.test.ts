@@ -10,7 +10,7 @@ import type {
   ISortedMap
 } from '../../../../src';
 
-const MIN_DEGREE = 16;
+const MIN_DEGREE = 8;
 const MIN_KEYS = MIN_DEGREE - 1;
 const MAX_KEYS = 2 * MIN_DEGREE - 1;
 
@@ -170,7 +170,7 @@ describe('BTreeMap', () => {
       expect(map.size).toBe(0);
       expect(map.height).toBe(0);
       expect(map.nodeCount).toBe(0);
-      expect(map.minDegree).toBe(16);
+      expect(map.minDegree).toBe(8);
       expect(map.isEmpty).toBe(true);
       expect(typeof map.comparator).toBe('function');
       expect(map.has(10)).toBe(false);

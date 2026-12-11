@@ -23,10 +23,10 @@ import {
   type IBTreeNodeView
 } from './iterators';
 
-const MIN_DEGREE = 16;
-const MIN_KEYS = MIN_DEGREE - 1; // 15
-const MAX_KEYS = 2 * MIN_DEGREE - 1; // 31
-const SPLIT_MID = MIN_DEGREE - 1; // 15
+const MIN_DEGREE = 8;
+const MIN_KEYS = MIN_DEGREE - 1; // 7
+const MAX_KEYS = 2 * MIN_DEGREE - 1; // 15
+const SPLIT_MID = MIN_DEGREE - 1; // 7
 
 type IsHomogeneousNaturalKey<K> = [K] extends [number]
   ? true
@@ -62,7 +62,7 @@ class BTreeNode<K, V> implements IBTreeNodeView<K, V> {
 
 /**
  * Cache-friendly in-memory B-Tree associative map (`IBTreeMap<K, V>`) with
- * fixed minimum degree `t = 16` (`minKeys = 15`, `maxKeys = 31`, `maxChildren = 32`).
+ * fixed minimum degree `t = 8` (`minKeys = 7`, `maxKeys = 15`, `maxChildren = 16`).
  *
  * Stores each key-value pair once in separate contiguous `keys`/`values` arrays
  * (no duplicated routing keys in internal nodes), omits `children` on leaves,
@@ -202,7 +202,7 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
     return this._nodeCount;
   }
 
-  /** Minimum degree `t` of the B-Tree (`16`). */
+  /** Minimum degree `t` of the B-Tree (`8`). */
   get minDegree(): number {
     return MIN_DEGREE;
   }
@@ -222,29 +222,55 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
         return false;
       }
       while (true) {
-        const pos = BTreeMap._searchNodeDefault(node.keys, key);
-        if (pos >= 0) {
+        const keys = node.keys;
+        const len = keys.length;
+        let lo = 0;
+        let hi = len;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if ((keys[mid] as K) < key) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
+        if (lo < len && !(key < (keys[lo] as K))) {
           return true;
         }
         const children = node.children;
         if (children === undefined) {
           return false;
         }
-        node = children[~pos] as BTreeNode<K, V>;
+        node = children[lo] as BTreeNode<K, V>;
       }
     }
 
     const cmp = this._comparator;
     while (true) {
-      const pos = BTreeMap._searchNodeCmp(node.keys, key, cmp);
-      if (pos >= 0) {
+      const keys = node.keys;
+      let lo = 0;
+      let hi = keys.length;
+      let found = false;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        const order = cmp(keys[mid] as K, key);
+        if (order < 0) {
+          lo = mid + 1;
+        } else if (order > 0) {
+          hi = mid;
+        } else {
+          found = true;
+          break;
+        }
+      }
+      if (found) {
         return true;
       }
       const children = node.children;
       if (children === undefined) {
         return false;
       }
-      node = children[~pos] as BTreeNode<K, V>;
+      node = children[lo] as BTreeNode<K, V>;
     }
   }
 
@@ -259,29 +285,50 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
         return undefined;
       }
       while (true) {
-        const pos = BTreeMap._searchNodeDefault(node.keys, key);
-        if (pos >= 0) {
-          return node.values[pos];
+        const keys = node.keys;
+        const len = keys.length;
+        let lo = 0;
+        let hi = len;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if ((keys[mid] as K) < key) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
+        if (lo < len && !(key < (keys[lo] as K))) {
+          return node.values[lo];
         }
         const children = node.children;
         if (children === undefined) {
           return undefined;
         }
-        node = children[~pos] as BTreeNode<K, V>;
+        node = children[lo] as BTreeNode<K, V>;
       }
     }
 
     const cmp = this._comparator;
     while (true) {
-      const pos = BTreeMap._searchNodeCmp(node.keys, key, cmp);
-      if (pos >= 0) {
-        return node.values[pos];
+      const keys = node.keys;
+      let lo = 0;
+      let hi = keys.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        const order = cmp(keys[mid] as K, key);
+        if (order < 0) {
+          lo = mid + 1;
+        } else if (order > 0) {
+          hi = mid;
+        } else {
+          return node.values[mid];
+        }
       }
       const children = node.children;
       if (children === undefined) {
         return undefined;
       }
-      node = children[~pos] as BTreeNode<K, V>;
+      node = children[lo] as BTreeNode<K, V>;
     }
   }
 
@@ -312,12 +359,12 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
   }
 
   floorKey(key: K): K | undefined {
-    const node = this._findBound(key, true, false);
+    const node = this._floorNode(key);
     return node !== undefined ? node.keys[this._boundIdx] : undefined;
   }
 
   floorEntry(key: K): [K, V] | undefined {
-    const node = this._findBound(key, true, false);
+    const node = this._floorNode(key);
     if (node === undefined) {
       return undefined;
     }
@@ -326,12 +373,12 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
   }
 
   ceilingKey(key: K): K | undefined {
-    const node = this._findBound(key, true, true);
+    const node = this._ceilingNode(key);
     return node !== undefined ? node.keys[this._boundIdx] : undefined;
   }
 
   ceilingEntry(key: K): [K, V] | undefined {
-    const node = this._findBound(key, true, true);
+    const node = this._ceilingNode(key);
     if (node === undefined) {
       return undefined;
     }
@@ -340,12 +387,12 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
   }
 
   lowerKey(key: K): K | undefined {
-    const node = this._findBound(key, false, false);
+    const node = this._lowerNode(key);
     return node !== undefined ? node.keys[this._boundIdx] : undefined;
   }
 
   lowerEntry(key: K): [K, V] | undefined {
-    const node = this._findBound(key, false, false);
+    const node = this._lowerNode(key);
     if (node === undefined) {
       return undefined;
     }
@@ -354,12 +401,12 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
   }
 
   higherKey(key: K): K | undefined {
-    const node = this._findBound(key, false, true);
+    const node = this._higherNode(key);
     return node !== undefined ? node.keys[this._boundIdx] : undefined;
   }
 
   higherEntry(key: K): [K, V] | undefined {
-    const node = this._findBound(key, false, true);
+    const node = this._higherNode(key);
     if (node === undefined) {
       return undefined;
     }
@@ -389,30 +436,78 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
       return this;
     }
 
-    const cmp = this._comparator;
     const pathNodes = this._pathNodes;
     const pathIndices = this._pathIndices;
     let depth = 0;
 
-    while (true) {
-      const pos = isDefault
-        ? BTreeMap._searchNodeDefault(node.keys, key)
-        : BTreeMap._searchNodeCmp(node.keys, key, cmp);
+    if (isDefault) {
+      while (true) {
+        const keys = node.keys;
+        const len = keys.length;
+        let lo = 0;
+        let hi = len;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if ((keys[mid] as K) < key) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
 
-      if (pos >= 0) {
-        node.values[pos] = value;
-        this._clearPath(depth);
-        return this;
+        if (lo < len && !(key < (keys[lo] as K))) {
+          node.values[lo] = value;
+          this._clearPath(depth);
+          return this;
+        }
+
+        const children = node.children;
+        if (children === undefined) {
+          BTreeMap._insertAt(keys, lo, key);
+          BTreeMap._insertAt(node.values, lo, value);
+          this._size++;
+
+          if (keys.length > MAX_KEYS) {
+            this._splitUp(node, depth);
+          } else {
+            this._clearPath(depth);
+          }
+          return this;
+        }
+
+        pathNodes[depth] = node;
+        pathIndices[depth] = lo;
+        depth++;
+        node = children[lo] as BTreeNode<K, V>;
+      }
+    }
+
+    const cmp = this._comparator;
+    while (true) {
+      const keys = node.keys;
+      let lo = 0;
+      let hi = keys.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        const order = cmp(keys[mid] as K, key);
+        if (order < 0) {
+          lo = mid + 1;
+        } else if (order > 0) {
+          hi = mid;
+        } else {
+          node.values[mid] = value;
+          this._clearPath(depth);
+          return this;
+        }
       }
 
-      const idx = ~pos;
       const children = node.children;
       if (children === undefined) {
-        BTreeMap._insertAt(node.keys, idx, key);
-        BTreeMap._insertAt(node.values, idx, value);
+        BTreeMap._insertAt(keys, lo, key);
+        BTreeMap._insertAt(node.values, lo, value);
         this._size++;
 
-        if (node.keys.length > MAX_KEYS) {
+        if (keys.length > MAX_KEYS) {
           this._splitUp(node, depth);
         } else {
           this._clearPath(depth);
@@ -421,9 +516,9 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
       }
 
       pathNodes[depth] = node;
-      pathIndices[depth] = idx;
+      pathIndices[depth] = lo;
       depth++;
-      node = children[idx] as BTreeNode<K, V>;
+      node = children[lo] as BTreeNode<K, V>;
     }
   }
 
@@ -438,19 +533,59 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
       return false;
     }
 
-    const cmp = this._comparator;
     const pathNodes = this._pathNodes;
     const pathIndices = this._pathIndices;
     let depth = 0;
 
-    while (true) {
-      const pos = isDefault
-        ? BTreeMap._searchNodeDefault(node.keys, key)
-        : BTreeMap._searchNodeCmp(node.keys, key, cmp);
+    if (isDefault) {
+      while (true) {
+        const keys = node.keys;
+        const len = keys.length;
+        let lo = 0;
+        let hi = len;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if ((keys[mid] as K) < key) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
 
-      if (pos >= 0) {
-        this._deleteAt(node, pos, depth);
-        return true;
+        if (lo < len && !(key < (keys[lo] as K))) {
+          this._deleteAt(node, lo, depth);
+          return true;
+        }
+
+        const children = node.children;
+        if (children === undefined) {
+          this._clearPath(depth);
+          return false;
+        }
+
+        pathNodes[depth] = node;
+        pathIndices[depth] = lo;
+        depth++;
+        node = children[lo] as BTreeNode<K, V>;
+      }
+    }
+
+    const cmp = this._comparator;
+    while (true) {
+      const keys = node.keys;
+      let lo = 0;
+      let hi = keys.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        const order = cmp(keys[mid] as K, key);
+        if (order < 0) {
+          lo = mid + 1;
+        } else if (order > 0) {
+          hi = mid;
+        } else {
+          this._deleteAt(node, mid, depth);
+          return true;
+        }
       }
 
       const children = node.children;
@@ -459,11 +594,10 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
         return false;
       }
 
-      const idx = ~pos;
       pathNodes[depth] = node;
-      pathIndices[depth] = idx;
+      pathIndices[depth] = lo;
       depth++;
-      node = children[idx] as BTreeNode<K, V>;
+      node = children[lo] as BTreeNode<K, V>;
     }
   }
 
@@ -875,7 +1009,13 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
 
     if (!reverse) {
       const lowDepth = hasFrom
-        ? this._seekBoundPath(fromKey, fromInclusive, true, stackNodes, stackIndices)
+        ? this._seekBoundPath(
+          fromKey,
+          fromInclusive,
+          true,
+          stackNodes,
+          stackIndices
+        )
         : this._seekFirstPath(stackNodes, stackIndices);
       if (lowDepth < 0) {
         return -1;
@@ -888,7 +1028,9 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
       let highIdx: number;
 
       if (hasTo) {
-        highNode = this._findBound(toKey, toInclusive, false);
+        highNode = toInclusive
+          ? this._floorNode(toKey)
+          : this._lowerNode(toKey);
         if (highNode === undefined) {
           return -1;
         }
@@ -911,8 +1053,6 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
         highIdx = highNode.keys.length - 1;
       }
 
-      stackNodes.length = lowDepth + 1;
-      stackIndices.length = lowDepth + 1;
       this._rangeFirstNode = lowNode;
       this._rangeFirstIdx = lowIdx;
       this._rangeLastNode = highNode;
@@ -934,7 +1074,9 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
     let lowIdx: number;
 
     if (hasFrom) {
-      lowNode = this._findBound(fromKey, fromInclusive, true);
+      lowNode = fromInclusive
+        ? this._ceilingNode(fromKey)
+        : this._higherNode(fromKey);
       if (lowNode === undefined) {
         return -1;
       }
@@ -957,8 +1099,6 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
       lowIdx = 0;
     }
 
-    stackNodes.length = highDepth + 1;
-    stackIndices.length = highDepth + 1;
     this._rangeFirstNode = highNode;
     this._rangeFirstIdx = highIdx;
     this._rangeLastNode = lowNode;
@@ -1084,6 +1224,259 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
     return node;
   }
 
+  private _floorNode(key: K): BTreeNode<K, V> | undefined {
+    let node = this._root;
+    if (node === undefined) {
+      return undefined;
+    }
+
+    let bestNode: BTreeNode<K, V> | undefined;
+    let bestIdx = 0;
+
+    if (this._isDefaultCmp) {
+      if (key !== key) {
+        return undefined;
+      }
+      while (true) {
+        const keys = node.keys;
+        const len = keys.length;
+        let lo = 0;
+        let hi = len;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if ((keys[mid] as K) < key) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
+        if (lo < len && !(key < (keys[lo] as K))) {
+          this._boundIdx = lo;
+          return node;
+        }
+        if (lo > 0) {
+          bestNode = node;
+          bestIdx = lo - 1;
+        }
+        const children = node.children;
+        if (children === undefined) {
+          this._boundIdx = bestIdx;
+          return bestNode;
+        }
+        node = children[lo] as BTreeNode<K, V>;
+      }
+    }
+
+    const cmp = this._comparator;
+    while (true) {
+      const keys = node.keys;
+      let lo = 0;
+      let hi = keys.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        const order = cmp(keys[mid] as K, key);
+        if (order < 0) {
+          lo = mid + 1;
+        } else if (order > 0) {
+          hi = mid;
+        } else {
+          this._boundIdx = mid;
+          return node;
+        }
+      }
+      if (lo > 0) {
+        bestNode = node;
+        bestIdx = lo - 1;
+      }
+      const children = node.children;
+      if (children === undefined) {
+        this._boundIdx = bestIdx;
+        return bestNode;
+      }
+      node = children[lo] as BTreeNode<K, V>;
+    }
+  }
+
+  private _ceilingNode(key: K): BTreeNode<K, V> | undefined {
+    let node = this._root;
+    if (node === undefined) {
+      return undefined;
+    }
+
+    let bestNode: BTreeNode<K, V> | undefined;
+    let bestIdx = 0;
+
+    if (this._isDefaultCmp) {
+      if (key !== key) {
+        return undefined;
+      }
+      while (true) {
+        const keys = node.keys;
+        const len = keys.length;
+        let lo = 0;
+        let hi = len;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if ((keys[mid] as K) < key) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
+        if (lo < len) {
+          if (!(key < (keys[lo] as K))) {
+            this._boundIdx = lo;
+            return node;
+          }
+          bestNode = node;
+          bestIdx = lo;
+        }
+        const children = node.children;
+        if (children === undefined) {
+          this._boundIdx = bestIdx;
+          return bestNode;
+        }
+        node = children[lo] as BTreeNode<K, V>;
+      }
+    }
+
+    const cmp = this._comparator;
+    while (true) {
+      const keys = node.keys;
+      const len = keys.length;
+      let lo = 0;
+      let hi = len;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        const order = cmp(keys[mid] as K, key);
+        if (order < 0) {
+          lo = mid + 1;
+        } else if (order > 0) {
+          hi = mid;
+        } else {
+          this._boundIdx = mid;
+          return node;
+        }
+      }
+      if (lo < len) {
+        bestNode = node;
+        bestIdx = lo;
+      }
+      const children = node.children;
+      if (children === undefined) {
+        this._boundIdx = bestIdx;
+        return bestNode;
+      }
+      node = children[lo] as BTreeNode<K, V>;
+    }
+  }
+
+  private _lowerNode(key: K): BTreeNode<K, V> | undefined {
+    let node = this._root;
+    if (node === undefined) {
+      return undefined;
+    }
+
+    const isDefault = this._isDefaultCmp;
+    if (isDefault && key !== key) {
+      return undefined;
+    }
+
+    const cmp = this._comparator;
+    let bestNode: BTreeNode<K, V> | undefined;
+    let bestIdx = 0;
+
+    while (true) {
+      const keys = node.keys;
+      const len = keys.length;
+      let lo = 0;
+      let hi = len;
+      if (isDefault) {
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if ((keys[mid] as K) < key) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
+      } else {
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (cmp(keys[mid] as K, key) < 0) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
+      }
+
+      if (lo > 0) {
+        bestNode = node;
+        bestIdx = lo - 1;
+      }
+      const children = node.children;
+      if (children === undefined) {
+        this._boundIdx = bestIdx;
+        return bestNode;
+      }
+      node = children[lo] as BTreeNode<K, V>;
+    }
+  }
+
+  private _higherNode(key: K): BTreeNode<K, V> | undefined {
+    let node = this._root;
+    if (node === undefined) {
+      return undefined;
+    }
+
+    const isDefault = this._isDefaultCmp;
+    if (isDefault && key !== key) {
+      return undefined;
+    }
+
+    const cmp = this._comparator;
+    let bestNode: BTreeNode<K, V> | undefined;
+    let bestIdx = 0;
+
+    while (true) {
+      const keys = node.keys;
+      const len = keys.length;
+      let lo = 0;
+      let hi = len;
+      if (isDefault) {
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (key < (keys[mid] as K)) {
+            hi = mid;
+          } else {
+            lo = mid + 1;
+          }
+        }
+      } else {
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (cmp(key, keys[mid] as K) < 0) {
+            hi = mid;
+          } else {
+            lo = mid + 1;
+          }
+        }
+      }
+
+      if (lo < len) {
+        bestNode = node;
+        bestIdx = lo;
+      }
+      const children = node.children;
+      if (children === undefined) {
+        this._boundIdx = bestIdx;
+        return bestNode;
+      }
+      node = children[lo] as BTreeNode<K, V>;
+    }
+  }
+
   private _seekFirstPath(
     stackNodes: (IBTreeNodeView<K, V> | undefined)[],
     stackIndices: number[]
@@ -1146,14 +1539,42 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
     let bestKeyIdx = 0;
 
     while (true) {
-      const pos = isDefault
-        ? BTreeMap._searchNodeDefault(node.keys, key)
-        : BTreeMap._searchNodeCmp(node.keys, key, cmp);
+      const keys = node.keys;
+      const len = keys.length;
+      let lo = 0;
+      let hi = len;
+      let matched = false;
 
-      if (pos >= 0) {
+      if (isDefault) {
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if ((keys[mid] as K) < key) {
+            lo = mid + 1;
+          } else {
+            hi = mid;
+          }
+        }
+        matched = lo < len && !(key < (keys[lo] as K));
+      } else {
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          const order = cmp(keys[mid] as K, key);
+          if (order < 0) {
+            lo = mid + 1;
+          } else if (order > 0) {
+            hi = mid;
+          } else {
+            lo = mid;
+            matched = true;
+            break;
+          }
+        }
+      }
+
+      if (matched) {
         if (inclusive) {
           stackNodes[d] = node;
-          stackIndices[d] = pos;
+          stackIndices[d] = lo;
           return d;
         }
 
@@ -1161,9 +1582,9 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
         if (isLowerBound) {
           if (children !== undefined) {
             stackNodes[d] = node;
-            stackIndices[d] = pos + 1;
+            stackIndices[d] = lo + 1;
             d++;
-            let cur = children[pos + 1] as BTreeNode<K, V>;
+            let cur = children[lo + 1] as BTreeNode<K, V>;
             while (cur.children !== undefined) {
               stackNodes[d] = cur;
               stackIndices[d] = 0;
@@ -1174,17 +1595,17 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
             stackIndices[d] = 0;
             return d;
           }
-          if (pos + 1 < node.keys.length) {
+          if (lo + 1 < len) {
             stackNodes[d] = node;
-            stackIndices[d] = pos + 1;
+            stackIndices[d] = lo + 1;
             return d;
           }
         } else {
           if (children !== undefined) {
             stackNodes[d] = node;
-            stackIndices[d] = pos;
+            stackIndices[d] = lo;
             d++;
-            let cur = children[pos] as BTreeNode<K, V>;
+            let cur = children[lo] as BTreeNode<K, V>;
             while (cur.children !== undefined) {
               const lastChildIdx = cur.keys.length;
               stackNodes[d] = cur;
@@ -1196,9 +1617,9 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
             stackIndices[d] = cur.keys.length - 1;
             return d;
           }
-          if (pos > 0) {
+          if (lo > 0) {
             stackNodes[d] = node;
-            stackIndices[d] = pos - 1;
+            stackIndices[d] = lo - 1;
             return d;
           }
         }
@@ -1209,18 +1630,17 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
         return bestDepth;
       }
 
-      const idx = ~pos;
       stackNodes[d] = node;
-      stackIndices[d] = idx;
+      stackIndices[d] = lo;
 
       if (isLowerBound) {
-        if (idx < node.keys.length) {
+        if (lo < len) {
           bestDepth = d;
-          bestKeyIdx = idx;
+          bestKeyIdx = lo;
         }
-      } else if (idx > 0) {
+      } else if (lo > 0) {
         bestDepth = d;
-        bestKeyIdx = idx - 1;
+        bestKeyIdx = lo - 1;
       }
 
       const children = node.children;
@@ -1232,91 +1652,7 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
       }
 
       d++;
-      node = children[idx] as BTreeNode<K, V>;
-    }
-  }
-
-  private _findBound(
-    key: K,
-    inclusive: boolean,
-    isLowerBound: boolean
-  ): BTreeNode<K, V> | undefined {
-    let node = this._root;
-    if (node === undefined) {
-      return undefined;
-    }
-
-    const isDefault = this._isDefaultCmp;
-    if (isDefault && key !== key) {
-      return undefined;
-    }
-
-    const cmp = this._comparator;
-    let bestNode: BTreeNode<K, V> | undefined;
-    let bestIdx = 0;
-
-    while (true) {
-      const pos = isDefault
-        ? BTreeMap._searchNodeDefault(node.keys, key)
-        : BTreeMap._searchNodeCmp(node.keys, key, cmp);
-
-      if (pos >= 0) {
-        if (inclusive) {
-          this._boundIdx = pos;
-          return node;
-        }
-
-        const children = node.children;
-        if (isLowerBound) {
-          if (children !== undefined) {
-            let cur = children[pos + 1] as BTreeNode<K, V>;
-            while (cur.children !== undefined) {
-              cur = cur.children[0] as BTreeNode<K, V>;
-            }
-            this._boundIdx = 0;
-            return cur;
-          }
-          if (pos + 1 < node.keys.length) {
-            this._boundIdx = pos + 1;
-            return node;
-          }
-        } else {
-          if (children !== undefined) {
-            let cur = children[pos] as BTreeNode<K, V>;
-            while (cur.children !== undefined) {
-              cur = cur.children[cur.keys.length] as BTreeNode<K, V>;
-            }
-            this._boundIdx = cur.keys.length - 1;
-            return cur;
-          }
-          if (pos > 0) {
-            this._boundIdx = pos - 1;
-            return node;
-          }
-        }
-
-        this._boundIdx = bestIdx;
-        return bestNode;
-      }
-
-      const idx = ~pos;
-      if (isLowerBound) {
-        if (idx < node.keys.length) {
-          bestNode = node;
-          bestIdx = idx;
-        }
-      } else if (idx > 0) {
-        bestNode = node;
-        bestIdx = idx - 1;
-      }
-
-      const children = node.children;
-      if (children === undefined) {
-        this._boundIdx = bestIdx;
-        return bestNode;
-      }
-
-      node = children[idx] as BTreeNode<K, V>;
+      node = children[lo] as BTreeNode<K, V>;
     }
   }
 
@@ -1340,23 +1676,14 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
       const medKey = keys[SPLIT_MID] as K;
       const medVal = values[SPLIT_MID] as V;
 
-      const rightKeys: K[] = [];
-      const rightValues: V[] = [];
-      const len = keys.length;
-      for (let i = SPLIT_MID + 1; i < len; i++) {
-        rightKeys.push(keys[i] as K);
-        rightValues.push(values[i] as V);
-      }
+      const rightKeys = keys.slice(SPLIT_MID + 1);
+      const rightValues = values.slice(SPLIT_MID + 1);
       keys.length = SPLIT_MID;
       values.length = SPLIT_MID;
 
       let rightChildren: BTreeNode<K, V>[] | undefined;
       if (children !== undefined) {
-        rightChildren = [];
-        const cLen = children.length;
-        for (let i = SPLIT_MID + 1; i < cLen; i++) {
-          rightChildren.push(children[i] as BTreeNode<K, V>);
-        }
+        rightChildren = children.slice(SPLIT_MID + 1);
         children.length = SPLIT_MID + 1;
       }
 
@@ -1546,48 +1873,6 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
     }
   }
 
-  private static _searchNodeDefault<K>(keys: K[], target: K): number {
-    let lo = 0;
-    let hi = keys.length;
-
-    while (lo < hi) {
-      const mid = (lo + hi) >>> 1;
-      const midKey = keys[mid] as K;
-      if (midKey < target) {
-        lo = mid + 1;
-      } else if (midKey > target) {
-        hi = mid;
-      } else {
-        return mid;
-      }
-    }
-
-    return ~lo;
-  }
-
-  private static _searchNodeCmp<K>(
-    keys: K[],
-    target: K,
-    cmp: Comparator<K>
-  ): number {
-    let lo = 0;
-    let hi = keys.length;
-
-    while (lo < hi) {
-      const mid = (lo + hi) >>> 1;
-      const order = cmp(keys[mid] as K, target);
-      if (order < 0) {
-        lo = mid + 1;
-      } else if (order > 0) {
-        hi = mid;
-      } else {
-        return mid;
-      }
-    }
-
-    return ~lo;
-  }
-
   private static _insertAt<T>(arr: T[], idx: number, item: T): void {
     const len = arr.length;
     if (idx === len) {
@@ -1610,22 +1895,14 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
   }
 
   private static _cloneNode<K, V>(node: BTreeNode<K, V>): BTreeNode<K, V> {
-    const srcKeys = node.keys;
-    const srcValues = node.values;
-    const len = srcKeys.length;
-    const keys: K[] = [];
-    const values: V[] = [];
-
-    for (let i = 0; i < len; i++) {
-      keys.push(srcKeys[i] as K);
-      values.push(srcValues[i] as V);
-    }
-
+    const keys = node.keys.slice();
+    const values = node.values.slice();
     const srcChildren = node.children;
     let children: BTreeNode<K, V>[] | undefined;
+
     if (srcChildren !== undefined) {
-      children = [];
       const cLen = srcChildren.length;
+      children = [];
       for (let i = 0; i < cLen; i++) {
         children.push(
           BTreeMap._cloneNode(srcChildren[i] as BTreeNode<K, V>)

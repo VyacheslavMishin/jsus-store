@@ -16,6 +16,7 @@ const STATE_AFTER_END = 2;
 export interface IBTreeNodeView<K, V> {
   readonly keys: readonly K[];
   readonly values: readonly V[];
+  readonly children: readonly IBTreeNodeView<K, V>[] | undefined;
 }
 
 /**
@@ -105,8 +106,8 @@ export class BTreeMapEntryIterator<K, V>
     this._reverse = reverse;
     this._unboundedReverse = unboundedReverse;
     this._indexStep = unboundedReverse ? -1 : 1;
-    this._stackNodes = [];
-    this._stackIndices = [];
+    this._stackNodes = [undefined, undefined, undefined, undefined];
+    this._stackIndices = [0, 0, 0, 0];
     this._depth = -1;
     this._state = STATE_EMPTY;
     this._firstNode = undefined;
@@ -144,8 +145,9 @@ export class BTreeMapEntryIterator<K, V>
     );
 
     if (depth < 0) {
-      stackNodes.length = 0;
-      stackIndices.length = 0;
+      for (let i = 0; i <= this._depth; i++) {
+        stackNodes[i] = undefined;
+      }
       this._depth = -1;
       this._state = STATE_EMPTY;
       this._firstNode = undefined;
@@ -153,6 +155,9 @@ export class BTreeMapEntryIterator<K, V>
       this._lastNode = undefined;
       this._lastIdx = 0;
     } else {
+      for (let i = depth + 1; i < stackNodes.length; i++) {
+        stackNodes[i] = undefined;
+      }
       this._depth = depth;
       this._state = STATE_BEFORE;
       this._firstNode = view._rangeFirstNode;
@@ -175,7 +180,6 @@ export class BTreeMapEntryIterator<K, V>
       return this._returnDone();
     }
 
-    const view = this._view;
     const stackNodes = this._stackNodes;
     const stackIndices = this._stackIndices;
     const depth = this._depth;
@@ -187,10 +191,16 @@ export class BTreeMapEntryIterator<K, V>
 
     if (node === this._lastNode && idx === this._lastIdx) {
       this._state = STATE_AFTER_END;
+    } else if (!this._reverse) {
+      if (node.children === undefined && idx + 1 < node.keys.length) {
+        stackIndices[depth] = idx + 1;
+      } else {
+        this._depth = this._view._stepForward(stackNodes, stackIndices, depth);
+      }
+    } else if (node.children === undefined && idx > 0) {
+      stackIndices[depth] = idx - 1;
     } else {
-      this._depth = this._reverse
-        ? view._stepBackward(stackNodes, stackIndices, depth)
-        : view._stepForward(stackNodes, stackIndices, depth);
+      this._depth = this._view._stepBackward(stackNodes, stackIndices, depth);
     }
 
     this._currentIndex += this._indexStep;
@@ -229,11 +239,20 @@ export class BTreeMapEntryIterator<K, V>
       return this._returnDone();
     }
 
-    const view = this._view;
-    const nextDepth = this._reverse
-      ? view._stepForward(stackNodes, stackIndices, depth)
-      : view._stepBackward(stackNodes, stackIndices, depth);
-    this._depth = nextDepth;
+    let nextDepth = depth;
+    if (!this._reverse) {
+      if (node.children === undefined && idx > 0) {
+        stackIndices[depth] = idx - 1;
+      } else {
+        nextDepth = this._view._stepBackward(stackNodes, stackIndices, depth);
+        this._depth = nextDepth;
+      }
+    } else if (node.children === undefined && idx + 1 < node.keys.length) {
+      stackIndices[depth] = idx + 1;
+    } else {
+      nextDepth = this._view._stepForward(stackNodes, stackIndices, depth);
+      this._depth = nextDepth;
+    }
 
     const prevNode = stackNodes[nextDepth] as IBTreeNodeView<K, V>;
     const prevIdx = stackIndices[nextDepth] as number;
@@ -306,8 +325,8 @@ export class BTreeMapKeyIterator<K, V> implements IBidirectionalIterator<K> {
     this._reverse = reverse;
     this._unboundedReverse = unboundedReverse;
     this._indexStep = unboundedReverse ? -1 : 1;
-    this._stackNodes = [];
-    this._stackIndices = [];
+    this._stackNodes = [undefined, undefined, undefined, undefined];
+    this._stackIndices = [0, 0, 0, 0];
     this._depth = -1;
     this._state = STATE_EMPTY;
     this._firstNode = undefined;
@@ -344,8 +363,9 @@ export class BTreeMapKeyIterator<K, V> implements IBidirectionalIterator<K> {
     );
 
     if (depth < 0) {
-      stackNodes.length = 0;
-      stackIndices.length = 0;
+      for (let i = 0; i <= this._depth; i++) {
+        stackNodes[i] = undefined;
+      }
       this._depth = -1;
       this._state = STATE_EMPTY;
       this._firstNode = undefined;
@@ -353,6 +373,9 @@ export class BTreeMapKeyIterator<K, V> implements IBidirectionalIterator<K> {
       this._lastNode = undefined;
       this._lastIdx = 0;
     } else {
+      for (let i = depth + 1; i < stackNodes.length; i++) {
+        stackNodes[i] = undefined;
+      }
       this._depth = depth;
       this._state = STATE_BEFORE;
       this._firstNode = view._rangeFirstNode;
@@ -373,7 +396,6 @@ export class BTreeMapKeyIterator<K, V> implements IBidirectionalIterator<K> {
       return this._returnDone();
     }
 
-    const view = this._view;
     const stackNodes = this._stackNodes;
     const stackIndices = this._stackIndices;
     const depth = this._depth;
@@ -383,10 +405,16 @@ export class BTreeMapKeyIterator<K, V> implements IBidirectionalIterator<K> {
 
     if (node === this._lastNode && idx === this._lastIdx) {
       this._state = STATE_AFTER_END;
+    } else if (!this._reverse) {
+      if (node.children === undefined && idx + 1 < node.keys.length) {
+        stackIndices[depth] = idx + 1;
+      } else {
+        this._depth = this._view._stepForward(stackNodes, stackIndices, depth);
+      }
+    } else if (node.children === undefined && idx > 0) {
+      stackIndices[depth] = idx - 1;
     } else {
-      this._depth = this._reverse
-        ? view._stepBackward(stackNodes, stackIndices, depth)
-        : view._stepForward(stackNodes, stackIndices, depth);
+      this._depth = this._view._stepBackward(stackNodes, stackIndices, depth);
     }
 
     this._currentIndex += this._indexStep;
@@ -423,11 +451,20 @@ export class BTreeMapKeyIterator<K, V> implements IBidirectionalIterator<K> {
       return this._returnDone();
     }
 
-    const view = this._view;
-    const nextDepth = this._reverse
-      ? view._stepForward(stackNodes, stackIndices, depth)
-      : view._stepBackward(stackNodes, stackIndices, depth);
-    this._depth = nextDepth;
+    let nextDepth = depth;
+    if (!this._reverse) {
+      if (node.children === undefined && idx > 0) {
+        stackIndices[depth] = idx - 1;
+      } else {
+        nextDepth = this._view._stepBackward(stackNodes, stackIndices, depth);
+        this._depth = nextDepth;
+      }
+    } else if (node.children === undefined && idx + 1 < node.keys.length) {
+      stackIndices[depth] = idx + 1;
+    } else {
+      nextDepth = this._view._stepForward(stackNodes, stackIndices, depth);
+      this._depth = nextDepth;
+    }
 
     const prevNode = stackNodes[nextDepth] as IBTreeNodeView<K, V>;
     const prevIdx = stackIndices[nextDepth] as number;
@@ -496,8 +533,8 @@ export class BTreeMapValueIterator<K, V> implements IBidirectionalIterator<V> {
     this._reverse = reverse;
     this._unboundedReverse = unboundedReverse;
     this._indexStep = unboundedReverse ? -1 : 1;
-    this._stackNodes = [];
-    this._stackIndices = [];
+    this._stackNodes = [undefined, undefined, undefined, undefined];
+    this._stackIndices = [0, 0, 0, 0];
     this._depth = -1;
     this._state = STATE_EMPTY;
     this._firstNode = undefined;
@@ -534,8 +571,9 @@ export class BTreeMapValueIterator<K, V> implements IBidirectionalIterator<V> {
     );
 
     if (depth < 0) {
-      stackNodes.length = 0;
-      stackIndices.length = 0;
+      for (let i = 0; i <= this._depth; i++) {
+        stackNodes[i] = undefined;
+      }
       this._depth = -1;
       this._state = STATE_EMPTY;
       this._firstNode = undefined;
@@ -543,6 +581,9 @@ export class BTreeMapValueIterator<K, V> implements IBidirectionalIterator<V> {
       this._lastNode = undefined;
       this._lastIdx = 0;
     } else {
+      for (let i = depth + 1; i < stackNodes.length; i++) {
+        stackNodes[i] = undefined;
+      }
       this._depth = depth;
       this._state = STATE_BEFORE;
       this._firstNode = view._rangeFirstNode;
@@ -563,7 +604,6 @@ export class BTreeMapValueIterator<K, V> implements IBidirectionalIterator<V> {
       return this._returnDone();
     }
 
-    const view = this._view;
     const stackNodes = this._stackNodes;
     const stackIndices = this._stackIndices;
     const depth = this._depth;
@@ -573,10 +613,16 @@ export class BTreeMapValueIterator<K, V> implements IBidirectionalIterator<V> {
 
     if (node === this._lastNode && idx === this._lastIdx) {
       this._state = STATE_AFTER_END;
+    } else if (!this._reverse) {
+      if (node.children === undefined && idx + 1 < node.keys.length) {
+        stackIndices[depth] = idx + 1;
+      } else {
+        this._depth = this._view._stepForward(stackNodes, stackIndices, depth);
+      }
+    } else if (node.children === undefined && idx > 0) {
+      stackIndices[depth] = idx - 1;
     } else {
-      this._depth = this._reverse
-        ? view._stepBackward(stackNodes, stackIndices, depth)
-        : view._stepForward(stackNodes, stackIndices, depth);
+      this._depth = this._view._stepBackward(stackNodes, stackIndices, depth);
     }
 
     this._currentIndex += this._indexStep;
@@ -613,11 +659,20 @@ export class BTreeMapValueIterator<K, V> implements IBidirectionalIterator<V> {
       return this._returnDone();
     }
 
-    const view = this._view;
-    const nextDepth = this._reverse
-      ? view._stepForward(stackNodes, stackIndices, depth)
-      : view._stepBackward(stackNodes, stackIndices, depth);
-    this._depth = nextDepth;
+    let nextDepth = depth;
+    if (!this._reverse) {
+      if (node.children === undefined && idx > 0) {
+        stackIndices[depth] = idx - 1;
+      } else {
+        nextDepth = this._view._stepBackward(stackNodes, stackIndices, depth);
+        this._depth = nextDepth;
+      }
+    } else if (node.children === undefined && idx + 1 < node.keys.length) {
+      stackIndices[depth] = idx + 1;
+    } else {
+      nextDepth = this._view._stepForward(stackNodes, stackIndices, depth);
+      this._depth = nextDepth;
+    }
 
     const prevNode = stackNodes[nextDepth] as IBTreeNodeView<K, V>;
     const prevIdx = stackIndices[nextDepth] as number;
