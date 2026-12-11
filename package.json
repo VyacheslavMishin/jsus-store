@@ -124,6 +124,11 @@
       "import": "./dist/containers/prefix/trie/index.js",
       "require": "./dist/containers/prefix/trie/index.cjs"
     },
+    "./radix-tree": {
+      "types": "./dist/containers/prefix/radix-tree/index.d.ts",
+      "import": "./dist/containers/prefix/radix-tree/index.js",
+      "require": "./dist/containers/prefix/radix-tree/index.cjs"
+    },
     "./indexed-priority-queue": {
       "types": "./dist/containers/indexed-priority-queue/index.d.ts",
       "import": "./dist/containers/indexed-priority-queue/index.js",

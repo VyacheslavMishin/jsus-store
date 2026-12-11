@@ -28,6 +28,7 @@ export default defineConfig({
         'containers/heap/binary-heap/index': resolve(__dirname, 'src/containers/heap/binary-heap/index.ts'),
         'containers/heap/quad-heap/index': resolve(__dirname, 'src/containers/heap/quad-heap/index.ts'),
         'containers/prefix/trie/index': resolve(__dirname, 'src/containers/prefix/trie/index.ts'),
+        'containers/prefix/radix-tree/index': resolve(__dirname, 'src/containers/prefix/radix-tree/index.ts'),
         'containers/indexed-priority-queue/index': resolve(__dirname, 'src/containers/indexed-priority-queue/index.ts'),
         'algorithms/binary-search/index': resolve(__dirname, 'src/algorithms/binary-search/index.ts'),
         'algorithms/sorting/index': resolve(__dirname, 'src/algorithms/sorting/index.ts'),
