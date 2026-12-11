@@ -19,6 +19,7 @@ import {runTTLCacheBenchmarks} from "./ttl-cache.bench.js";
 import {runTrieBenchmarks} from "./trie.bench.js";
 import {runRedBlackTreeMapBenchmarks} from "./red-black-tree-map.bench.js";
 import {runBTreeMapBenchmarks} from "./btree-map.bench.js";
+import {runRadixTreeBenchmarks} from "./radix-tree.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -44,6 +45,7 @@ const MODULES: readonly BenchModule[] = [
   { id: 'quad-heap', run: runQuadHeapBenchmarks },
   { id: 'indexed-priority-queue', run: runIndexedPriorityQueueBenchmarks },
   { id: 'trie', run: runTrieBenchmarks },
+  { id: 'radix-tree', run: runRadixTreeBenchmarks },
   { id: 'red-black-tree-map', run: runRedBlackTreeMapBenchmarks },
   { id: 'btree-map', run: runBTreeMapBenchmarks },
 ];
