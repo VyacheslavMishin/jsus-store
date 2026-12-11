@@ -18,6 +18,7 @@ import {runSLRUCacheBenchmarks} from "./slru-cache.bench.js";
 import {runTTLCacheBenchmarks} from "./ttl-cache.bench.js";
 import {runTrieBenchmarks} from "./trie.bench.js";
 import {runRedBlackTreeMapBenchmarks} from "./red-black-tree-map.bench.js";
+import {runBTreeMapBenchmarks} from "./btree-map.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -44,6 +45,7 @@ const MODULES: readonly BenchModule[] = [
   { id: 'indexed-priority-queue', run: runIndexedPriorityQueueBenchmarks },
   { id: 'trie', run: runTrieBenchmarks },
   { id: 'red-black-tree-map', run: runRedBlackTreeMapBenchmarks },
+  { id: 'btree-map', run: runBTreeMapBenchmarks },
 ];
 
 function parseFilter(args: readonly string[]): readonly string[] | undefined {
