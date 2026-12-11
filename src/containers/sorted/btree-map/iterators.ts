@@ -106,8 +106,8 @@ export class BTreeMapEntryIterator<K, V>
     this._reverse = reverse;
     this._unboundedReverse = unboundedReverse;
     this._indexStep = unboundedReverse ? -1 : 1;
-    this._stackNodes = [undefined, undefined, undefined, undefined];
-    this._stackIndices = [0, 0, 0, 0];
+    this._stackNodes = [undefined, undefined, undefined, undefined, undefined];
+    this._stackIndices = [0, 0, 0, 0, 0];
     this._depth = -1;
     this._state = STATE_EMPTY;
     this._firstNode = undefined;
@@ -325,8 +325,8 @@ export class BTreeMapKeyIterator<K, V> implements IBidirectionalIterator<K> {
     this._reverse = reverse;
     this._unboundedReverse = unboundedReverse;
     this._indexStep = unboundedReverse ? -1 : 1;
-    this._stackNodes = [undefined, undefined, undefined, undefined];
-    this._stackIndices = [0, 0, 0, 0];
+    this._stackNodes = [undefined, undefined, undefined, undefined, undefined];
+    this._stackIndices = [0, 0, 0, 0, 0];
     this._depth = -1;
     this._state = STATE_EMPTY;
     this._firstNode = undefined;
@@ -533,8 +533,8 @@ export class BTreeMapValueIterator<K, V> implements IBidirectionalIterator<V> {
     this._reverse = reverse;
     this._unboundedReverse = unboundedReverse;
     this._indexStep = unboundedReverse ? -1 : 1;
-    this._stackNodes = [undefined, undefined, undefined, undefined];
-    this._stackIndices = [0, 0, 0, 0];
+    this._stackNodes = [undefined, undefined, undefined, undefined, undefined];
+    this._stackIndices = [0, 0, 0, 0, 0];
     this._depth = -1;
     this._state = STATE_EMPTY;
     this._firstNode = undefined;

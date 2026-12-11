@@ -1282,7 +1282,7 @@ export async function runBTreeMapBenchmarks(): Promise<void> {
         }
       }),
       defineCase({
-        name: 'BTreeMap (t=8): get() [0 B/op]',
+        name: 'BTreeMap (t=16): get() [0 B/op]',
         allocIterations: 20,
         setup: () => {
           const keys = createShuffledKeys(LARGE_SIZE);
@@ -1357,7 +1357,7 @@ export async function runBTreeMapBenchmarks(): Promise<void> {
         }
       }),
       defineCase({
-        name: 'BTreeMap (t=8): valuesRange() [lazy full range]',
+        name: 'BTreeMap (t=16): valuesRange() [lazy full range]',
         allocIterations: 20,
         setup: () => {
           const keys = createShuffledKeys(LARGE_SIZE);

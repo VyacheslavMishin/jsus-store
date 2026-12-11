@@ -23,10 +23,10 @@ import {
   type IBTreeNodeView
 } from './iterators';
 
-const MIN_DEGREE = 8;
-const MIN_KEYS = MIN_DEGREE - 1; // 7
-const MAX_KEYS = 2 * MIN_DEGREE - 1; // 15
-const SPLIT_MID = MIN_DEGREE - 1; // 7
+const MIN_DEGREE = 16;
+const MIN_KEYS = MIN_DEGREE - 1; // 15
+const MAX_KEYS = 2 * MIN_DEGREE - 1; // 31
+const SPLIT_MID = MIN_DEGREE - 1; // 15
 
 type IsHomogeneousNaturalKey<K> = [K] extends [number]
   ? true
