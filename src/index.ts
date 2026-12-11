@@ -11,6 +11,7 @@ export * from './containers/cache/two-q-cache';
 export * from './containers/cache/slru-cache';
 export * from './containers/cache/ttl-cache';
 export * from './containers/sorted/red-black-tree-map';
+export * from './containers/sorted/btree-map';
 export * from './containers/bi-map';
 export * from './containers/multi-map';
 export * from './containers/bit-set';

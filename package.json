@@ -84,6 +84,11 @@
       "import": "./dist/containers/sorted/red-black-tree-map/index.js",
       "require": "./dist/containers/sorted/red-black-tree-map/index.cjs"
     },
+    "./btree-map": {
+      "types": "./dist/containers/sorted/btree-map/index.d.ts",
+      "import": "./dist/containers/sorted/btree-map/index.js",
+      "require": "./dist/containers/sorted/btree-map/index.cjs"
+    },
     "./bi-map": {
       "types": "./dist/containers/bi-map/index.d.ts",
       "import": "./dist/containers/bi-map/index.js",
