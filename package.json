@@ -139,6 +139,11 @@
       "import": "./dist/containers/directed-graph/index.js",
       "require": "./dist/containers/directed-graph/index.cjs"
     },
+    "./graph": {
+      "types": "./dist/containers/graph/index.d.ts",
+      "import": "./dist/containers/graph/index.js",
+      "require": "./dist/containers/graph/index.cjs"
+    },
     "./binary-search": {
       "types": "./dist/algorithms/binary-search/index.d.ts",
       "import": "./dist/algorithms/binary-search/index.js",
