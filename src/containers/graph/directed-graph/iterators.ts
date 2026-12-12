@@ -5,6 +5,20 @@ import type { IForwardIterator, IteratorStep } from '../../../core';
 
 const NIL = -1;
 
+// Vertex AoSoA layout (_vTopo, stride 4: vBase = vId << V_SHIFT)
+const V_SHIFT = 2;
+const V_FIRST_OUT = 0;
+const V_FIRST_IN = 1;
+const V_OUT_DEGREE = 2;
+const V_IN_DEGREE = 3;
+
+// Edge AoSoA layout (_eTopo, stride 6: eBase = eId * E_STRIDE)
+const E_STRIDE = 6;
+const E_FROM = 0;
+const E_TO = 1;
+const E_NEXT_OUT = 2;
+const E_NEXT_IN = 4;
+
 /**
  * Internal read-only view of a `DirectedGraph` shared with iterators
  * and graph algorithms without leaking internal pool layout publicly.
@@ -69,7 +83,7 @@ export class DirectedGraphVertexIterator<K, V, E> implements IForwardIterator<K>
 
     while (cursor < limit) {
       const id = cursor++;
-      if (vTopo[(id << 2) + 2] >= 0) {
+      if (vTopo[(id << V_SHIFT) + V_OUT_DEGREE] >= 0) {
         this._cursor = cursor;
         this._currentIndex++;
         this._stepResult.value = keys[id] as K;
@@ -148,7 +162,7 @@ export class DirectedGraphVertexEntryIterator<K, V, E>
 
     while (cursor < limit) {
       const id = cursor++;
-      if (vTopo[(id << 2) + 2] >= 0) {
+      if (vTopo[(id << V_SHIFT) + V_OUT_DEGREE] >= 0) {
         this._cursor = cursor;
         this._currentIndex++;
         this._pair[0] = keys[id] as K;
@@ -236,10 +250,10 @@ export class DirectedGraphEdgeIterator<K, V, E>
 
     while (cursor < limit) {
       const eId = cursor++;
-      const eBase = eId * 6;
-      const fromId = eTopo[eBase];
+      const eBase = eId * E_STRIDE;
+      const fromId = eTopo[eBase + E_FROM];
       if (fromId !== NIL) {
-        const toId = eTopo[eBase + 1];
+        const toId = eTopo[eBase + E_TO];
         this._cursor = cursor;
         this._currentIndex++;
         this._triple[0] = keys[fromId] as K;
@@ -303,7 +317,8 @@ export class DirectedGraphOutNeighborIterator<K, V, E>
   reset(): void {
     const view = this._view;
     const vId = view._getVertexId(this._key);
-    this._edgeCursor = vId === NIL ? NIL : view._vTopo[vId << 2];
+    this._edgeCursor =
+      vId === NIL ? NIL : view._vTopo[(vId << V_SHIFT) + V_FIRST_OUT];
     this._currentIndex = 0;
     this._stepResult.value = undefined;
     this._stepResult.done = false;
@@ -317,9 +332,9 @@ export class DirectedGraphOutNeighborIterator<K, V, E>
 
     const view = this._view;
     const eTopo = view._eTopo;
-    const eBase = eId * 6;
-    const toId = eTopo[eBase + 1];
-    this._edgeCursor = eTopo[eBase + 2];
+    const eBase = eId * E_STRIDE;
+    const toId = eTopo[eBase + E_TO];
+    this._edgeCursor = eTopo[eBase + E_NEXT_OUT];
     this._currentIndex++;
     this._stepResult.value = view._keys[toId] as K;
     this._stepResult.done = false;
@@ -371,7 +386,8 @@ export class DirectedGraphInNeighborIterator<K, V, E>
   reset(): void {
     const view = this._view;
     const vId = view._getVertexId(this._key);
-    this._edgeCursor = vId === NIL ? NIL : view._vTopo[(vId << 2) + 1];
+    this._edgeCursor =
+      vId === NIL ? NIL : view._vTopo[(vId << V_SHIFT) + V_FIRST_IN];
     this._currentIndex = 0;
     this._stepResult.value = undefined;
     this._stepResult.done = false;
@@ -385,9 +401,9 @@ export class DirectedGraphInNeighborIterator<K, V, E>
 
     const view = this._view;
     const eTopo = view._eTopo;
-    const eBase = eId * 6;
-    const fromId = eTopo[eBase];
-    this._edgeCursor = eTopo[eBase + 4];
+    const eBase = eId * E_STRIDE;
+    const fromId = eTopo[eBase + E_FROM];
+    this._edgeCursor = eTopo[eBase + E_NEXT_IN];
     this._currentIndex++;
     this._stepResult.value = view._keys[fromId] as K;
     this._stepResult.done = false;
@@ -447,7 +463,8 @@ export class DirectedGraphOutEdgeIterator<K, V, E>
   reset(): void {
     const view = this._view;
     const vId = view._getVertexId(this._key);
-    this._edgeCursor = vId === NIL ? NIL : view._vTopo[vId << 2];
+    this._edgeCursor =
+      vId === NIL ? NIL : view._vTopo[(vId << V_SHIFT) + V_FIRST_OUT];
     this._currentIndex = 0;
     this._triple[0] = undefined as unknown as K;
     this._triple[1] = undefined as unknown as K;
@@ -466,11 +483,11 @@ export class DirectedGraphOutEdgeIterator<K, V, E>
     const eTopo = view._eTopo;
     const keys = view._keys;
     const edgeData = view._edgeData;
-    const eBase = eId * 6;
-    const fromId = eTopo[eBase];
-    const toId = eTopo[eBase + 1];
+    const eBase = eId * E_STRIDE;
+    const fromId = eTopo[eBase + E_FROM];
+    const toId = eTopo[eBase + E_TO];
 
-    this._edgeCursor = eTopo[eBase + 2];
+    this._edgeCursor = eTopo[eBase + E_NEXT_OUT];
     this._currentIndex++;
     this._triple[0] = keys[fromId] as K;
     this._triple[1] = keys[toId] as K;
@@ -536,7 +553,8 @@ export class DirectedGraphInEdgeIterator<K, V, E>
   reset(): void {
     const view = this._view;
     const vId = view._getVertexId(this._key);
-    this._edgeCursor = vId === NIL ? NIL : view._vTopo[(vId << 2) + 1];
+    this._edgeCursor =
+      vId === NIL ? NIL : view._vTopo[(vId << V_SHIFT) + V_FIRST_IN];
     this._currentIndex = 0;
     this._triple[0] = undefined as unknown as K;
     this._triple[1] = undefined as unknown as K;
@@ -555,11 +573,11 @@ export class DirectedGraphInEdgeIterator<K, V, E>
     const eTopo = view._eTopo;
     const keys = view._keys;
     const edgeData = view._edgeData;
-    const eBase = eId * 6;
-    const fromId = eTopo[eBase];
-    const toId = eTopo[eBase + 1];
+    const eBase = eId * E_STRIDE;
+    const fromId = eTopo[eBase + E_FROM];
+    const toId = eTopo[eBase + E_TO];
 
-    this._edgeCursor = eTopo[eBase + 4];
+    this._edgeCursor = eTopo[eBase + E_NEXT_IN];
     this._currentIndex++;
     this._triple[0] = keys[fromId] as K;
     this._triple[1] = keys[toId] as K;
@@ -636,13 +654,14 @@ export class DirectedGraphIncidentEdgeIterator<K, V, E>
       this._edgeCursor = NIL;
       this._phase = 1;
     } else {
-      const firstOut = view._vTopo[vId << 2];
+      const vBase = vId << V_SHIFT;
+      const firstOut = view._vTopo[vBase + V_FIRST_OUT];
       if (firstOut !== NIL) {
         this._phase = 0;
         this._edgeCursor = firstOut;
       } else {
         this._phase = 1;
-        this._edgeCursor = view._vTopo[(vId << 2) + 1];
+        this._edgeCursor = view._vTopo[vBase + V_FIRST_IN];
       }
     }
 
@@ -665,20 +684,20 @@ export class DirectedGraphIncidentEdgeIterator<K, V, E>
 
     while (cursor !== NIL) {
       const eId = cursor;
-      const eBase = eId * 6;
-      const fromId = eTopo[eBase];
-      const toId = eTopo[eBase + 1];
+      const eBase = eId * E_STRIDE;
+      const fromId = eTopo[eBase + E_FROM];
+      const toId = eTopo[eBase + E_TO];
 
       if (this._phase === 0) {
-        const nextOut = eTopo[eBase + 2];
+        const nextOut = eTopo[eBase + E_NEXT_OUT];
         if (nextOut !== NIL) {
           this._edgeCursor = nextOut;
         } else {
           this._phase = 1;
-          this._edgeCursor = vTopo[(vId << 2) + 1];
+          this._edgeCursor = vTopo[(vId << V_SHIFT) + V_FIRST_IN];
         }
       } else {
-        cursor = eTopo[eBase + 4];
+        cursor = eTopo[eBase + E_NEXT_IN];
         this._edgeCursor = cursor;
         if (fromId === toId) {
           continue;
@@ -757,7 +776,7 @@ export class DirectedGraphSourceIterator<K, V, E> implements IForwardIterator<K>
 
     while (cursor < limit) {
       const id = cursor++;
-      if (vTopo[(id << 2) + 3] === 0) {
+      if (vTopo[(id << V_SHIFT) + V_IN_DEGREE] === 0) {
         this._cursor = cursor;
         this._currentIndex++;
         this._stepResult.value = keys[id] as K;
@@ -827,7 +846,7 @@ export class DirectedGraphSinkIterator<K, V, E> implements IForwardIterator<K> {
 
     while (cursor < limit) {
       const id = cursor++;
-      if (vTopo[(id << 2) + 2] === 0) {
+      if (vTopo[(id << V_SHIFT) + V_OUT_DEGREE] === 0) {
         this._cursor = cursor;
         this._currentIndex++;
         this._stepResult.value = keys[id] as K;
