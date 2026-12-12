@@ -135,14 +135,14 @@
       "require": "./dist/containers/indexed-priority-queue/index.cjs"
     },
     "./directed-graph": {
-      "types": "./dist/containers/directed-graph/index.d.ts",
-      "import": "./dist/containers/directed-graph/index.js",
-      "require": "./dist/containers/directed-graph/index.cjs"
+      "types": "./dist/containers/graph/directed-graph/index.d.ts",
+      "import": "./dist/containers/graph/directed-graph/index.js",
+      "require": "./dist/containers/graph/directed-graph/index.cjs"
     },
     "./graph": {
-      "types": "./dist/containers/graph/index.d.ts",
-      "import": "./dist/containers/graph/index.js",
-      "require": "./dist/containers/graph/index.cjs"
+      "types": "./dist/containers/graph/graph/index.d.ts",
+      "import": "./dist/containers/graph/graph/index.js",
+      "require": "./dist/containers/graph/graph/index.cjs"
     },
     "./binary-search": {
       "types": "./dist/algorithms/binary-search/index.d.ts",

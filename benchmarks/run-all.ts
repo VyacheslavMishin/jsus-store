@@ -20,6 +20,8 @@ import {runTrieBenchmarks} from "./trie.bench.js";
 import {runRedBlackTreeMapBenchmarks} from "./red-black-tree-map.bench.js";
 import {runBTreeMapBenchmarks} from "./btree-map.bench.js";
 import {runRadixTreeBenchmarks} from "./radix-tree.bench.js";
+import {runDirectedGraphBenchmarks} from "./directed-graph.bench.js";
+import {runGraphBenchmarks} from "./graph.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -48,6 +50,8 @@ const MODULES: readonly BenchModule[] = [
   { id: 'radix-tree', run: runRadixTreeBenchmarks },
   { id: 'red-black-tree-map', run: runRedBlackTreeMapBenchmarks },
   { id: 'btree-map', run: runBTreeMapBenchmarks },
+  { id: 'directed-graph', run: runDirectedGraphBenchmarks },
+  { id: 'graph', run: runGraphBenchmarks },
 ];
 
 function parseFilter(args: readonly string[]): readonly string[] | undefined {
