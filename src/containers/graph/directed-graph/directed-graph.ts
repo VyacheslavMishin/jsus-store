@@ -27,6 +27,22 @@ const MAX_EDGE_CAPACITY = 0x0aaaaaaa;
 const INITIAL_VERTEX_CAPACITY = 16;
 const INITIAL_EDGE_CAPACITY = 16;
 
+// Vertex AoSoA layout (_vTopo, stride 4: vBase = vId << V_SHIFT)
+const V_SHIFT = 2;
+const V_FIRST_OUT = 0;
+const V_FIRST_IN = 1;
+const V_OUT_DEGREE = 2;
+const V_IN_DEGREE = 3;
+
+// Edge AoSoA layout (_eTopo, stride 6: eBase = eId * E_STRIDE)
+const E_STRIDE = 6;
+const E_FROM = 0;
+const E_TO = 1;
+const E_NEXT_OUT = 2;
+const E_PREV_OUT = 3;
+const E_NEXT_IN = 4;
+const E_PREV_IN = 5;
+
 const EMPTY_I32 = new Int32Array(0);
 const EMPTY_BUFFER: readonly unknown[] = [];
 
@@ -109,7 +125,7 @@ export class DirectedGraph<K, V = void, E = void>
       this._keys = EMPTY_BUFFER as (K | undefined)[];
       this._vCap = 0;
     } else {
-      this._vTopo = new Int32Array(initialV << 2);
+      this._vTopo = new Int32Array(initialV << V_SHIFT);
       this._keys = new Array<K | undefined>(initialV);
       this._vCap = initialV;
     }
@@ -118,7 +134,7 @@ export class DirectedGraph<K, V = void, E = void>
       this._eTopo = EMPTY_I32;
       this._eCap = 0;
     } else {
-      this._eTopo = new Int32Array(initialE * 6);
+      this._eTopo = new Int32Array(initialE * E_STRIDE);
       this._eCap = initialE;
     }
 
@@ -252,18 +268,20 @@ export class DirectedGraph<K, V = void, E = void>
     if (id === undefined) {
       return 0;
     }
-    const base = id << 2;
-    return (this._vTopo[base + 2] + this._vTopo[base + 3]) | 0;
+    const base = id << V_SHIFT;
+    return (
+      (this._vTopo[base + V_OUT_DEGREE] + this._vTopo[base + V_IN_DEGREE]) | 0
+    );
   }
 
   inDegree(key: K): number {
     const id = this._keyToId.get(key);
-    return id === undefined ? 0 : this._vTopo[(id << 2) + 3];
+    return id === undefined ? 0 : this._vTopo[(id << V_SHIFT) + V_IN_DEGREE];
   }
 
   outDegree(key: K): number {
     const id = this._keyToId.get(key);
-    return id === undefined ? 0 : this._vTopo[(id << 2) + 2];
+    return id === undefined ? 0 : this._vTopo[(id << V_SHIFT) + V_OUT_DEGREE];
   }
 
   addVertex(key: K, value?: V): boolean {
@@ -301,13 +319,13 @@ export class DirectedGraph<K, V = void, E = void>
     }
 
     const vTopo = this._vTopo;
-    const vBase = vId << 2;
+    const vBase = vId << V_SHIFT;
 
-    while (vTopo[vBase] !== NIL) {
-      this._unlinkAndReleaseEdge(vTopo[vBase]);
+    while (vTopo[vBase + V_FIRST_OUT] !== NIL) {
+      this._unlinkAndReleaseEdge(vTopo[vBase + V_FIRST_OUT]);
     }
-    while (vTopo[vBase + 1] !== NIL) {
-      this._unlinkAndReleaseEdge(vTopo[vBase + 1]);
+    while (vTopo[vBase + V_FIRST_IN] !== NIL) {
+      this._unlinkAndReleaseEdge(vTopo[vBase + V_FIRST_IN]);
     }
 
     this._releaseVertex(key, vId);
@@ -489,16 +507,16 @@ export class DirectedGraph<K, V = void, E = void>
     const oldValues = this._values;
     const oldEdgeData = this._edgeData;
 
-    const nextVTopo = new Int32Array(liveV << 2);
+    const nextVTopo = new Int32Array(liveV << V_SHIFT);
     const nextKeys = new Array<K | undefined>(liveV);
     const nextValues =
       oldValues !== null ? new Array<V | undefined>(liveV) : null;
     const idMap = new Int32Array(vBumpEnd);
 
     for (let i = 0; i < liveV; i++) {
-      const base = i << 2;
-      nextVTopo[base] = NIL;
-      nextVTopo[base + 1] = NIL;
+      const base = i << V_SHIFT;
+      nextVTopo[base + V_FIRST_OUT] = NIL;
+      nextVTopo[base + V_FIRST_IN] = NIL;
     }
 
     const keyToId = this._keyToId;
@@ -506,7 +524,7 @@ export class DirectedGraph<K, V = void, E = void>
 
     let writeV = 0;
     for (let oldV = 0; oldV < vBumpEnd; oldV++) {
-      if (oldVTopo[(oldV << 2) + 2] >= 0) {
+      if (oldVTopo[(oldV << V_SHIFT) + V_OUT_DEGREE] >= 0) {
         const newV = writeV++;
         const key = oldKeys[oldV] as K;
         idMap[oldV] = newV;
@@ -519,19 +537,19 @@ export class DirectedGraph<K, V = void, E = void>
     }
 
     const nextETopo =
-      liveE === 0 ? EMPTY_I32 : new Int32Array(liveE * 6);
+      liveE === 0 ? EMPTY_I32 : new Int32Array(liveE * E_STRIDE);
     const nextEdgeData =
       liveE > 0 && oldEdgeData !== null ? new Array<E | undefined>(liveE) : null;
 
     if (liveE > 0) {
       let writeE = 0;
       for (let oldE = 0; oldE < eBumpEnd; oldE++) {
-        const oldEBase = oldE * 6;
-        const oldFrom = oldETopo[oldEBase];
+        const oldEBase = oldE * E_STRIDE;
+        const oldFrom = oldETopo[oldEBase + E_FROM];
         if (oldFrom !== NIL) {
           const newE = writeE++;
           const newU = idMap[oldFrom];
-          const newV = idMap[oldETopo[oldEBase + 1]];
+          const newV = idMap[oldETopo[oldEBase + E_TO]];
 
           DirectedGraph._linkEdgeRaw(
             nextVTopo,
@@ -653,15 +671,15 @@ export class DirectedGraph<K, V = void, E = void>
     const dstKeyToId = out._keyToId;
 
     for (let i = 0; i < liveV; i++) {
-      const base = i << 2;
-      dstVTopo[base] = NIL;
-      dstVTopo[base + 1] = NIL;
+      const base = i << V_SHIFT;
+      dstVTopo[base + V_FIRST_OUT] = NIL;
+      dstVTopo[base + V_FIRST_IN] = NIL;
     }
 
     const idMap = this._vFreeCount === 0 ? null : new Int32Array(vBumpEnd);
     let writeV = 0;
     for (let oldV = 0; oldV < vBumpEnd; oldV++) {
-      if (srcVTopo[(oldV << 2) + 2] >= 0) {
+      if (srcVTopo[(oldV << V_SHIFT) + V_OUT_DEGREE] >= 0) {
         const newV = writeV++;
         const key = srcKeys[oldV] as K;
         if (idMap !== null) {
@@ -686,10 +704,10 @@ export class DirectedGraph<K, V = void, E = void>
       let writeE = 0;
 
       for (let oldE = 0; oldE < eBumpEnd; oldE++) {
-        const oldEBase = oldE * 6;
-        const oldFrom = srcETopo[oldEBase];
+        const oldEBase = oldE * E_STRIDE;
+        const oldFrom = srcETopo[oldEBase + E_FROM];
         if (oldFrom !== NIL) {
-          const oldTo = srcETopo[oldEBase + 1];
+          const oldTo = srcETopo[oldEBase + E_TO];
           const newE = writeE++;
           const revFrom = idMap !== null ? idMap[oldTo] : oldTo;
           const revTo = idMap !== null ? idMap[oldFrom] : oldFrom;
@@ -777,7 +795,7 @@ export class DirectedGraph<K, V = void, E = void>
     if (other._vFreeCount === 0 && other._eFreeCount === 0) {
       const srcVTopo = other._vTopo;
       const srcKeys = other._keys;
-      const vTopoLen = liveV << 2;
+      const vTopoLen = liveV << V_SHIFT;
       for (let i = 0; i < vTopoLen; i++) {
         dstVTopo[i] = srcVTopo[i];
       }
@@ -792,7 +810,7 @@ export class DirectedGraph<K, V = void, E = void>
 
       if (liveE > 0) {
         const srcETopo = other._eTopo;
-        const eTopoLen = liveE * 6;
+        const eTopoLen = liveE * E_STRIDE;
         for (let i = 0; i < eTopoLen; i++) {
           dstETopo[i] = srcETopo[i];
         }
@@ -804,11 +822,11 @@ export class DirectedGraph<K, V = void, E = void>
       }
     } else {
       for (let i = 0; i < liveV; i++) {
-        const base = i << 2;
-        dstVTopo[base] = NIL;
-        dstVTopo[base + 1] = NIL;
-        dstVTopo[base + 2] = 0;
-        dstVTopo[base + 3] = 0;
+        const base = i << V_SHIFT;
+        dstVTopo[base + V_FIRST_OUT] = NIL;
+        dstVTopo[base + V_FIRST_IN] = NIL;
+        dstVTopo[base + V_OUT_DEGREE] = 0;
+        dstVTopo[base + V_IN_DEGREE] = 0;
       }
 
       const srcVBumpEnd = other._vBumpEnd;
@@ -818,7 +836,7 @@ export class DirectedGraph<K, V = void, E = void>
 
       let writeV = 0;
       for (let oldV = 0; oldV < srcVBumpEnd; oldV++) {
-        if (srcVTopo[(oldV << 2) + 2] >= 0) {
+        if (srcVTopo[(oldV << V_SHIFT) + V_OUT_DEGREE] >= 0) {
           const newV = writeV++;
           const key = srcKeys[oldV] as K;
           idMap[oldV] = newV;
@@ -835,12 +853,12 @@ export class DirectedGraph<K, V = void, E = void>
         const srcETopo = other._eTopo;
         let writeE = 0;
         for (let oldE = 0; oldE < srcEBumpEnd; oldE++) {
-          const oldEBase = oldE * 6;
-          const oldFrom = srcETopo[oldEBase];
+          const oldEBase = oldE * E_STRIDE;
+          const oldFrom = srcETopo[oldEBase + E_FROM];
           if (oldFrom !== NIL) {
             const newE = writeE++;
             const newU = idMap[oldFrom];
-            const newV = idMap[srcETopo[oldEBase + 1]];
+            const newV = idMap[srcETopo[oldEBase + E_TO]];
 
             DirectedGraph._linkEdgeRaw(
               dstVTopo,
@@ -882,7 +900,7 @@ export class DirectedGraph<K, V = void, E = void>
     let write = 0;
 
     for (let id = 0; id < limit; id++) {
-      if (vTopo[(id << 2) + 2] >= 0) {
+      if (vTopo[(id << V_SHIFT) + V_OUT_DEGREE] >= 0) {
         result[write++] = keys[id] as K;
       }
     }
@@ -904,10 +922,10 @@ export class DirectedGraph<K, V = void, E = void>
     let write = 0;
 
     for (let eId = 0; eId < limit; eId++) {
-      const eBase = eId * 6;
-      const fromId = eTopo[eBase];
+      const eBase = eId * E_STRIDE;
+      const fromId = eTopo[eBase + E_FROM];
       if (fromId !== NIL) {
-        const toId = eTopo[eBase + 1];
+        const toId = eTopo[eBase + E_TO];
         result[write++] = [
           keys[fromId] as K,
           keys[toId] as K,
@@ -934,15 +952,15 @@ export class DirectedGraph<K, V = void, E = void>
     const eLimit = this._eBumpEnd;
 
     for (let eId = 0; eId < eLimit; eId++) {
-      const eBase = eId * 6;
-      const fromId = eTopo[eBase];
+      const eBase = eId * E_STRIDE;
+      const fromId = eTopo[eBase + E_FROM];
       if (fromId !== NIL) {
         if (!first) {
           items += ', ';
         }
         first = false;
         const fromStr = DirectedGraph._formatToken(keys[fromId]);
-        const toStr = DirectedGraph._formatToken(keys[eTopo[eBase + 1]]);
+        const toStr = DirectedGraph._formatToken(keys[eTopo[eBase + E_TO]]);
         if (edgeData !== null && edgeData[eId] !== undefined) {
           items += `${fromStr} -> ${toStr} (${DirectedGraph._formatToken(edgeData[eId])})`;
         } else {
@@ -955,7 +973,7 @@ export class DirectedGraph<K, V = void, E = void>
       const vTopo = this._vTopo;
       const vLimit = this._vBumpEnd;
       for (let vId = 0; vId < vLimit; vId++) {
-        if (vTopo[(vId << 2) + 2] >= 0) {
+        if (vTopo[(vId << V_SHIFT) + V_OUT_DEGREE] >= 0) {
           if (!first) {
             items += ', ';
           }
@@ -978,7 +996,7 @@ export class DirectedGraph<K, V = void, E = void>
       const limit = this._vBumpEnd;
       let write = 0;
       for (let id = 0; id < limit; id++) {
-        if (vTopo[(id << 2) + 2] >= 0) {
+        if (vTopo[(id << V_SHIFT) + V_OUT_DEGREE] >= 0) {
           vertices[write++] = [
             keys[id] as K,
             (values === null ? undefined : values[id]) as V
@@ -1010,10 +1028,10 @@ export class DirectedGraph<K, V = void, E = void>
 
   private _findEdge(uId: number, vId: number): number {
     const vTopo = this._vTopo;
-    const uBase = uId << 2;
-    const vBase = vId << 2;
-    const outDeg = vTopo[uBase + 2];
-    const inDeg = vTopo[vBase + 3];
+    const uBase = uId << V_SHIFT;
+    const vBase = vId << V_SHIFT;
+    const outDeg = vTopo[uBase + V_OUT_DEGREE];
+    const inDeg = vTopo[vBase + V_IN_DEGREE];
 
     if (outDeg === 0 || inDeg === 0) {
       return NIL;
@@ -1021,22 +1039,22 @@ export class DirectedGraph<K, V = void, E = void>
 
     const eTopo = this._eTopo;
     if (outDeg <= inDeg) {
-      let e = vTopo[uBase];
+      let e = vTopo[uBase + V_FIRST_OUT];
       while (e !== NIL) {
-        const eBase = e * 6;
-        if (eTopo[eBase + 1] === vId) {
+        const eBase = e * E_STRIDE;
+        if (eTopo[eBase + E_TO] === vId) {
           return e;
         }
-        e = eTopo[eBase + 2];
+        e = eTopo[eBase + E_NEXT_OUT];
       }
     } else {
-      let e = vTopo[vBase + 1];
+      let e = vTopo[vBase + V_FIRST_IN];
       while (e !== NIL) {
-        const eBase = e * 6;
-        if (eTopo[eBase] === uId) {
+        const eBase = e * E_STRIDE;
+        if (eTopo[eBase + E_FROM] === uId) {
           return e;
         }
-        e = eTopo[eBase + 4];
+        e = eTopo[eBase + E_NEXT_IN];
       }
     }
 
@@ -1046,7 +1064,7 @@ export class DirectedGraph<K, V = void, E = void>
   private _acquireVertex(key: K, value: V | undefined): number {
     let id = this._vFreeHead;
     if (id !== NIL) {
-      this._vFreeHead = this._vTopo[id << 2];
+      this._vFreeHead = this._vTopo[(id << V_SHIFT) + V_FIRST_OUT];
       this._vFreeCount = (this._vFreeCount - 1) | 0;
     } else {
       id = this._vBumpEnd;
@@ -1066,12 +1084,12 @@ export class DirectedGraph<K, V = void, E = void>
       this._values[id] = undefined;
     }
 
-    const base = id << 2;
+    const base = id << V_SHIFT;
     const vTopo = this._vTopo;
-    vTopo[base] = NIL;
-    vTopo[base + 1] = NIL;
-    vTopo[base + 2] = 0;
-    vTopo[base + 3] = 0;
+    vTopo[base + V_FIRST_OUT] = NIL;
+    vTopo[base + V_FIRST_IN] = NIL;
+    vTopo[base + V_OUT_DEGREE] = 0;
+    vTopo[base + V_IN_DEGREE] = 0;
 
     this._vertexCount = (this._vertexCount + 1) | 0;
     return id;
@@ -1084,12 +1102,12 @@ export class DirectedGraph<K, V = void, E = void>
       this._values[id] = undefined;
     }
 
-    const base = id << 2;
+    const base = id << V_SHIFT;
     const vTopo = this._vTopo;
-    vTopo[base] = this._vFreeHead;
-    vTopo[base + 1] = NIL;
-    vTopo[base + 2] = NIL;
-    vTopo[base + 3] = NIL;
+    vTopo[base + V_FIRST_OUT] = this._vFreeHead;
+    vTopo[base + V_FIRST_IN] = NIL;
+    vTopo[base + V_OUT_DEGREE] = NIL;
+    vTopo[base + V_IN_DEGREE] = NIL;
 
     this._vFreeHead = id;
     this._vFreeCount = (this._vFreeCount + 1) | 0;
@@ -1099,7 +1117,7 @@ export class DirectedGraph<K, V = void, E = void>
   private _linkNewEdge(uId: number, vId: number, data: E | undefined): void {
     let eId = this._eFreeHead;
     if (eId !== NIL) {
-      this._eFreeHead = this._eTopo[eId * 6 + 2];
+      this._eFreeHead = this._eTopo[eId * E_STRIDE + E_NEXT_OUT];
       this._eFreeCount = (this._eFreeCount - 1) | 0;
     } else {
       eId = this._eBumpEnd;
@@ -1122,46 +1140,46 @@ export class DirectedGraph<K, V = void, E = void>
   private _unlinkAndReleaseEdge(eId: number): void {
     const eTopo = this._eTopo;
     const vTopo = this._vTopo;
-    const eBase = eId * 6;
-    const fromId = eTopo[eBase];
-    const toId = eTopo[eBase + 1];
-    const nextOut = eTopo[eBase + 2];
-    const prevOut = eTopo[eBase + 3];
-    const nextIn = eTopo[eBase + 4];
-    const prevIn = eTopo[eBase + 5];
+    const eBase = eId * E_STRIDE;
+    const fromId = eTopo[eBase + E_FROM];
+    const toId = eTopo[eBase + E_TO];
+    const nextOut = eTopo[eBase + E_NEXT_OUT];
+    const prevOut = eTopo[eBase + E_PREV_OUT];
+    const nextIn = eTopo[eBase + E_NEXT_IN];
+    const prevIn = eTopo[eBase + E_PREV_IN];
 
     if (prevOut !== NIL) {
-      eTopo[prevOut * 6 + 2] = nextOut;
+      eTopo[prevOut * E_STRIDE + E_NEXT_OUT] = nextOut;
     } else {
-      vTopo[fromId << 2] = nextOut;
+      vTopo[(fromId << V_SHIFT) + V_FIRST_OUT] = nextOut;
     }
     if (nextOut !== NIL) {
-      eTopo[nextOut * 6 + 3] = prevOut;
+      eTopo[nextOut * E_STRIDE + E_PREV_OUT] = prevOut;
     }
-    const fromDegIdx = (fromId << 2) + 2;
+    const fromDegIdx = (fromId << V_SHIFT) + V_OUT_DEGREE;
     vTopo[fromDegIdx] = (vTopo[fromDegIdx] - 1) | 0;
 
     if (prevIn !== NIL) {
-      eTopo[prevIn * 6 + 4] = nextIn;
+      eTopo[prevIn * E_STRIDE + E_NEXT_IN] = nextIn;
     } else {
-      vTopo[(toId << 2) + 1] = nextIn;
+      vTopo[(toId << V_SHIFT) + V_FIRST_IN] = nextIn;
     }
     if (nextIn !== NIL) {
-      eTopo[nextIn * 6 + 5] = prevIn;
+      eTopo[nextIn * E_STRIDE + E_PREV_IN] = prevIn;
     }
-    const toDegIdx = (toId << 2) + 3;
+    const toDegIdx = (toId << V_SHIFT) + V_IN_DEGREE;
     vTopo[toDegIdx] = (vTopo[toDegIdx] - 1) | 0;
 
     if (this._edgeData !== null) {
       this._edgeData[eId] = undefined;
     }
 
-    eTopo[eBase] = NIL;
-    eTopo[eBase + 1] = NIL;
-    eTopo[eBase + 2] = this._eFreeHead;
-    eTopo[eBase + 3] = NIL;
-    eTopo[eBase + 4] = NIL;
-    eTopo[eBase + 5] = NIL;
+    eTopo[eBase + E_FROM] = NIL;
+    eTopo[eBase + E_TO] = NIL;
+    eTopo[eBase + E_NEXT_OUT] = this._eFreeHead;
+    eTopo[eBase + E_PREV_OUT] = NIL;
+    eTopo[eBase + E_NEXT_IN] = NIL;
+    eTopo[eBase + E_PREV_IN] = NIL;
 
     this._eFreeHead = eId;
     this._eFreeCount = (this._eFreeCount + 1) | 0;
@@ -1222,7 +1240,7 @@ export class DirectedGraph<K, V = void, E = void>
     }
 
     const limit = this._vBumpEnd;
-    const nextVTopo = new Int32Array(targetCapacity << 2);
+    const nextVTopo = new Int32Array(targetCapacity << V_SHIFT);
     const nextKeys = new Array<K | undefined>(targetCapacity);
     const oldValues = this._values;
     const nextValues =
@@ -1231,7 +1249,7 @@ export class DirectedGraph<K, V = void, E = void>
     if (limit > 0) {
       const oldVTopo = this._vTopo;
       const oldKeys = this._keys;
-      const topoLen = limit << 2;
+      const topoLen = limit << V_SHIFT;
       for (let i = 0; i < topoLen; i++) {
         nextVTopo[i] = oldVTopo[i];
       }
@@ -1260,14 +1278,14 @@ export class DirectedGraph<K, V = void, E = void>
     }
 
     const limit = this._eBumpEnd;
-    const nextETopo = new Int32Array(targetCapacity * 6);
+    const nextETopo = new Int32Array(targetCapacity * E_STRIDE);
     const oldEdgeData = this._edgeData;
     const nextEdgeData =
       oldEdgeData !== null ? new Array<E | undefined>(targetCapacity) : null;
 
     if (limit > 0) {
       const oldETopo = this._eTopo;
-      const topoLen = limit * 6;
+      const topoLen = limit * E_STRIDE;
       for (let i = 0; i < topoLen; i++) {
         nextETopo[i] = oldETopo[i];
       }
@@ -1284,7 +1302,7 @@ export class DirectedGraph<K, V = void, E = void>
   }
 
   private _allocateExactVertices(capacity: number): void {
-    this._vTopo = new Int32Array(capacity << 2);
+    this._vTopo = new Int32Array(capacity << V_SHIFT);
     this._keys = new Array<K | undefined>(capacity);
     this._values = null;
     this._vCap = capacity;
@@ -1297,7 +1315,7 @@ export class DirectedGraph<K, V = void, E = void>
       this._eCap = 0;
       return;
     }
-    this._eTopo = new Int32Array(capacity * 6);
+    this._eTopo = new Int32Array(capacity * E_STRIDE);
     this._edgeData = null;
     this._eCap = capacity;
   }
@@ -1319,29 +1337,29 @@ export class DirectedGraph<K, V = void, E = void>
     uId: number,
     vId: number
   ): void {
-    const eBase = eId * 6;
-    const uBase = uId << 2;
-    const vBase = vId << 2;
+    const eBase = eId * E_STRIDE;
+    const uBase = uId << V_SHIFT;
+    const vBase = vId << V_SHIFT;
 
-    const oldFirstOut = vTopo[uBase];
-    eTopo[eBase] = uId;
-    eTopo[eBase + 1] = vId;
-    eTopo[eBase + 2] = oldFirstOut;
-    eTopo[eBase + 3] = NIL;
+    const oldFirstOut = vTopo[uBase + V_FIRST_OUT];
+    eTopo[eBase + E_FROM] = uId;
+    eTopo[eBase + E_TO] = vId;
+    eTopo[eBase + E_NEXT_OUT] = oldFirstOut;
+    eTopo[eBase + E_PREV_OUT] = NIL;
     if (oldFirstOut !== NIL) {
-      eTopo[oldFirstOut * 6 + 3] = eId;
+      eTopo[oldFirstOut * E_STRIDE + E_PREV_OUT] = eId;
     }
-    vTopo[uBase] = eId;
-    vTopo[uBase + 2] = (vTopo[uBase + 2] + 1) | 0;
+    vTopo[uBase + V_FIRST_OUT] = eId;
+    vTopo[uBase + V_OUT_DEGREE] = (vTopo[uBase + V_OUT_DEGREE] + 1) | 0;
 
-    const oldFirstIn = vTopo[vBase + 1];
-    eTopo[eBase + 4] = oldFirstIn;
-    eTopo[eBase + 5] = NIL;
+    const oldFirstIn = vTopo[vBase + V_FIRST_IN];
+    eTopo[eBase + E_NEXT_IN] = oldFirstIn;
+    eTopo[eBase + E_PREV_IN] = NIL;
     if (oldFirstIn !== NIL) {
-      eTopo[oldFirstIn * 6 + 5] = eId;
+      eTopo[oldFirstIn * E_STRIDE + E_PREV_IN] = eId;
     }
-    vTopo[vBase + 1] = eId;
-    vTopo[vBase + 3] = (vTopo[vBase + 3] + 1) | 0;
+    vTopo[vBase + V_FIRST_IN] = eId;
+    vTopo[vBase + V_IN_DEGREE] = (vTopo[vBase + V_IN_DEGREE] + 1) | 0;
   }
 
   private static _formatToken(value: unknown): string {
