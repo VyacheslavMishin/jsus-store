@@ -22,6 +22,7 @@ export * from './containers/heap/quad-heap';
 export * from './containers/prefix/trie';
 export * from './containers/prefix/radix-tree';
 export * from './containers/indexed-priority-queue';
+export * from './containers/graph/directed-graph';
 export * from './algorithms/binary-search';
 export {
   defaultComparator,

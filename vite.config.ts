@@ -30,6 +30,7 @@ export default defineConfig({
         'containers/prefix/trie/index': resolve(__dirname, 'src/containers/prefix/trie/index.ts'),
         'containers/prefix/radix-tree/index': resolve(__dirname, 'src/containers/prefix/radix-tree/index.ts'),
         'containers/indexed-priority-queue/index': resolve(__dirname, 'src/containers/indexed-priority-queue/index.ts'),
+        'containers/graph/directed-graph/index': resolve(__dirname, 'src/containers/graph/directed-graph/index.ts'),
         'algorithms/binary-search/index': resolve(__dirname, 'src/algorithms/binary-search/index.ts'),
         'algorithms/sorting/index': resolve(__dirname, 'src/algorithms/sorting/index.ts'),
         'combinators/index': resolve(__dirname, 'src/combinators/index.ts'),

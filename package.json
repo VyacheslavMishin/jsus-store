@@ -134,6 +134,11 @@
       "import": "./dist/containers/indexed-priority-queue/index.js",
       "require": "./dist/containers/indexed-priority-queue/index.cjs"
     },
+    "./directed-graph": {
+      "types": "./dist/containers/directed-graph/index.d.ts",
+      "import": "./dist/containers/directed-graph/index.js",
+      "require": "./dist/containers/directed-graph/index.cjs"
+    },
     "./binary-search": {
       "types": "./dist/algorithms/binary-search/index.d.ts",
       "import": "./dist/algorithms/binary-search/index.js",
