@@ -53,6 +53,16 @@ export interface IReadonlyGraph<K, V = void, E = void> extends Iterable<K> {
   readonly edgeCount: number;
 
   /**
+   * Currently allocated slot capacity of the vertex backing pools.
+   */
+  readonly vertexCapacity: number;
+
+  /**
+   * Currently allocated slot capacity of the edge backing pools.
+   */
+  readonly edgeCapacity: number;
+
+  /**
    * Indicates whether the graph contains zero vertices (`vertexCount === 0`).
    */
   readonly isEmpty: boolean;
@@ -261,81 +271,4 @@ export interface IGraph<K, V = void, E = void>
    * @returns `this` for fluent chaining.
    */
   copyFrom(other: this): this;
-}
-
-/**
- * Read-only contract for a directed graph extending {@link IReadonlyGraph}.
- *
- * @template K Type of unique vertex keys.
- * @template V Type of optional vertex payloads.
- * @template E Type of optional edge payloads.
- */
-export interface IReadonlyDirectedGraph<K, V = void, E = void>
-  extends IReadonlyGraph<K, V, E> {
-  readonly isDirected: true;
-
-  /**
-   * Returns the number of incoming edges targeting `key`, or `0` if `key` is absent.
-   */
-  inDegree(key: K): number;
-
-  /**
-   * Returns the number of outgoing edges originating from `key`, or `0` if `key` is absent.
-   */
-  outDegree(key: K): number;
-
-  /**
-   * Creates a reusable zero-allocation forward iterator over source keys
-   * of edges incoming to `key` (`0 B/op`).
-   * Yields an empty sequence if `key` is absent.
-   */
-  inNeighbors(key: K): IForwardIterator<K>;
-
-  /**
-   * Creates a reusable zero-allocation forward iterator over target keys
-   * of edges outgoing from `key` (`0 B/op`).
-   * Yields an empty sequence if `key` is absent.
-   */
-  outNeighbors(key: K): IForwardIterator<K>;
-
-  /**
-   * Creates a reusable zero-allocation forward iterator yielding `[from, to, data]` tuples
-   * for edges incoming to `key` (`0 B/op`).
-   * Yields an empty sequence if `key` is absent.
-   *
-   * @warning Reuses a shared mutable `[K, K, E]` tuple across steps for zero-allocation traversal.
-   */
-  inEdges(key: K): IForwardIterator<[K, K, E]>;
-
-  /**
-   * Creates a reusable zero-allocation forward iterator yielding `[from, to, data]` tuples
-   * for edges outgoing from `key` (`0 B/op`).
-   * Yields an empty sequence if `key` is absent.
-   *
-   * @warning Reuses a shared mutable `[K, K, E]` tuple across steps for zero-allocation traversal.
-   */
-  outEdges(key: K): IForwardIterator<[K, K, E]>;
-
-  /**
-   * Creates an independent structural copy of this directed graph.
-   */
-  clone(): IReadonlyDirectedGraph<K, V, E>;
-}
-
-/**
- * Mutable contract for a directed graph extending {@link IReadonlyDirectedGraph} and {@link IGraph}.
- *
- * @template K Type of unique vertex keys.
- * @template V Type of optional vertex payloads.
- * @template E Type of optional edge payloads.
- */
-export interface IDirectedGraph<K, V = void, E = void>
-  extends IReadonlyDirectedGraph<K, V, E>,
-    IGraph<K, V, E> {
-  readonly isDirected: true;
-
-  /**
-   * Creates an independent mutable structural copy of this directed graph.
-   */
-  clone(): IDirectedGraph<K, V, E>;
 }
