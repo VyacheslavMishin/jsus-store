@@ -61,6 +61,9 @@ export const UG_E_NEXT_V = 4;
 /** @internal */
 export const UG_E_PREV_V = 5;
 
+const MIN_HEAP_CAP = 16;
+const MAX_INIT_HEAP_CAP = 512;
+
 /**
  * Structural internal view matching `DirectedGraph` backing pools without importing the class.
  * @internal
@@ -98,6 +101,224 @@ export interface IUndirectedGraphInternalView<K, V, E>
   readonly _vertexCount: number;
   readonly _edgeCount: number;
   _getVertexId(key: K): number;
+}
+
+/**
+ * Dense 4-ary indexed min-heap over integer vertex IDs `[0, vertexBound)`
+ * backed purely by `Int32Array` and `Float64Array` (zero `Map` hashing).
+ * @internal
+ */
+export class DenseMinHeap {
+  _heapKeys: Int32Array;
+  _heapVals: Float64Array;
+  _pos: Int32Array;
+  _size: number;
+
+  constructor(vertexBound: number) {
+    const posCap = vertexBound > 0 ? vertexBound : 0;
+    const initHeapCap =
+      posCap < MIN_HEAP_CAP
+        ? MIN_HEAP_CAP
+        : posCap > MAX_INIT_HEAP_CAP
+          ? MAX_INIT_HEAP_CAP
+          : posCap;
+
+    this._heapKeys = new Int32Array(initHeapCap);
+    this._heapVals = new Float64Array(initHeapCap);
+    this._pos = new Int32Array(posCap);
+    if (posCap > 0) {
+      this._pos.fill(NIL);
+    }
+    this._size = 0;
+  }
+
+  get isEmpty(): boolean {
+    return this._size === 0;
+  }
+
+  ensureVertexCapacity(needed: number): void {
+    const oldLen = this._pos.length;
+    if (needed <= oldLen) {
+      return;
+    }
+    let nextCap = oldLen === 0 ? 16 : oldLen << 1;
+    if (nextCap < needed) {
+      nextCap = needed;
+    }
+    const nextPos = new Int32Array(nextCap);
+    nextPos.set(this._pos);
+    nextPos.fill(NIL, oldLen);
+    this._pos = nextPos;
+  }
+
+  pushOrPromote(key: number, val: number): void {
+    const pos = this._pos;
+    const existing = pos[key];
+    if (existing === NIL) {
+      const idx = this._size;
+      if (idx === this._heapKeys.length) {
+        this._growHeap();
+      }
+      this._size = (idx + 1) | 0;
+      if (idx === 0) {
+        this._heapKeys[0] = key;
+        this._heapVals[0] = val;
+        pos[key] = 0;
+      } else {
+        this._siftUp(idx, key, val);
+      }
+      return;
+    }
+
+    if (val < this._heapVals[existing]) {
+      if (existing === 0) {
+        this._heapVals[0] = val;
+      } else {
+        this._siftUp(existing, key, val);
+      }
+    }
+  }
+
+  popMinKey(): number {
+    const keys = this._heapKeys;
+    const vals = this._heapVals;
+    const pos = this._pos;
+
+    const topKey = keys[0];
+    pos[topKey] = NIL;
+
+    const lastIdx = (this._size - 1) | 0;
+    this._size = lastIdx;
+
+    if (lastIdx > 0) {
+      this._siftDownBounce(keys[lastIdx], vals[lastIdx], lastIdx);
+    }
+
+    return topKey;
+  }
+
+  _siftUp(index: number, key: number, val: number): void {
+    const keys = this._heapKeys;
+    const vals = this._heapVals;
+    const pos = this._pos;
+    let p = index;
+
+    while (p > 0) {
+      const parent = (p - 1) >> 2;
+      const parentVal = vals[parent];
+      if (val >= parentVal) {
+        break;
+      }
+      const parentKey = keys[parent];
+      keys[p] = parentKey;
+      vals[p] = parentVal;
+      pos[parentKey] = p;
+      p = parent;
+    }
+
+    keys[p] = key;
+    vals[p] = val;
+    pos[key] = p;
+  }
+
+  _siftDownBounce(key: number, val: number, size: number): void {
+    const keys = this._heapKeys;
+    const vals = this._heapVals;
+    const pos = this._pos;
+    let p = 0;
+    const fullLimit = (size - 5) >> 2;
+
+    while (p <= fullLimit) {
+      const firstChild = (p << 2) + 1;
+      let minChild = firstChild;
+      let minVal = vals[firstChild];
+
+      const c1 = firstChild + 1;
+      const v1 = vals[c1];
+      if (v1 < minVal) {
+        minChild = c1;
+        minVal = v1;
+      }
+
+      const c2 = firstChild + 2;
+      const v2 = vals[c2];
+      if (v2 < minVal) {
+        minChild = c2;
+        minVal = v2;
+      }
+
+      const c3 = firstChild + 3;
+      const v3 = vals[c3];
+      if (v3 < minVal) {
+        minChild = c3;
+        minVal = v3;
+      }
+
+      const minKey = keys[minChild];
+      keys[p] = minKey;
+      vals[p] = minVal;
+      pos[minKey] = p;
+      p = minChild;
+    }
+
+    const lastParent = (size - 2) >> 2;
+    if (p <= lastParent) {
+      const firstChild = (p << 2) + 1;
+      let minChild = firstChild;
+      let minVal = vals[firstChild];
+
+      const c1 = firstChild + 1;
+      if (c1 < size) {
+        const v1 = vals[c1];
+        if (v1 < minVal) {
+          minChild = c1;
+          minVal = v1;
+        }
+
+        const c2 = firstChild + 2;
+        if (c2 < size) {
+          const v2 = vals[c2];
+          if (v2 < minVal) {
+            minChild = c2;
+            minVal = v2;
+          }
+        }
+      }
+
+      const minKey = keys[minChild];
+      keys[p] = minKey;
+      vals[p] = minVal;
+      pos[minKey] = p;
+      p = minChild;
+    }
+
+    while (p > 0) {
+      const parent = (p - 1) >> 2;
+      const parentVal = vals[parent];
+      if (val >= parentVal) {
+        break;
+      }
+      const parentKey = keys[parent];
+      keys[p] = parentKey;
+      vals[p] = parentVal;
+      pos[parentKey] = p;
+      p = parent;
+    }
+
+    keys[p] = key;
+    vals[p] = val;
+    pos[key] = p;
+  }
+
+  _growHeap(): void {
+    const nextCap = this._heapKeys.length << 1;
+    const nextKeys = new Int32Array(nextCap);
+    const nextVals = new Float64Array(nextCap);
+    nextKeys.set(this._heapKeys);
+    nextVals.set(this._heapVals);
+    this._heapKeys = nextKeys;
+    this._heapVals = nextVals;
+  }
 }
 
 /**

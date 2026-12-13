@@ -1,7 +1,6 @@
 // src/algorithms/graph/dijkstra.ts
 
 import type { IReadonlyGraph } from '../../containers/graph/interfaces';
-import { IndexedPriorityQueue } from '../../containers/indexed-priority-queue';
 import type {
   GraphTraversalDirection,
   IDijkstraTree,
@@ -12,6 +11,7 @@ import {
   asDirectedView,
   asUndirectedView,
   buildGenericIncomingMap,
+  DenseMinHeap,
   DG_E_FROM,
   DG_E_NEXT_IN,
   DG_E_NEXT_OUT,
@@ -33,20 +33,14 @@ import {
   UG_E_V,
   UG_V_FIRST_EDGE,
   UG_V_SHIFT,
+  validateNonNegativeFinite,
   type IDirectedGraphInternalView,
   type IUndirectedGraphInternalView
 } from './internals';
 
-const MIN_PQ_CAP = 16;
-const MAX_INIT_PQ_CAP = 1024;
-
-function _minNumberComparator(a: number, b: number): number {
-  return a - b;
-}
-
 /**
  * Computes a weighted shortest path from `source` to `target` using Dijkstra's algorithm
- * backed by a 4-ary `IndexedPriorityQueue`, `Float64Array` distances, and `Int32Array` predecessors.
+ * backed by a dense 4-ary `DenseMinHeap`, `Float64Array` distances, and `Int32Array` predecessors.
  *
  * Exits early as soon as `target` is settled from the priority queue.
  * Returns `undefined` if either endpoint is absent or `target` is unreachable.
@@ -271,35 +265,26 @@ function _dijkstraDirected<K, V, E>(
   dist.fill(Infinity);
   const prev = new Int32Array(vBound);
   const hops = canTraverse !== undefined ? new Int32Array(vBound) : null;
-
-  const initCap =
-    vBound < MIN_PQ_CAP
-      ? MIN_PQ_CAP
-      : vBound > MAX_INIT_PQ_CAP
-        ? MAX_INIT_PQ_CAP
-        : vBound;
-  const pq = new IndexedPriorityQueue<number, number>(
-    _minNumberComparator,
-    initCap
-  );
+  const pq = new DenseMinHeap(vBound);
 
   const vTopo = view._vTopo;
   const eTopo = view._eTopo;
   const edgeData = view._edgeData;
   const isOut = direction === 'out';
+  const needKeys = canTraverse !== undefined || getWeight !== undefined;
 
   dist[sourceId] = 0;
   prev[sourceId] = NIL;
-  pq.push(sourceId, 0);
+  pq.pushOrPromote(sourceId, 0);
 
   while (!pq.isEmpty) {
-    const uId = pq.unsafePopKey();
+    const uId = pq.popMinKey();
     if (uId === targetId) {
       return _reconstructWeightedPath(keys, prev, targetId, dist[targetId]);
     }
 
     const dU = dist[uId];
-    const fromKey = keys[uId] as K;
+    const fromKey = needKeys ? (keys[uId] as K) : (undefined as unknown as K);
     const nextHop = hops !== null ? ((hops[uId] + 1) | 0) : 0;
 
     if (isOut) {
@@ -307,22 +292,37 @@ function _dijkstraDirected<K, V, E>(
       while (e !== NIL) {
         const eBase = e * DG_E_STRIDE;
         const nId = eTopo[eBase + DG_E_TO];
-        const nKey = keys[nId] as K;
-        const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
 
-        if (
-          canTraverse === undefined ||
-          canTraverse(nKey, fromKey, rawData, nextHop)
-        ) {
-          const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+        if (!needKeys) {
+          const w =
+            edgeData === null
+              ? 1
+              : edgeData[e] === undefined
+                ? 1
+                : validateNonNegativeFinite(edgeData[e], 'Edge weight');
           const nd = dU + w;
           if (nd < dist[nId]) {
             dist[nId] = nd;
             prev[nId] = uId;
-            if (hops !== null) {
-              hops[nId] = nextHop;
-            }
             pq.pushOrPromote(nId, nd);
+          }
+        } else {
+          const nKey = keys[nId] as K;
+          const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
+          if (
+            canTraverse === undefined ||
+            canTraverse(nKey, fromKey, rawData, nextHop)
+          ) {
+            const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+            const nd = dU + w;
+            if (nd < dist[nId]) {
+              dist[nId] = nd;
+              prev[nId] = uId;
+              if (hops !== null) {
+                hops[nId] = nextHop;
+              }
+              pq.pushOrPromote(nId, nd);
+            }
           }
         }
 
@@ -333,22 +333,37 @@ function _dijkstraDirected<K, V, E>(
       while (e !== NIL) {
         const eBase = e * DG_E_STRIDE;
         const nId = eTopo[eBase + DG_E_FROM];
-        const nKey = keys[nId] as K;
-        const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
 
-        if (
-          canTraverse === undefined ||
-          canTraverse(nKey, fromKey, rawData, nextHop)
-        ) {
-          const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+        if (!needKeys) {
+          const w =
+            edgeData === null
+              ? 1
+              : edgeData[e] === undefined
+                ? 1
+                : validateNonNegativeFinite(edgeData[e], 'Edge weight');
           const nd = dU + w;
           if (nd < dist[nId]) {
             dist[nId] = nd;
             prev[nId] = uId;
-            if (hops !== null) {
-              hops[nId] = nextHop;
-            }
             pq.pushOrPromote(nId, nd);
+          }
+        } else {
+          const nKey = keys[nId] as K;
+          const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
+          if (
+            canTraverse === undefined ||
+            canTraverse(nKey, fromKey, rawData, nextHop)
+          ) {
+            const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+            const nd = dU + w;
+            if (nd < dist[nId]) {
+              dist[nId] = nd;
+              prev[nId] = uId;
+              if (hops !== null) {
+                hops[nId] = nextHop;
+              }
+              pq.pushOrPromote(nId, nd);
+            }
           }
         }
 
@@ -390,34 +405,25 @@ function _dijkstraUndirected<K, V, E>(
   dist.fill(Infinity);
   const prev = new Int32Array(vBound);
   const hops = canTraverse !== undefined ? new Int32Array(vBound) : null;
-
-  const initCap =
-    vBound < MIN_PQ_CAP
-      ? MIN_PQ_CAP
-      : vBound > MAX_INIT_PQ_CAP
-        ? MAX_INIT_PQ_CAP
-        : vBound;
-  const pq = new IndexedPriorityQueue<number, number>(
-    _minNumberComparator,
-    initCap
-  );
+  const pq = new DenseMinHeap(vBound);
 
   const vTopo = view._vTopo;
   const eTopo = view._eTopo;
   const edgeData = view._edgeData;
+  const needKeys = canTraverse !== undefined || getWeight !== undefined;
 
   dist[sourceId] = 0;
   prev[sourceId] = NIL;
-  pq.push(sourceId, 0);
+  pq.pushOrPromote(sourceId, 0);
 
   while (!pq.isEmpty) {
-    const uId = pq.unsafePopKey();
+    const uId = pq.popMinKey();
     if (uId === targetId) {
       return _reconstructWeightedPath(keys, prev, targetId, dist[targetId]);
     }
 
     const dU = dist[uId];
-    const fromKey = keys[uId] as K;
+    const fromKey = needKeys ? (keys[uId] as K) : (undefined as unknown as K);
     const nextHop = hops !== null ? ((hops[uId] + 1) | 0) : 0;
     let e = vTopo[(uId << UG_V_SHIFT) + UG_V_FIRST_EDGE];
 
@@ -428,22 +434,37 @@ function _dijkstraUndirected<K, V, E>(
       const nId = eU === uId ? eV : eU;
       const nextEdge =
         eU === uId ? eTopo[eBase + UG_E_NEXT_U] : eTopo[eBase + UG_E_NEXT_V];
-      const nKey = keys[nId] as K;
-      const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
 
-      if (
-        canTraverse === undefined ||
-        canTraverse(nKey, fromKey, rawData, nextHop)
-      ) {
-        const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+      if (!needKeys) {
+        const w =
+          edgeData === null
+            ? 1
+            : edgeData[e] === undefined
+              ? 1
+              : validateNonNegativeFinite(edgeData[e], 'Edge weight');
         const nd = dU + w;
         if (nd < dist[nId]) {
           dist[nId] = nd;
           prev[nId] = uId;
-          if (hops !== null) {
-            hops[nId] = nextHop;
-          }
           pq.pushOrPromote(nId, nd);
+        }
+      } else {
+        const nKey = keys[nId] as K;
+        const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
+        if (
+          canTraverse === undefined ||
+          canTraverse(nKey, fromKey, rawData, nextHop)
+        ) {
+          const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+          const nd = dU + w;
+          if (nd < dist[nId]) {
+            dist[nId] = nd;
+            prev[nId] = uId;
+            if (hops !== null) {
+              hops[nId] = nextHop;
+            }
+            pq.pushOrPromote(nId, nd);
+          }
         }
       }
 
@@ -476,33 +497,23 @@ function _dijkstraGeneric<K, V, E>(
   dist.fill(Infinity);
   let prev = new Int32Array(vBound);
   let hops = canTraverse !== undefined ? new Int32Array(vBound) : null;
+  const pq = new DenseMinHeap(vBound);
 
   const keys: K[] = [];
   const keyToId = new Map<K, number>();
   const sourceId = getOrAssignGenericId(source, keyToId, keys);
   const targetId = getOrAssignGenericId(target, keyToId, keys);
 
-  const initCap =
-    vBound < MIN_PQ_CAP
-      ? MIN_PQ_CAP
-      : vBound > MAX_INIT_PQ_CAP
-        ? MAX_INIT_PQ_CAP
-        : vBound;
-  const pq = new IndexedPriorityQueue<number, number>(
-    _minNumberComparator,
-    initCap
-  );
-
   dist[sourceId] = 0;
   prev[sourceId] = NIL;
-  pq.push(sourceId, 0);
+  pq.pushOrPromote(sourceId, 0);
 
   const isDirected = graph.isDirected;
   const isIncoming = isDirected && direction === 'in';
   let genericIncoming: Map<K, [K, K, E][]> | null = null;
 
   while (!pq.isEmpty) {
-    const uId = pq.unsafePopKey();
+    const uId = pq.popMinKey();
     if (uId === targetId) {
       return _reconstructWeightedPath(keys, prev, targetId, dist[targetId]);
     }
@@ -536,6 +547,7 @@ function _dijkstraGeneric<K, V, E>(
             dist = grown.dist;
             prev = grown.prev;
             hops = grown.hops;
+            pq.ensureVertexCapacity(nId + 1);
           }
           const nd = dU + w;
           if (nd < dist[nId]) {
@@ -571,6 +583,7 @@ function _dijkstraGeneric<K, V, E>(
               dist = grown.dist;
               prev = grown.prev;
               hops = grown.hops;
+              pq.ensureVertexCapacity(nId + 1);
             }
             const nd = dU + w;
             if (nd < dist[nId]) {
@@ -609,36 +622,27 @@ function _dijkstraAllDirected<K, V, E>(
   dist.fill(Infinity);
   const prev = new Int32Array(vBound);
   const hops = canTraverse !== undefined ? new Int32Array(vBound) : null;
-
-  const initCap =
-    vBound < MIN_PQ_CAP
-      ? MIN_PQ_CAP
-      : vBound > MAX_INIT_PQ_CAP
-        ? MAX_INIT_PQ_CAP
-        : vBound;
-  const pq = new IndexedPriorityQueue<number, number>(
-    _minNumberComparator,
-    initCap
-  );
+  const pq = new DenseMinHeap(vBound);
 
   const keys = view._keys;
   const vTopo = view._vTopo;
   const eTopo = view._eTopo;
   const edgeData = view._edgeData;
   const isOut = direction === 'out';
+  const needKeys = canTraverse !== undefined || getWeight !== undefined;
 
   dist[sourceId] = 0;
   prev[sourceId] = NIL;
-  pq.push(sourceId, 0);
+  pq.pushOrPromote(sourceId, 0);
 
   const settled: number[] = [];
 
   while (!pq.isEmpty) {
-    const uId = pq.unsafePopKey();
+    const uId = pq.popMinKey();
     settled.push(uId);
 
     const dU = dist[uId];
-    const fromKey = keys[uId] as K;
+    const fromKey = needKeys ? (keys[uId] as K) : (undefined as unknown as K);
     const nextHop = hops !== null ? ((hops[uId] + 1) | 0) : 0;
 
     if (isOut) {
@@ -646,22 +650,37 @@ function _dijkstraAllDirected<K, V, E>(
       while (e !== NIL) {
         const eBase = e * DG_E_STRIDE;
         const nId = eTopo[eBase + DG_E_TO];
-        const nKey = keys[nId] as K;
-        const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
 
-        if (
-          canTraverse === undefined ||
-          canTraverse(nKey, fromKey, rawData, nextHop)
-        ) {
-          const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+        if (!needKeys) {
+          const w =
+            edgeData === null
+              ? 1
+              : edgeData[e] === undefined
+                ? 1
+                : validateNonNegativeFinite(edgeData[e], 'Edge weight');
           const nd = dU + w;
           if (nd < dist[nId]) {
             dist[nId] = nd;
             prev[nId] = uId;
-            if (hops !== null) {
-              hops[nId] = nextHop;
-            }
             pq.pushOrPromote(nId, nd);
+          }
+        } else {
+          const nKey = keys[nId] as K;
+          const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
+          if (
+            canTraverse === undefined ||
+            canTraverse(nKey, fromKey, rawData, nextHop)
+          ) {
+            const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+            const nd = dU + w;
+            if (nd < dist[nId]) {
+              dist[nId] = nd;
+              prev[nId] = uId;
+              if (hops !== null) {
+                hops[nId] = nextHop;
+              }
+              pq.pushOrPromote(nId, nd);
+            }
           }
         }
 
@@ -672,22 +691,37 @@ function _dijkstraAllDirected<K, V, E>(
       while (e !== NIL) {
         const eBase = e * DG_E_STRIDE;
         const nId = eTopo[eBase + DG_E_FROM];
-        const nKey = keys[nId] as K;
-        const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
 
-        if (
-          canTraverse === undefined ||
-          canTraverse(nKey, fromKey, rawData, nextHop)
-        ) {
-          const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+        if (!needKeys) {
+          const w =
+            edgeData === null
+              ? 1
+              : edgeData[e] === undefined
+                ? 1
+                : validateNonNegativeFinite(edgeData[e], 'Edge weight');
           const nd = dU + w;
           if (nd < dist[nId]) {
             dist[nId] = nd;
             prev[nId] = uId;
-            if (hops !== null) {
-              hops[nId] = nextHop;
-            }
             pq.pushOrPromote(nId, nd);
+          }
+        } else {
+          const nKey = keys[nId] as K;
+          const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
+          if (
+            canTraverse === undefined ||
+            canTraverse(nKey, fromKey, rawData, nextHop)
+          ) {
+            const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+            const nd = dU + w;
+            if (nd < dist[nId]) {
+              dist[nId] = nd;
+              prev[nId] = uId;
+              if (hops !== null) {
+                hops[nId] = nextHop;
+              }
+              pq.pushOrPromote(nId, nd);
+            }
           }
         }
 
@@ -717,35 +751,26 @@ function _dijkstraAllUndirected<K, V, E>(
   dist.fill(Infinity);
   const prev = new Int32Array(vBound);
   const hops = canTraverse !== undefined ? new Int32Array(vBound) : null;
-
-  const initCap =
-    vBound < MIN_PQ_CAP
-      ? MIN_PQ_CAP
-      : vBound > MAX_INIT_PQ_CAP
-        ? MAX_INIT_PQ_CAP
-        : vBound;
-  const pq = new IndexedPriorityQueue<number, number>(
-    _minNumberComparator,
-    initCap
-  );
+  const pq = new DenseMinHeap(vBound);
 
   const keys = view._keys;
   const vTopo = view._vTopo;
   const eTopo = view._eTopo;
   const edgeData = view._edgeData;
+  const needKeys = canTraverse !== undefined || getWeight !== undefined;
 
   dist[sourceId] = 0;
   prev[sourceId] = NIL;
-  pq.push(sourceId, 0);
+  pq.pushOrPromote(sourceId, 0);
 
   const settled: number[] = [];
 
   while (!pq.isEmpty) {
-    const uId = pq.unsafePopKey();
+    const uId = pq.popMinKey();
     settled.push(uId);
 
     const dU = dist[uId];
-    const fromKey = keys[uId] as K;
+    const fromKey = needKeys ? (keys[uId] as K) : (undefined as unknown as K);
     const nextHop = hops !== null ? ((hops[uId] + 1) | 0) : 0;
     let e = vTopo[(uId << UG_V_SHIFT) + UG_V_FIRST_EDGE];
 
@@ -756,22 +781,37 @@ function _dijkstraAllUndirected<K, V, E>(
       const nId = eU === uId ? eV : eU;
       const nextEdge =
         eU === uId ? eTopo[eBase + UG_E_NEXT_U] : eTopo[eBase + UG_E_NEXT_V];
-      const nKey = keys[nId] as K;
-      const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
 
-      if (
-        canTraverse === undefined ||
-        canTraverse(nKey, fromKey, rawData, nextHop)
-      ) {
-        const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+      if (!needKeys) {
+        const w =
+          edgeData === null
+            ? 1
+            : edgeData[e] === undefined
+              ? 1
+              : validateNonNegativeFinite(edgeData[e], 'Edge weight');
         const nd = dU + w;
         if (nd < dist[nId]) {
           dist[nId] = nd;
           prev[nId] = uId;
-          if (hops !== null) {
-            hops[nId] = nextHop;
-          }
           pq.pushOrPromote(nId, nd);
+        }
+      } else {
+        const nKey = keys[nId] as K;
+        const rawData = (edgeData === null ? undefined : edgeData[e]) as E;
+        if (
+          canTraverse === undefined ||
+          canTraverse(nKey, fromKey, rawData, nextHop)
+        ) {
+          const w = resolveWeight(rawData, fromKey, nKey, getWeight);
+          const nd = dU + w;
+          if (nd < dist[nId]) {
+            dist[nId] = nd;
+            prev[nId] = uId;
+            if (hops !== null) {
+              hops[nId] = nextHop;
+            }
+            pq.pushOrPromote(nId, nd);
+          }
         }
       }
 
@@ -800,25 +840,15 @@ function _dijkstraAllGeneric<K, V, E>(
   dist.fill(Infinity);
   let prev = new Int32Array(vBound);
   let hops = canTraverse !== undefined ? new Int32Array(vBound) : null;
+  const pq = new DenseMinHeap(vBound);
 
   const keys: K[] = [];
   const keyToId = new Map<K, number>();
   const sourceId = getOrAssignGenericId(source, keyToId, keys);
 
-  const initCap =
-    vBound < MIN_PQ_CAP
-      ? MIN_PQ_CAP
-      : vBound > MAX_INIT_PQ_CAP
-        ? MAX_INIT_PQ_CAP
-        : vBound;
-  const pq = new IndexedPriorityQueue<number, number>(
-    _minNumberComparator,
-    initCap
-  );
-
   dist[sourceId] = 0;
   prev[sourceId] = NIL;
-  pq.push(sourceId, 0);
+  pq.pushOrPromote(sourceId, 0);
 
   const settled: number[] = [];
   const isDirected = graph.isDirected;
@@ -826,7 +856,7 @@ function _dijkstraAllGeneric<K, V, E>(
   let genericIncoming: Map<K, [K, K, E][]> | null = null;
 
   while (!pq.isEmpty) {
-    const uId = pq.unsafePopKey();
+    const uId = pq.popMinKey();
     settled.push(uId);
 
     const dU = dist[uId];
@@ -858,6 +888,7 @@ function _dijkstraAllGeneric<K, V, E>(
             dist = grown.dist;
             prev = grown.prev;
             hops = grown.hops;
+            pq.ensureVertexCapacity(nId + 1);
           }
           const nd = dU + w;
           if (nd < dist[nId]) {
@@ -893,6 +924,7 @@ function _dijkstraAllGeneric<K, V, E>(
               dist = grown.dist;
               prev = grown.prev;
               hops = grown.hops;
+              pq.ensureVertexCapacity(nId + 1);
             }
             const nd = dU + w;
             if (nd < dist[nId]) {
