@@ -138,7 +138,7 @@ class DfsTraversalIterator<K, V, E> implements IGraphTraversalIterator<K> {
         : EMPTY_I32;
     this._genericIncoming = null;
 
-    this._index = -1;
+    this._index = 0;
     this._depth = -1;
     this._started = false;
     this._pruned = false;
@@ -165,7 +165,7 @@ class DfsTraversalIterator<K, V, E> implements IGraphTraversalIterator<K> {
 
   reset(): void {
     this._visited.clear();
-    this._index = -1;
+    this._index = 0;
     this._depth = -1;
     this._sp = -1;
     this._started = false;
@@ -192,7 +192,7 @@ class DfsTraversalIterator<K, V, E> implements IGraphTraversalIterator<K> {
     if (!this._started) {
       this._started = true;
       this._depth = 0;
-      this._index = 0;
+      this._index = 1;
       this._pruned = false;
       this._canPrune = true;
 
@@ -216,7 +216,6 @@ class DfsTraversalIterator<K, V, E> implements IGraphTraversalIterator<K> {
 
     if (nextId === NIL) {
       this._exhausted = true;
-      this._index = -1;
       this._depth = -1;
       this._canPrune = false;
       this._step.value = undefined;

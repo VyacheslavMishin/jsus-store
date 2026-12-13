@@ -134,7 +134,7 @@ class BfsTraversalIterator<K, V, E> implements IGraphTraversalIterator<K> {
       this._mode === BfsMode.Generic ? new Map<K, number>() : null;
     this._genericIncoming = null;
 
-    this._index = -1;
+    this._index = 0;
     this._depth = -1;
     this._pendingId = NIL;
     this._pendingDepth = -1;
@@ -162,7 +162,7 @@ class BfsTraversalIterator<K, V, E> implements IGraphTraversalIterator<K> {
   reset(): void {
     this._visited.clear();
     this._queue.clear();
-    this._index = -1;
+    this._index = 0;
     this._depth = -1;
     this._pendingId = NIL;
     this._pendingDepth = -1;
@@ -195,7 +195,6 @@ class BfsTraversalIterator<K, V, E> implements IGraphTraversalIterator<K> {
     const queue = this._queue;
     if (queue.length === 0) {
       this._exhausted = true;
-      this._index = -1;
       this._depth = -1;
       this._step.value = undefined;
       this._step.done = true;
