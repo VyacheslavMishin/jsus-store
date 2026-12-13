@@ -1,4 +1,4 @@
-// src/algorithms/graph/cycles.ts
+// src/algorithms/graph/cycles.test.ts
 
 import type { IForwardIterator } from '../../core';
 import type { IReadonlyGraph } from '../../containers/graph/interfaces';
