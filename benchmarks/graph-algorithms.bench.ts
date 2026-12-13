@@ -676,7 +676,7 @@ export async function runGraphAlgorithmsBenchmarks(): Promise<void> {
           }
         }),
         defineCase({
-          name: 'dijkstra() (IndexedPriorityQueue + Float64Array + Int32Array)',
+          name: 'dijkstra() (DenseMinHeap + Float64Array + Int32Array)',
           allocIterations: allocIters,
           setup: () => buildWeightedGridDataset(side),
           fn(s) {
@@ -708,7 +708,7 @@ export async function runGraphAlgorithmsBenchmarks(): Promise<void> {
           }
         }),
         defineCase({
-          name: 'aStar() (IndexedPriorityQueue + Float64Array + Manhattan)',
+          name: 'aStar() (DenseMinHeap + Float64Array + Manhattan)',
           allocIterations: allocIters,
           setup: () => buildWeightedGridDataset(side),
           fn(s) {
