@@ -37,5 +37,16 @@ export type {
   ISortingAlgorithms,
   MutableSequence
 } from './algorithms/sorting';
+export {
+  aStar,
+  bfsIter,
+  findCycle,
+  hasCycle,
+  dfsIter,
+  dijkstra,
+  dijkstraAll,
+  topologicalSort,
+  shortestPath,
+} from './algorithms/graph';
 export * from './combinators';
 export * from './behavioral/undo-redo-history';

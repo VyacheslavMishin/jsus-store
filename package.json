@@ -154,6 +154,11 @@
       "import": "./dist/algorithms/sorting/index.js",
       "require": "./dist/algorithms/sorting/index.cjs"
     },
+    "./graph-algorithms": {
+      "types": "./dist/algorithms/graph/index.d.ts",
+      "import": "./dist/algorithms/graph/index.js",
+      "require": "./dist/algorithms/graph/index.cjs"
+    },
     "./combinators": {
       "types": "./dist/combinators/index.d.ts",
       "import": "./dist/combinators/index.js",

@@ -34,6 +34,7 @@ export default defineConfig({
         'containers/graph/graph/index': resolve(__dirname, 'src/containers/graph/graph/index.ts'),
         'algorithms/binary-search/index': resolve(__dirname, 'src/algorithms/binary-search/index.ts'),
         'algorithms/sorting/index': resolve(__dirname, 'src/algorithms/sorting/index.ts'),
+        'algorithms/graph/index': resolve(__dirname, 'src/algorithms/graph/index.ts'),
         'combinators/index': resolve(__dirname, 'src/combinators/index.ts'),
         'behavioral/undo-redo-history/index': resolve(__dirname, 'src/behavioral/undo-redo-history/index.ts'),
       },
