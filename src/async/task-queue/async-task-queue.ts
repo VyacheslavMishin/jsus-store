@@ -171,10 +171,11 @@ export class AsyncTaskQueue implements IAsyncTaskQueue {
         signal.addEventListener('abort', onAbort, { once: true });
       }
 
-      slot.fn = fn as TaskFn<unknown>;
-      slot.resolve = resolve as (value: unknown) => void;
-      slot.reject = reject;
-      slot.cancelled = false;
+      if (options?.priority === 'high') {
+        this._queue.pushFront(slot);
+      } else {
+        this._queue.pushBack(slot);
+      }
 
       this._pendingCount = (this._pendingCount + 1) | 0;
 
