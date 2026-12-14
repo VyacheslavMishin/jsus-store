@@ -50,3 +50,4 @@ export {
 } from './algorithms/graph';
 export * from './combinators';
 export * from './behavioral/undo-redo-history';
+export * from './async/deferred';

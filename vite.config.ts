@@ -37,6 +37,7 @@ export default defineConfig({
         'algorithms/graph/index': resolve(__dirname, 'src/algorithms/graph/index.ts'),
         'combinators/index': resolve(__dirname, 'src/combinators/index.ts'),
         'behavioral/undo-redo-history/index': resolve(__dirname, 'src/behavioral/undo-redo-history/index.ts'),
+        'async/deferred/index': resolve(__dirname, 'src/async/deferred/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {

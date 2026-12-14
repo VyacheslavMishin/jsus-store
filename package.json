@@ -168,6 +168,11 @@
       "types": "./dist/behavioral/undo-redo-history/index.d.ts",
       "import": "./dist/behavioral/undo-redo-history/index.js",
       "require": "./dist/behavioral/undo-redo-history/index.cjs"
+    },
+    "./deferred": {
+      "types": "./dist/async/deferred/index.d.ts",
+      "import": "./dist/async/deferred/index.js",
+      "require": "./dist/async/deferred/index.cjs"
     }
   },
   "typesVersions": {
