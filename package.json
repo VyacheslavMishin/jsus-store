@@ -173,6 +173,11 @@
       "types": "./dist/async/deferred/index.d.ts",
       "import": "./dist/async/deferred/index.js",
       "require": "./dist/async/deferred/index.cjs"
+    },
+    "./sleep": {
+      "types": "./dist/async/sleep/index.d.ts",
+      "import": "./dist/async/sleep/index.js",
+      "require": "./dist/async/sleep/index.cjs"
     }
   },
   "typesVersions": {
