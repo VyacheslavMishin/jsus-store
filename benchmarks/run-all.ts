@@ -23,6 +23,7 @@ import {runRadixTreeBenchmarks} from "./radix-tree.bench.js";
 import {runDirectedGraphBenchmarks} from "./directed-graph.bench.js";
 import {runGraphBenchmarks} from "./graph.bench.js";
 import {runGraphAlgorithmsBenchmarks} from "./graph-algorithms.bench.js";
+import {runAsyncTaskQueueBenchmarks} from "./async-task-queue.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -54,6 +55,7 @@ const MODULES: readonly BenchModule[] = [
   { id: 'directed-graph', run: runDirectedGraphBenchmarks },
   { id: 'graph', run: runGraphBenchmarks },
   { id: 'graph-algorithms', run: runGraphAlgorithmsBenchmarks },
+  { id: 'async-task-queue', run: runAsyncTaskQueueBenchmarks },
 ];
 
 function parseFilter(args: readonly string[]): readonly string[] | undefined {
