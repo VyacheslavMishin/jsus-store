@@ -1,5 +1,7 @@
 // src/async/_internal.ts
 
+export const MAX_TIMER_MS = 2_147_483_647;
+
 export interface AbortSignalLike {
   readonly aborted: boolean;
   readonly reason?: unknown;
@@ -34,4 +36,46 @@ export function tryUnrefTimer(timer: unknown): void {
   if (timer !== null && typeof timer === 'object' && typeof (timer as UnrefableTimer).unref === 'function') {
     (timer as UnrefableTimer).unref!();
   }
+}
+
+export function scheduleTimeout(callback: () => void, ms: number, unref?: boolean): () => void {
+  if (ms <= MAX_TIMER_MS) {
+    const timer = globalThis.setTimeout(callback, ms);
+    if (unref === true) {
+      tryUnrefTimer(timer);
+    }
+    return () => {
+      globalThis.clearTimeout(timer);
+    };
+  }
+
+  const deadline = Date.now() + ms;
+  let cancelled = false;
+  let currentTimer: unknown;
+
+  const step = (): void => {
+    if (cancelled) {
+      return;
+    }
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      callback();
+      return;
+    }
+    const delay = remaining > MAX_TIMER_MS ? MAX_TIMER_MS : remaining;
+    currentTimer = globalThis.setTimeout(step, delay);
+    if (unref === true) {
+      tryUnrefTimer(currentTimer);
+    }
+  };
+
+  currentTimer = globalThis.setTimeout(step, MAX_TIMER_MS);
+  if (unref === true) {
+    tryUnrefTimer(currentTimer);
+  }
+
+  return () => {
+    cancelled = true;
+    globalThis.clearTimeout(currentTimer as ReturnType<typeof globalThis.setTimeout>);
+  };
 }
