@@ -21,3 +21,25 @@ export function isTimeoutError(error: unknown): error is TimeoutError {
     (error as { name?: unknown }).name === 'TimeoutError'
   );
 }
+
+export class QueueFullError extends Error {
+  public override readonly name = 'QueueFullError' as const;
+  public readonly code = 'ERR_QUEUE_FULL' as const;
+  public readonly maxQueueSize: number;
+  public override readonly cause?: unknown;
+
+  constructor(maxQueueSize: number, message?: string, cause?: unknown) {
+    super(message ?? `Task queue capacity exceeded (maxQueueSize=${maxQueueSize})`);
+    this.maxQueueSize = maxQueueSize;
+    this.cause = cause;
+  }
+}
+
+export function isQueueFullError(error: unknown): error is QueueFullError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_QUEUE_FULL' &&
+    (error as { name?: unknown }).name === 'QueueFullError'
+  );
+}
