@@ -12,7 +12,7 @@ const hasOwn = Object.prototype.hasOwnProperty;
  *
  * Edge-case guarantees:
  * - Pre-aborted external `signal`: rejects immediately without invoking the factory or scheduling timers.
- * - `ms <= 0` or `Number.isNaN(ms)`: times out immediately (cancelling internal `AbortController` if factory).
+ * - `ms <= 0` or `Number.isNaN(ms)`: times out immediately without invoking the factory or scheduling timers.
  * - `ms === Infinity`: skips timer allocation and awaits the operation (and optional external `signal`).
  * - `ms > 2_147_483_647`: safely chunks timers beyond the 32-bit signed integer limit.
  * - Always clears timers and detaches `signal` listeners upon settlement.
@@ -53,20 +53,13 @@ export function withTimeout<T, F = never>(
   }
 
   if (ms <= 0 || Number.isNaN(ms)) {
-    const timeoutErr = new TimeoutError(ms, options?.message);
-    if (isFactory) {
-      const controller = new AbortController();
-      controller.abort(timeoutErr);
-      try {
-        const op = input(controller.signal);
-        if (op !== null && (typeof op === 'object' || typeof op === 'function') && typeof op.then === 'function') {
-          op.then(noop, noop);
-        }
-      } catch {
-        // Ignore synchronous throws from already-timed-out factory invocation.
-      }
+    if (!isFactory && input !== null && (typeof input === 'object' || typeof input === 'function') && typeof input.then === 'function') {
+      input.then(noop, noop);
     }
-    return hasFallback ? resolveFallback(options.fallback as F | (() => F | PromiseLike<F>)) : Promise.reject(timeoutErr);
+    if (hasFallback) {
+      return resolveFallback(options.fallback as F | (() => F | PromiseLike<F>));
+    }
+    return Promise.reject(new TimeoutError(ms, options?.message));
   }
 
   const controller = isFactory ? new AbortController() : undefined;
