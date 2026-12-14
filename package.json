@@ -183,6 +183,11 @@
       "types": "./dist/async/with-timeout/index.d.ts",
       "import": "./dist/async/with-timeout/index.js",
       "require": "./dist/async/with-timeout/index.cjs"
+    },
+    "./singleflight": {
+      "types": "./dist/async/singleflight/index.d.ts",
+      "import": "./dist/async/singleflight/index.js",
+      "require": "./dist/async/singleflight/index.cjs"
     }
   },
   "typesVersions": {

@@ -40,6 +40,7 @@ export default defineConfig({
         'async/deferred/index': resolve(__dirname, 'src/async/deferred/index.ts'),
         'async/sleep/index': resolve(__dirname, 'src/async/sleep/index.ts'),
         'async/with-timeout/index': resolve(__dirname, 'src/async/with-timeout/index.ts'),
+        'async/singleflight/index': resolve(__dirname, 'src/async/singleflight/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {

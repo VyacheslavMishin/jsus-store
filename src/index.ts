@@ -53,3 +53,4 @@ export * from './behavioral/undo-redo-history';
 export * from './async/deferred';
 export * from './async/sleep';
 export * from './async/with-timeout';
+export * from './async/singleflight';
