@@ -188,6 +188,11 @@
       "types": "./dist/async/singleflight/index.d.ts",
       "import": "./dist/async/singleflight/index.js",
       "require": "./dist/async/singleflight/index.cjs"
+    },
+    "./async-task-queue": {
+      "types": "./dist/async/task-queue/index.d.ts",
+      "import": "./dist/async/task-queue/index.js",
+      "require": "./dist/async/task-queue/index.cjs"
     }
   },
   "typesVersions": {

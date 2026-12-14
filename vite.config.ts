@@ -41,6 +41,7 @@ export default defineConfig({
         'async/sleep/index': resolve(__dirname, 'src/async/sleep/index.ts'),
         'async/with-timeout/index': resolve(__dirname, 'src/async/with-timeout/index.ts'),
         'async/singleflight/index': resolve(__dirname, 'src/async/singleflight/index.ts'),
+        'async/task-queue/index': resolve(__dirname, 'src/async/task-queue/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {
