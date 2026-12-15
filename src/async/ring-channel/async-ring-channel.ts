@@ -204,36 +204,7 @@ export class AsyncRingChannel<T> implements IAsyncRingChannel<T> {
     }
 
     // 'block' (or 'dropOldest' on capacity === 0): suspend sender until consumed or closed
-    return new Promise<void>((resolve, reject) => {
-      const slot = this._acquireSlot();
-      slot.value = item;
-      slot.resolve = resolve as (result: unknown) => void;
-      slot.reject = reject;
-      slot.cancelled = false;
-
-      if (hasSignal) {
-        slot.signal = signal;
-        const onAbort = (): void => {
-          if (slot.cancelled) {
-            return;
-          }
-          slot.cancelled = true;
-          slot.value = undefined;
-          slot.resolve = undefined;
-          slot.reject = undefined;
-          slot.signal = undefined;
-          slot.onAbort = undefined;
-
-          this._pendingSenders = (this._pendingSenders - 1) | 0;
-          reject(getAbortReason(signal));
-        };
-        slot.onAbort = onAbort;
-        signal.addEventListener('abort', onAbort, { once: true });
-      }
-
-      this._sendWaiters.pushBack(slot);
-      this._pendingSenders = (this._pendingSenders + 1) | 0;
-    });
+    return this._parkSender(item, hasSignal ? signal : undefined);
   }
   public tryReceive(): ChannelResult<T> {
     const buf = this._buffer;
@@ -295,35 +266,7 @@ export class AsyncRingChannel<T> implements IAsyncRingChannel<T> {
     }
 
     // Slow-path: park receiver in FIFO wait queue
-    return new Promise<ChannelResult<T>>((resolve, reject) => {
-      const slot = this._acquireSlot();
-      slot.resolve = resolve as (result: unknown) => void;
-      slot.reject = reject;
-      slot.cancelled = false;
-
-      if (hasSignal) {
-        slot.signal = signal;
-        const onAbort = (): void => {
-          if (slot.cancelled) {
-            return;
-          }
-          slot.cancelled = true;
-          slot.value = undefined;
-          slot.resolve = undefined;
-          slot.reject = undefined;
-          slot.signal = undefined;
-          slot.onAbort = undefined;
-
-          this._pendingReceivers = (this._pendingReceivers - 1) | 0;
-          reject(getAbortReason(signal));
-        };
-        slot.onAbort = onAbort;
-        signal.addEventListener('abort', onAbort, { once: true });
-      }
-
-      this._receiveWaiters.pushBack(slot);
-      this._pendingReceivers = (this._pendingReceivers + 1) | 0;
-    });
+    return this._parkReceiver(hasSignal ? signal : undefined);
   }
 
   public drain(): T[] {
@@ -427,6 +370,71 @@ export class AsyncRingChannel<T> implements IAsyncRingChannel<T> {
   public [Symbol.asyncIterator](): AsyncIterableIterator<T> {
     return this;
   }
+  private _parkSender(item: T, signal: AbortSignalLike | undefined): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      const slot = this._acquireSlot();
+      slot.value = item;
+      slot.resolve = resolve as (result: unknown) => void;
+      slot.reject = reject;
+      slot.cancelled = false;
+
+      if (signal !== undefined) {
+        slot.signal = signal;
+        const onAbort = (): void => {
+          if (slot.cancelled) {
+            return;
+          }
+          slot.cancelled = true;
+          slot.value = undefined;
+          slot.resolve = undefined;
+          slot.reject = undefined;
+          slot.signal = undefined;
+          slot.onAbort = undefined;
+
+          this._pendingSenders = (this._pendingSenders - 1) | 0;
+          reject(getAbortReason(signal));
+        };
+        slot.onAbort = onAbort;
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+
+      this._sendWaiters.pushBack(slot);
+      this._pendingSenders = (this._pendingSenders + 1) | 0;
+    });
+  }
+
+  private _parkReceiver(signal: AbortSignalLike | undefined): Promise<ChannelResult<T>> {
+    return new Promise<ChannelResult<T>>((resolve, reject) => {
+      const slot = this._acquireSlot();
+      slot.resolve = resolve as (result: unknown) => void;
+      slot.reject = reject;
+      slot.cancelled = false;
+
+      if (signal !== undefined) {
+        slot.signal = signal;
+        const onAbort = (): void => {
+          if (slot.cancelled) {
+            return;
+          }
+          slot.cancelled = true;
+          slot.value = undefined;
+          slot.resolve = undefined;
+          slot.reject = undefined;
+          slot.signal = undefined;
+          slot.onAbort = undefined;
+
+          this._pendingReceivers = (this._pendingReceivers - 1) | 0;
+          reject(getAbortReason(signal));
+        };
+        slot.onAbort = onAbort;
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+
+      this._receiveWaiters.pushBack(slot);
+      this._pendingReceivers = (this._pendingReceivers + 1) | 0;
+    });
+  }
+
   private _acquireSlot(): ChannelWaiterSlot {
     const recycled = this._freeList.pop();
     return recycled !== undefined ? recycled : new ChannelWaiterSlot();

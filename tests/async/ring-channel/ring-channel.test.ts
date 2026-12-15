@@ -303,6 +303,50 @@ describe('AsyncRingChannel & createAsyncRingChannel', () => {
 
       expect(secondBatch).toEqual([3, 4]);
     });
+
+    it('distributes items across multiple concurrent for await...of consumers without loss or duplication', async () => {
+      const channel = createAsyncRingChannel<number>({ capacity: 8 });
+      const totalItems = 100;
+      const workerCount = 4;
+      const consumed: number[] = [];
+
+      const workers = Array.from({ length: workerCount }, async () => {
+        for await (const item of channel) {
+          consumed.push(item);
+        }
+      });
+
+      for (let i = 0; i < totalItems; i++) {
+        await channel.send(i);
+      }
+      channel.close();
+
+      await Promise.all(workers);
+
+      expect(consumed).toHaveLength(totalItems);
+      consumed.sort((a, b) => a - b);
+      for (let i = 0; i < totalItems; i++) {
+        expect(consumed[i]).toBe(i);
+      }
+    });
+
+    it('handles overflow policies deterministically on unbuffered rendezvous channels (capacity=0)', async () => {
+      const rejectCh = createAsyncRingChannel<number>({ capacity: 0, overflowPolicy: 'reject' });
+      expect(rejectCh.trySend(1)).toBe(false);
+      await expect(rejectCh.send(1)).rejects.toSatisfy(isChannelFullError);
+
+      const dropNewestCh = createAsyncRingChannel<number>({ capacity: 0, overflowPolicy: 'dropNewest' });
+      expect(dropNewestCh.trySend(1)).toBe(false);
+      await expect(dropNewestCh.send(1)).resolves.toBeUndefined();
+      expect(dropNewestCh.pendingSenders).toBe(0);
+
+      const dropOldestCh = createAsyncRingChannel<number>({ capacity: 0, overflowPolicy: 'dropOldest' });
+      expect(dropOldestCh.trySend(1)).toBe(false);
+      const parked = dropOldestCh.send(42);
+      expect(dropOldestCh.pendingSenders).toBe(1);
+      await expect(dropOldestCh.receive()).resolves.toEqual({ value: 42, done: false });
+      await parked;
+    });
   });
 
   describe('AbortSignal cancellation', () => {
