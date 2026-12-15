@@ -55,3 +55,4 @@ export * from './async/sleep';
 export * from './async/with-timeout';
 export * from './async/singleflight';
 export * from './async/task-queue';
+export * from './async/ring-channel';

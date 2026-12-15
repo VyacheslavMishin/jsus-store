@@ -42,6 +42,7 @@ export default defineConfig({
         'async/with-timeout/index': resolve(__dirname, 'src/async/with-timeout/index.ts'),
         'async/singleflight/index': resolve(__dirname, 'src/async/singleflight/index.ts'),
         'async/task-queue/index': resolve(__dirname, 'src/async/task-queue/index.ts'),
+        'async/ring-channel/index': resolve(__dirname, 'src/async/ring-channel/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {
