@@ -43,3 +43,45 @@ export function isQueueFullError(error: unknown): error is QueueFullError {
     (error as { name?: unknown }).name === 'QueueFullError'
   );
 }
+
+export class ChannelFullError extends Error {
+  public override readonly name = 'ChannelFullError' as const;
+  public readonly code = 'ERR_CHANNEL_FULL' as const;
+  public readonly capacity: number;
+  public override readonly cause?: unknown;
+
+  constructor(capacity: number, message?: string, cause?: unknown) {
+    super(message ?? `Async channel capacity exceeded (capacity=${capacity})`);
+    this.capacity = capacity;
+    this.cause = cause;
+  }
+}
+
+export function isChannelFullError(error: unknown): error is ChannelFullError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_CHANNEL_FULL' &&
+    (error as { name?: unknown }).name === 'ChannelFullError'
+  );
+}
+
+export class ChannelClosedError extends Error {
+  public override readonly name = 'ChannelClosedError' as const;
+  public readonly code = 'ERR_CHANNEL_CLOSED' as const;
+  public override readonly cause?: unknown;
+
+  constructor(message?: string, cause?: unknown) {
+    super(message ?? 'Cannot send to a closed async channel');
+    this.cause = cause;
+  }
+}
+
+export function isChannelClosedError(error: unknown): error is ChannelClosedError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_CHANNEL_CLOSED' &&
+    (error as { name?: unknown }).name === 'ChannelClosedError'
+  );
+}
