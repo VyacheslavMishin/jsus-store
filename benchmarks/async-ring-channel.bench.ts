@@ -85,6 +85,18 @@ class NaiveArrayShiftChannel<T> {
     return { value: undefined, done: true };
   }
 
+  receive(): Promise<{ value: T | undefined; done: boolean }> {
+    if (this._buffer.length > 0 || this._senders.length > 0) {
+      return Promise.resolve(this.tryReceive());
+    }
+    if (this._closed) {
+      return Promise.resolve({ value: undefined, done: true });
+    }
+    return new Promise((resolve) => {
+      this._receivers.push({ resolve });
+    });
+  }
+
   close(): void {
     this._closed = true;
     while (this._senders.length > 0) {
@@ -238,6 +250,141 @@ export async function runAsyncRingChannelBenchmarks(): Promise<void> {
             }
           }
           return count;
+        },
+      }),
+    ],
+  });
+
+  await runSuite({
+    name: `AsyncRingChannel — Direct Handoff (${CONTENTION_BATCH} waiting receivers -> trySend)`,
+    cases: [
+      defineCase({
+        name: 'NaiveArrayShiftChannel: receive() park + trySend() handoff [O(N^2) shift]',
+        baseline: true,
+        allocIterations: 40,
+        setup: () => new NaiveArrayShiftChannel<number>(16, 'block'),
+        fn(ch) {
+          for (let i = 0; i < CONTENTION_BATCH; i++) {
+            ch.receive().then(noop);
+          }
+          let delivered = 0;
+          for (let i = 0; i < CONTENTION_BATCH; i++) {
+            if (ch.trySend(i)) {
+              delivered++;
+            }
+          }
+          return delivered;
+        },
+      }),
+      defineCase({
+        name: 'AsyncRingChannel (jsus-store): receive() park + trySend() handoff [O(1) + freeList]',
+        allocIterations: 40,
+        setup: () =>
+          new AsyncRingChannel<number>({
+            capacity: 16,
+            maxPoolSize: CONTENTION_BATCH,
+          }),
+        fn(ch) {
+          for (let i = 0; i < CONTENTION_BATCH; i++) {
+            ch.receive().then(noop);
+          }
+          let delivered = 0;
+          for (let i = 0; i < CONTENTION_BATCH; i++) {
+            if (ch.trySend(i)) {
+              delivered++;
+            }
+          }
+          return delivered;
+        },
+      }),
+    ],
+  });
+
+  await runSuite({
+    name: `AsyncRingChannel — Unbuffered Rendezvous (capacity=0, ${CONTENTION_BATCH} pairs)`,
+    cases: [
+      defineCase({
+        name: 'NaiveArrayShiftChannel (cap=0): send() park + tryReceive() direct',
+        baseline: true,
+        allocIterations: 40,
+        setup: () => new NaiveArrayShiftChannel<number>(0, 'block'),
+        fn(ch) {
+          for (let i = 0; i < CONTENTION_BATCH; i++) {
+            ch.send(i).catch(noop);
+          }
+          let count = 0;
+          for (let i = 0; i < CONTENTION_BATCH; i++) {
+            if (!ch.tryReceive().done) {
+              count++;
+            }
+          }
+          return count;
+        },
+      }),
+      defineCase({
+        name: 'AsyncRingChannel (jsus-store, cap=0): send() park + tryReceive() direct',
+        allocIterations: 40,
+        setup: () =>
+          new AsyncRingChannel<number>({
+            capacity: 0,
+            maxPoolSize: CONTENTION_BATCH,
+          }),
+        fn(ch) {
+          for (let i = 0; i < CONTENTION_BATCH; i++) {
+            ch.send(i).catch(noop);
+          }
+          let count = 0;
+          for (let i = 0; i < CONTENTION_BATCH; i++) {
+            if (!ch.tryReceive().done) {
+              count++;
+            }
+          }
+          return count;
+        },
+      }),
+    ],
+  });
+
+  const STREAM_ITEMS = 256;
+
+  await runSuite({
+    name: `AsyncRingChannel — Stream Throughput vs Web TransformStream (${STREAM_ITEMS} items)`,
+    cases: [
+      defineCase({
+        name: 'Native Web TransformStream: writer.write() + reader.read() [cap=16]',
+        baseline: true,
+        allocIterations: 30,
+        setup: noop,
+        fn() {
+          const ts = new TransformStream<number, number>(
+            undefined,
+            { highWaterMark: 16 },
+            { highWaterMark: 16 },
+          );
+          const writer = ts.writable.getWriter();
+          const reader = ts.readable.getReader();
+
+          for (let i = 0; i < STREAM_ITEMS; i++) {
+            writer.write(i).catch(noop);
+            reader.read().then(noop);
+          }
+          writer.close().catch(noop);
+          return STREAM_ITEMS;
+        },
+      }),
+      defineCase({
+        name: 'AsyncRingChannel (jsus-store): send() + receive() [cap=16]',
+        allocIterations: 30,
+        setup: noop,
+        fn() {
+          const ch = new AsyncRingChannel<number>({ capacity: 16 });
+
+          for (let i = 0; i < STREAM_ITEMS; i++) {
+            ch.send(i).catch(noop);
+            ch.receive().then(noop);
+          }
+          ch.close();
+          return STREAM_ITEMS;
         },
       }),
     ],
