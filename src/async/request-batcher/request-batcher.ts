@@ -20,6 +20,7 @@ const MAX_SMI = 1 << 30;
 const DEFAULT_MAX_BATCH_SIZE = 16;
 const DEFAULT_MAX_WAIT_MS = 0;
 const DEFAULT_MAX_POOL_SIZE = 128;
+const NEVER_ABORTED_SIGNAL: AbortSignal = new AbortController().signal;
 
 /**
  * Monomorphic waiter slot pooled in `freeList` to eliminate hot-path allocations.
@@ -413,22 +414,32 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
   private _executeBatch(slots: BatchSlot<T, R>[]): void {
     const count = slots.length;
     const items = new Array<T>(count);
-    for (let i = 0; i < count; i++) {
-      items[i] = slots[i]!.item;
-    }
-
-    const controller = new AbortController();
-    let aliveCount = count;
+    let hasSignals = false;
 
     for (let i = 0; i < count; i++) {
       const slot = slots[i]!;
+      items[i] = slot.item;
       if (slot.signal !== undefined) {
-        slot.onInFlightAbort = () => {
-          aliveCount = (aliveCount - 1) | 0;
-          if (aliveCount === 0 && !controller.signal.aborted) {
-            controller.abort(new Error('All items in batch were aborted'));
-          }
-        };
+        hasSignals = true;
+      }
+    }
+
+    let batchSignal: AbortSignal = NEVER_ABORTED_SIGNAL;
+    if (hasSignals) {
+      const controller = new AbortController();
+      batchSignal = controller.signal;
+      let aliveCount = count;
+
+      for (let i = 0; i < count; i++) {
+        const slot = slots[i]!;
+        if (slot.signal !== undefined) {
+          slot.onInFlightAbort = () => {
+            aliveCount = (aliveCount - 1) | 0;
+            if (aliveCount === 0 && !controller.signal.aborted) {
+              controller.abort(new Error('All items in batch were aborted'));
+            }
+          };
+        }
       }
     }
 
@@ -436,13 +447,13 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
 
     let promiseLike: PromiseLike<readonly (R | Error)[]>;
     try {
-      promiseLike = this._executor(items, controller.signal);
+      promiseLike = this._executor(items, batchSignal);
     } catch (syncError) {
       this._settleBatchFailure(slots, syncError);
       return;
     }
 
-    Promise.resolve(promiseLike).then(
+    promiseLike.then(
       (results) => {
         this._settleBatchSuccess(slots, results);
       },
