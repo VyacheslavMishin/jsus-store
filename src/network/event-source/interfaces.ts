@@ -616,5 +616,5 @@ export interface IStdEventSource<T = string> extends AsyncIterable<SseEvent<T>> 
   /**
      Asynchronous disposal hook delegating to {@link close} for await using declarations.
   */
-  [Symbol.asyncDispose]: Promise<void>;
+  [Symbol.asyncDispose](): Promise<void>;
 }
