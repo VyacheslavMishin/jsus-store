@@ -281,6 +281,7 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
             return;
           }
           slot.aborted = true;
+          signal.removeEventListener('abort', onAbort);
           const abortReason = getAbortReason(signal);
           const slotReject = slot.reject;
 
@@ -312,7 +313,7 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
         };
 
         slot.abortListener = onAbort;
-        signal.addEventListener('abort', onAbort, { once: true });
+        signal.addEventListener('abort', onAbort);
       }
 
       this._queue.pushBack(slot);
