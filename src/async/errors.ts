@@ -105,3 +105,107 @@ export function isBatcherClosedError(error: unknown): error is BatcherClosedErro
     (error as { name?: unknown }).name === 'BatcherClosedError'
   );
 }
+
+export class NetworkHttpError extends Error {
+  public override readonly name = 'NetworkHttpError' as const;
+  public readonly code = 'ERR_HTTP_STATUS' as const;
+  public readonly status: number;
+  public readonly statusText: string;
+  public readonly url: string;
+  public readonly retryAfterMs?: number;
+  public override readonly cause?: unknown;
+
+  constructor(
+    status: number,
+    statusText: string,
+    url: string,
+    retryAfterMs?: number,
+    message?: string,
+    cause?: unknown
+  ) {
+    super(
+      message ??
+      `HTTP request failed with status ${status}${statusText ? ` (${statusText})` : ''} for ${url}`
+    );
+    this.status = status;
+    this.statusText = statusText;
+    this.url = url;
+    this.retryAfterMs = retryAfterMs;
+    this.cause = cause;
+  }
+}
+
+export function isNetworkHttpError(error: unknown): error is NetworkHttpError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_HTTP_STATUS' &&
+    (error as { name?: unknown }).name === 'NetworkHttpError'
+  );
+}
+
+export class MaxRetriesExceededError extends Error {
+  public override readonly name = 'MaxRetriesExceededError' as const;
+  public readonly code = 'ERR_MAX_RETRIES' as const;
+  public readonly attempts: number;
+  public override readonly cause?: unknown;
+
+  constructor(attempts: number, message?: string, cause?: unknown) {
+    super(message ?? `Maximum reconnection attempts exceeded (attempts=${attempts})`);
+    this.attempts = attempts;
+    this.cause = cause;
+  }
+}
+
+export function isMaxRetriesExceededError(error: unknown): error is MaxRetriesExceededError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_MAX_RETRIES' &&
+    (error as { name?: unknown }).name === 'MaxRetriesExceededError'
+  );
+}
+
+export class EventSourceClosedError extends Error {
+  public override readonly name = 'EventSourceClosedError' as const;
+  public readonly code = 'ERR_EVENT_SOURCE_CLOSED' as const;
+  public override readonly cause?: unknown;
+
+  constructor(message?: string, cause?: unknown) {
+    super(message ?? 'EventSource connection is closed');
+    this.cause = cause;
+  }
+}
+
+export function isEventSourceClosedError(error: unknown): error is EventSourceClosedError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_EVENT_SOURCE_CLOSED' &&
+    (error as { name?: unknown }).name === 'EventSourceClosedError'
+  );
+}
+
+export class EventSourceParseError extends Error {
+  public override readonly name = 'EventSourceParseError' as const;
+  public readonly code = 'ERR_EVENT_SOURCE_PARSE' as const;
+  public readonly eventType: string;
+  public readonly rawData: string;
+  public override readonly cause?: unknown;
+
+  constructor(eventType: string, rawData: string, message?: string, cause?: unknown) {
+    super(message ?? `Failed to deserialize SSE payload for event "${eventType}"`);
+    this.eventType = eventType;
+    this.rawData = rawData;
+    this.cause = cause;
+  }
+}
+
+export function isEventSourceParseError(error: unknown): error is EventSourceParseError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_EVENT_SOURCE_PARSE' &&
+    (error as { name?: unknown }).name === 'EventSourceParseError'
+  );
+}
