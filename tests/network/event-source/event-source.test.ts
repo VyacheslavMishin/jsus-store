@@ -1,14 +1,14 @@
 // tests/network/event-source/event-source.test.ts (Part 1/3)
 
 import { describe, expect, it, vi } from 'vitest';
-import type {SseEvent, SseFetchFn, SseFetchInit, SseResponseLike} from "../../../src/network/event-source/interfaces";
-import {SseParser} from "../../../src/network/event-source/parser";
-import {NativeEventSourceTransport, parseRetryAfterMs} from "../../../src/network/event-source/transports";
+import type {SseEvent, SseFetchFn, SseFetchInit, SseResponseLike} from "../../../src/network/event-source";
+import {SseParser} from "../../../src/network/event-source";
+import {NativeEventSourceTransport, parseRetryAfterMs} from "../../../src/network/event-source";
 import {
   createJsonEventSource,
   createStdEventSource,
   StdEventSource
-} from "../../../src/network/event-source/event-source";
+} from "../../../src/network/event-source";
 import {
   isEventSourceClosedError,
   isEventSourceParseError,

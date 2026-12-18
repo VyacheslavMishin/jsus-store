@@ -44,6 +44,7 @@ export default defineConfig({
         'async/task-queue/index': resolve(__dirname, 'src/async/task-queue/index.ts'),
         'async/ring-channel/index': resolve(__dirname, 'src/async/ring-channel/index.ts'),
         'async/request-batcher/index': resolve(__dirname, 'src/async/request-batcher/index.ts'),
+        'network/event-source/index': resolve(__dirname, 'src/network/event-source/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {

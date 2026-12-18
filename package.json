@@ -203,6 +203,11 @@
       "types": "./dist/async/request-batcher/index.d.ts",
       "import": "./dist/async/request-batcher/index.js",
       "require": "./dist/async/request-batcher/index.cjs"
+    },
+    "./event-source": {
+      "types": "./dist/network/event-source/index.d.ts",
+      "import": "./dist/network/event-source/index.js",
+      "require": "./dist/network/event-source/index.cjs"
     }
   },
   "typesVersions": {
