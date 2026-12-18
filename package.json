@@ -198,6 +198,11 @@
       "types": "./dist/async/ring-channel/index.d.ts",
       "import": "./dist/async/ring-channel/index.js",
       "require": "./dist/async/ring-channel/index.cjs"
+    },
+    "./request-batcher": {
+      "types": "./dist/async/request-batcher/index.d.ts",
+      "import": "./dist/async/request-batcher/index.js",
+      "require": "./dist/async/request-batcher/index.cjs"
     }
   },
   "typesVersions": {
