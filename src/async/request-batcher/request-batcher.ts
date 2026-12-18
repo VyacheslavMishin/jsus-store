@@ -12,6 +12,7 @@ import type {
   BatchExecutor,
   BatchLoadOptions,
   IRequestBatcher,
+  KeyedBatcherOptions,
   RequestBatcherOptions
 } from './interfaces';
 import {StdRingDeque} from "../../containers/ring-queue";
@@ -601,4 +602,57 @@ export function createRequestBatcher<T, R>(
   options?: RequestBatcherOptions
 ): IRequestBatcher<T, R> {
   return new RequestBatcher<T, R>(executor, options);
+}
+
+function defaultOnMissing(key: unknown): Error {
+  return new Error(`No item found for key: ${String(key)}`);
+}
+
+/**
+ * Factory function creating a keyed {@link IRequestBatcher} that fetches entities by key
+ * and automatically aligns unordered or partial responses back to the requested keys.
+ *
+ * @template K - Lookup key type.
+ * @template V - Resolved entity value type.
+ * @param options - Keyed batcher configuration including `fetch` and `keySelector`.
+ * @returns A configured {@link IRequestBatcher} instance.
+ */
+export function createKeyedBatcher<K, V>(
+  options: KeyedBatcherOptions<K, V>
+): IRequestBatcher<K, V> {
+  if (options === null || typeof options !== 'object') {
+    throw new TypeError('Keyed batcher options must be an object');
+  }
+  const { fetch: fetchFn, keySelector, onMissing, ...batcherOptions } = options;
+  if (typeof fetchFn !== 'function') {
+    throw new TypeError('Keyed batcher "fetch" option must be a function');
+  }
+  if (typeof keySelector !== 'function') {
+    throw new TypeError('Keyed batcher "keySelector" option must be a function');
+  }
+
+  const resolveMissing = typeof onMissing === 'function' ? onMissing : defaultOnMissing;
+
+  return new RequestBatcher<K, V>(async (keys, signal) => {
+    const items = await fetchFn(keys, signal);
+    const count = keys.length;
+    const byKey = new Map<K, V>();
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i]!;
+      byKey.set(keySelector(item), item);
+    }
+
+    const aligned = new Array<V | Error>(count);
+    for (let i = 0; i < count; i++) {
+      const key = keys[i]!;
+      if (byKey.has(key)) {
+        aligned[i] = byKey.get(key) as V;
+      } else {
+        aligned[i] = resolveMissing(key);
+      }
+    }
+
+    return aligned;
+  }, batcherOptions);
 }

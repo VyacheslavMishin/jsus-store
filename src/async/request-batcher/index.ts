@@ -4,7 +4,8 @@ export type {
   BatchExecutor,
   BatchLoadOptions,
   IRequestBatcher,
+  KeyedBatcherOptions,
   RequestBatcherOptions
 } from './interfaces';
 
-export { RequestBatcher, createRequestBatcher } from './request-batcher';
+export { RequestBatcher, createKeyedBatcher, createRequestBatcher } from './request-batcher';

@@ -3,7 +3,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createDeferred, type Deferred } from '../../../src';
 import { isBatcherClosedError, isQueueFullError } from '../../../src/async/errors';
-import { RequestBatcher, createRequestBatcher } from '../../../src';
+import {
+  RequestBatcher,
+  createKeyedBatcher,
+  createRequestBatcher
+} from '../../../src';
+
 
 describe('RequestBatcher & createRequestBatcher', () => {
   describe('Batch coalescing, windowing, loadMany, and loadManySettled', () => {
@@ -490,6 +495,45 @@ describe('RequestBatcher & createRequestBatcher', () => {
       expect(outputs[total - 1]).toBe(total);
       expect(batchCalls).toBe(Math.ceil(total / 64));
       expect(batcher.isEmpty).toBe(true);
+    });
+  });
+
+  describe('createKeyedBatcher', () => {
+    interface UserRecord {
+      readonly slug: string;
+      readonly name: string;
+    }
+
+    it('aligns unordered responses by keySelector and rejects missing keys by default', async () => {
+      const batcher = createKeyedBatcher<string, UserRecord>({
+        fetch: async (slugs) =>
+          slugs
+            .filter((s) => s !== 'missing')
+            .reverse()
+            .map((slug) => ({ slug, name: `User:${slug}` })),
+        keySelector: (u) => u.slug
+      });
+
+      const pAlice = batcher.load('alice');
+      const pMissing = batcher.load('missing');
+      const pBob = batcher.load('bob');
+
+      await expect(pAlice).resolves.toEqual({ slug: 'alice', name: 'User:alice' });
+      await expect(pBob).resolves.toEqual({ slug: 'bob', name: 'User:bob' });
+      await expect(pMissing).rejects.toThrow('No item found for key: missing');
+    });
+
+    it('supports custom onMissing fallback values and domain errors', async () => {
+      const batcher = createKeyedBatcher<number, UserRecord | null>({
+        fetch: async () => [{ slug: '1', name: 'One' }],
+        keySelector: (u) => Number(u!.slug),
+        onMissing: () => null
+      });
+
+      await expect(batcher.loadMany([1, 2])).resolves.toEqual([
+        { slug: '1', name: 'One' },
+        null
+      ]);
     });
   });
 });

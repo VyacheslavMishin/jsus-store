@@ -80,6 +80,36 @@ export interface RequestBatcherOptions {
 }
 
 /**
+ * Configuration options for {@link createKeyedBatcher}, which automatically maps
+ * unordered entity responses back to input keys via `keySelector`.
+ *
+ * @template K - Lookup key type.
+ * @template V - Resolved entity value type.
+ */
+export interface KeyedBatcherOptions<K, V> extends RequestBatcherOptions {
+  /**
+   * Batch fetch callback accepting a slice of keys and returning matching entities
+   * in any order (missing entities are handled via {@link onMissing}).
+   */
+  readonly fetch: (keys: readonly K[], signal: AbortSignal) => PromiseLike<readonly V[]>;
+
+  /**
+   * Extracts the lookup key `K` from a returned entity `V`.
+   */
+  readonly keySelector: (item: V) => K;
+
+  /**
+   * Optional handler invoked when a requested key is absent from the array returned by {@link fetch}.
+   * Return an {@link Error} instance to reject that individual `load(key)` call,
+   * or return a fallback value `V` (e.g. `null` or `undefined` if permitted by `V`).
+   *
+   * @default Creates `new Error("No item found for key ...")`
+   */
+  readonly onMissing?: (key: K) => V | Error;
+}
+
+
+/**
  * Per-call options for {@link IRequestBatcher.load}, {@link IRequestBatcher.loadMany},
  * and {@link IRequestBatcher.loadManySettled}.
  */
