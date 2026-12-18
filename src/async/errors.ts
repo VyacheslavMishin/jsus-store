@@ -85,3 +85,23 @@ export function isChannelClosedError(error: unknown): error is ChannelClosedErro
     (error as { name?: unknown }).name === 'ChannelClosedError'
   );
 }
+
+export class BatcherClosedError extends Error {
+  public override readonly name = 'BatcherClosedError' as const;
+  public readonly code = 'ERR_BATCHER_CLOSED' as const;
+  public override readonly cause?: unknown;
+
+  constructor(message?: string, cause?: unknown) {
+    super(message ?? 'Cannot enqueue items into a closed request batcher');
+    this.cause = cause;
+  }
+}
+
+export function isBatcherClosedError(error: unknown): error is BatcherClosedError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_BATCHER_CLOSED' &&
+    (error as { name?: unknown }).name === 'BatcherClosedError'
+  );
+}
