@@ -1,4 +1,4 @@
-// tests/network/event-source/event-source.test.ts (Part 1/3)
+// tests/network/event-source/event-source.test.ts
 
 import { describe, expect, it, vi } from 'vitest';
 import type {SseEvent, SseFetchFn, SseFetchInit, SseResponseLike} from "../../../src/network/event-source";
@@ -154,8 +154,6 @@ describe('SseParser & parseRetryAfterMs', () => {
     expect(parsedFuture!).toBeLessThanOrEqual(10_000);
   });
 });
-
-// tests/network/event-source/event-source.test.ts (Part 2/3)
 
 describe('StdEventSource — Fetch transport, reconnection, backoff, and heartbeat', () => {
   it('supports POST requests, custom headers, body, and tracks Last-Event-ID across reconnects', async () => {
@@ -449,8 +447,6 @@ describe('StdEventSource — Fetch transport, reconnection, backoff, and heartbe
     expect(sse.isClosed).toBe(true);
   });
 });
-
-// tests/network/event-source/event-source.test.ts (Part 3/3)
 
 describe('StdEventSource — JSON deserialization, push/pull APIs, backpressure, and disposal', () => {
   it('deserializes JSON payloads via createJsonEventSource and isolates malformed JSON or listener errors', async () => {
