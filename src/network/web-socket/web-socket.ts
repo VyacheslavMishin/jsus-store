@@ -28,6 +28,7 @@ import {
   WebSocketClosedError,
   WebSocketParseError,
   WebSocketQueueFullError,
+  isTimeoutError,
 } from '../../async/errors';
 import { getAbortReason, isAbortSignalLike, scheduleTimeout } from '../../async/_internal';
 import { createDeferred } from '../../async/deferred';
@@ -1020,16 +1021,24 @@ export class StdWebSocket<TIncoming = unknown, TOutgoing = unknown>
       }
     }
 
+    const disconnectPhase: WsErrorPhase = isTimeoutError(error)
+      ? 'heartbeat'
+      : this.currentStatus === 'open'
+        ? 'socket'
+        : 'connect';
+
     if (!willReconnect) {
       const finalError =
         this.reconnectEnabled && nextAttempt > this.maxRetries
           ? new MaxRetriesExceededError(this.currentReconnectCount, undefined, error)
           : error;
+      this.reportError(finalError, disconnectPhase, this.currentReconnectCount, false);
       this.failAndClose(finalError, undefined);
       return;
     }
 
     this.currentReconnectCount = nextAttempt;
+    this.reportError(error, disconnectPhase, nextAttempt, true);
 
     if (this.clearQueueOnDisconnect && this.offlineQueue !== null) {
       this.offlineQueue.clear();
