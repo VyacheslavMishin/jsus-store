@@ -143,7 +143,6 @@ export function isNetworkHttpError(error: unknown): error is NetworkHttpError {
     (error as { name?: unknown }).name === 'NetworkHttpError'
   );
 }
-
 export class MaxRetriesExceededError extends Error {
   public override readonly name = 'MaxRetriesExceededError' as const;
   public readonly code = 'ERR_MAX_RETRIES' as const;
@@ -207,5 +206,78 @@ export function isEventSourceParseError(error: unknown): error is EventSourcePar
     typeof error === 'object' &&
     (error as { code?: unknown }).code === 'ERR_EVENT_SOURCE_PARSE' &&
     (error as { name?: unknown }).name === 'EventSourceParseError'
+  );
+}
+
+export class WebSocketClosedError extends Error {
+  public override readonly name = 'WebSocketClosedError' as const;
+  public readonly code = 'ERR_WS_CLOSED' as const;
+  public readonly closeCode?: number;
+  public readonly closeReason?: string;
+  public override readonly cause?: unknown;
+
+  constructor(closeCode?: number, closeReason?: string, message?: string, cause?: unknown) {
+    super(
+      message ??
+      (closeCode !== undefined
+        ? `WebSocket connection is closed (code=${closeCode}${closeReason ? `, reason="${closeReason}"` : ''})`
+        : 'WebSocket connection is closed')
+    );
+    this.closeCode = closeCode;
+    this.closeReason = closeReason;
+    this.cause = cause;
+  }
+}
+
+export function isWebSocketClosedError(error: unknown): error is WebSocketClosedError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_WS_CLOSED' &&
+    (error as { name?: unknown }).name === 'WebSocketClosedError'
+  );
+}
+
+export class WebSocketQueueFullError extends Error {
+  public override readonly name = 'WebSocketQueueFullError' as const;
+  public readonly code = 'ERR_WS_QUEUE_FULL' as const;
+  public readonly maxQueueSize: number;
+  public override readonly cause?: unknown;
+
+  constructor(maxQueueSize: number, message?: string, cause?: unknown) {
+    super(message ?? `WebSocket offline queue capacity exceeded (maxQueueSize=${maxQueueSize})`);
+    this.maxQueueSize = maxQueueSize;
+    this.cause = cause;
+  }
+}
+
+export function isWebSocketQueueFullError(error: unknown): error is WebSocketQueueFullError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_WS_QUEUE_FULL' &&
+    (error as { name?: unknown }).name === 'WebSocketQueueFullError'
+  );
+}
+
+export class WebSocketParseError extends Error {
+  public override readonly name = 'WebSocketParseError' as const;
+  public readonly code = 'ERR_WS_PARSE' as const;
+  public readonly rawData: unknown;
+  public override readonly cause?: unknown;
+
+  constructor(rawData: unknown, message?: string, cause?: unknown) {
+    super(message ?? 'Failed to deserialize WebSocket message payload');
+    this.rawData = rawData;
+    this.cause = cause;
+  }
+}
+
+export function isWebSocketParseError(error: unknown): error is WebSocketParseError {
+  return (
+    error !== null &&
+    typeof error === 'object' &&
+    (error as { code?: unknown }).code === 'ERR_WS_PARSE' &&
+    (error as { name?: unknown }).name === 'WebSocketParseError'
   );
 }
