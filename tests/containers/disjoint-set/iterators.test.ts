@@ -1,5 +1,6 @@
 // tests/containers/disjoint-set/iterators.test.ts
 import { describe, it, expect } from 'vitest';
+import { StdError } from '../../../src';
 import {
   IteratorKind,
   DisjointSet,
@@ -218,12 +219,12 @@ describe('DisjointSet Iterators', () => {
   describe('DisjointSetMembersIterator - component member traversal, early exit, and pendulum prev', () => {
     it('validates element bounds on creation', () => {
       const empty = new DisjointSet();
-      expect(() => empty.members(0)).toThrow(RangeError);
+      expect(() => empty.members(0)).toThrow(StdError);
 
       const ds = new DisjointSet(3);
-      expect(() => ds.members(-1)).toThrow(RangeError);
-      expect(() => ds.members(3)).toThrow(RangeError);
-      expect(() => ds.members(1.5)).toThrow(RangeError);
+      expect(() => ds.members(-1)).toThrow(StdError);
+      expect(() => ds.members(3)).toThrow(StdError);
+      expect(() => ds.members(1.5)).toThrow(StdError);
     });
 
     it('iterates singleton component and supports pendulum prev()', () => {
@@ -313,11 +314,11 @@ describe('DisjointSet Iterators', () => {
   describe('DisjointSetReverseMembersIterator - reverse component member traversal and pendulum prev', () => {
     it('validates element bounds on creation', () => {
       const empty = new DisjointSet();
-      expect(() => empty.reverseMembers(0)).toThrow(RangeError);
+      expect(() => empty.reverseMembers(0)).toThrow(StdError);
 
       const ds = new DisjointSet(3);
-      expect(() => ds.reverseMembers(-1)).toThrow(RangeError);
-      expect(() => ds.reverseMembers(3)).toThrow(RangeError);
+      expect(() => ds.reverseMembers(-1)).toThrow(StdError);
+      expect(() => ds.reverseMembers(3)).toThrow(StdError);
     });
 
     it('traverses interleaved component members descending with exact index, step reuse, and pendulum prev()', () => {

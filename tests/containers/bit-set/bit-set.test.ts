@@ -1,4 +1,5 @@
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../src';
 import { BitSet } from '../../../src';
 import type { IBitSet, IReadonlyBitSet } from '../../../src';
 
@@ -124,35 +125,35 @@ describe('BitSet', () => {
       const badIndices = [-1, 1.5, Number.NaN, Infinity, -Infinity, BitSet.MAX_BIT + 1];
 
       for (const bad of badIndices) {
-        expect(() => bs.has(bad)).toThrow(RangeError);
-        expect(() => bs.add(bad)).toThrow(RangeError);
-        expect(() => bs.delete(bad)).toThrow(RangeError);
-        expect(() => bs.set(bad, true)).toThrow(RangeError);
-        expect(() => bs.toggle(bad)).toThrow(RangeError);
-        expect(() => bs.nextSetBit(bad)).toThrow(RangeError);
-        expect(() => bs.prevSetBit(bad)).toThrow(RangeError);
-        expect(() => bs.nextClearBit(bad)).toThrow(RangeError);
-        expect(() => bs.prevClearBit(bad)).toThrow(RangeError);
+        expect(() => bs.has(bad)).toThrow(StdError);
+        expect(() => bs.add(bad)).toThrow(StdError);
+        expect(() => bs.delete(bad)).toThrow(StdError);
+        expect(() => bs.set(bad, true)).toThrow(StdError);
+        expect(() => bs.toggle(bad)).toThrow(StdError);
+        expect(() => bs.nextSetBit(bad)).toThrow(StdError);
+        expect(() => bs.prevSetBit(bad)).toThrow(StdError);
+        expect(() => bs.nextClearBit(bad)).toThrow(StdError);
+        expect(() => bs.prevClearBit(bad)).toThrow(StdError);
       }
 
-      expect(() => new BitSet(-1)).toThrow(RangeError);
-      expect(() => new BitSet(BitSet.MAX_BIT + 2)).toThrow(RangeError);
-      expect(() => bs.ensureCapacity(-1)).toThrow(RangeError);
-      expect(() => bs.ensureCapacity(BitSet.MAX_BIT + 2)).toThrow(RangeError);
-      expect(() => bs.wordAt(-1)).toThrow(RangeError);
-      expect(() => bs.wordAt(0x02000000)).toThrow(RangeError);
-      expect(() => BitSet.fromWords({ length: 0x02000001 } as ArrayLike<number>)).toThrow(RangeError);
+      expect(() => new BitSet(-1)).toThrow(StdError);
+      expect(() => new BitSet(BitSet.MAX_BIT + 2)).toThrow(StdError);
+      expect(() => bs.ensureCapacity(-1)).toThrow(StdError);
+      expect(() => bs.ensureCapacity(BitSet.MAX_BIT + 2)).toThrow(StdError);
+      expect(() => bs.wordAt(-1)).toThrow(StdError);
+      expect(() => bs.wordAt(0x02000000)).toThrow(StdError);
+      expect(() => BitSet.fromWords({ length: 0x02000001 } as ArrayLike<number>)).toThrow(StdError);
     });
 
     it('throws RangeError on invalid range bounds and treats from === to as no-op', () => {
       const bs = BitSet.of(1, 2);
 
-      expect(() => bs.setRange(10, 5)).toThrow(RangeError);
-      expect(() => bs.clearRange(-1, 5)).toThrow(RangeError);
-      expect(() => bs.flipRange(0, BitSet.MAX_BIT + 2)).toThrow(RangeError);
-      expect(() => bs.countRange(5, 4)).toThrow(RangeError);
-      expect(() => bs.nextSetBit(0, BitSet.MAX_BIT + 2)).toThrow(RangeError);
-      expect(() => bs.prevSetBit(10, -1)).toThrow(RangeError);
+      expect(() => bs.setRange(10, 5)).toThrow(StdError);
+      expect(() => bs.clearRange(-1, 5)).toThrow(StdError);
+      expect(() => bs.flipRange(0, BitSet.MAX_BIT + 2)).toThrow(StdError);
+      expect(() => bs.countRange(5, 4)).toThrow(StdError);
+      expect(() => bs.nextSetBit(0, BitSet.MAX_BIT + 2)).toThrow(StdError);
+      expect(() => bs.prevSetBit(10, -1)).toThrow(StdError);
 
       expect(bs.countRange(2, 2)).toBe(0);
       bs.setRange(2, 2).clearRange(1, 1).flipRange(1, 1);
@@ -456,7 +457,7 @@ describe('BitSet', () => {
       expect(bs.toArray()).toEqual([1, 2, 35, 100]);
 
       // Array validation before mutation
-      expect(() => bs.extend([10, 500, -1])).toThrow(RangeError);
+      expect(() => bs.extend([10, 500, -1])).toThrow(StdError);
       expect(bs.toArray()).toEqual([1, 2, 35, 100]);
       expect(bs.usedWordCount).toBe(4);
 
@@ -466,7 +467,7 @@ describe('BitSet', () => {
         yield 200;
         yield 1.25;
       }
-      expect(() => bs.extend(badIndexGen())).toThrow(RangeError);
+      expect(() => bs.extend(badIndexGen())).toThrow(StdError);
       expect(bs.toArray()).toEqual([1, 2, 35, 100]);
       expect(bs.usedWordCount).toBe(4);
       expect(bs.size).toBe(4);

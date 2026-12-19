@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import { StdError } from '../../../src';
 import { UndoRedoHistory, isUndoRedoHistory } from '../../../src';
 import {StdRingDeque} from "../../../src";
 // @ts-ignore
@@ -605,7 +606,7 @@ describe('UndoRedoHistory', () => {
     });
 
     it('validates constructor options and navigation arguments strictly', () => {
-      expect(() => new UndoRedoHistory(null as never)).toThrow(TypeError);
+      expect(() => new UndoRedoHistory(null as never)).toThrow(StdError);
       expect(
         () =>
           new UndoRedoHistory({
@@ -613,7 +614,7 @@ describe('UndoRedoHistory', () => {
             strategies: null as never,
             applyDeltas: (_t, d: number) => d
           })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(
         () =>
           new UndoRedoHistory({
@@ -621,7 +622,7 @@ describe('UndoRedoHistory', () => {
             strategies: { bad: 123 as never },
             applyDeltas: (_t, d: number) => d
           })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(
         () =>
           new UndoRedoHistory({
@@ -629,7 +630,7 @@ describe('UndoRedoHistory', () => {
             strategies: {},
             applyDeltas: 'nope' as never
           })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(
         () =>
           new UndoRedoHistory({
@@ -638,23 +639,23 @@ describe('UndoRedoHistory', () => {
             applyDeltas: (_t, d: number) => d,
             isEmptyGroup: 'nope' as never
           })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
 
       for (const badCap of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, (1 << 30) + 1]) {
-        expect(() => createCounterHistory({ maxCapacity: badCap })).toThrow(RangeError);
-        expect(() => createCounterHistory({ initialCapacity: badCap })).toThrow(RangeError);
+        expect(() => createCounterHistory({ maxCapacity: badCap })).toThrow(StdError);
+        expect(() => createCounterHistory({ initialCapacity: badCap })).toThrow(StdError);
       }
 
       const { history } = createCounterHistory();
       history.do('add', 1);
 
       for (const badCount of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
-        expect(() => history.undoSteps(badCount)).toThrow(RangeError);
-        expect(() => history.redoSteps(badCount)).toThrow(RangeError);
+        expect(() => history.undoSteps(badCount)).toThrow(StdError);
+        expect(() => history.redoSteps(badCount)).toThrow(StdError);
       }
 
       for (const badCursor of [-1, 2, 0.5, Number.NaN, Number.POSITIVE_INFINITY]) {
-        expect(() => history.goTo(badCursor)).toThrow(RangeError);
+        expect(() => history.goTo(badCursor)).toThrow(StdError);
       }
     });
   });

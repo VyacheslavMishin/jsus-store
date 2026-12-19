@@ -1,5 +1,6 @@
 // tests/containers/disjoint-set/disjoint-set.test.ts
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../src';
 import { DisjointSet } from '../../../src';
 import type { IDisjointSet, IReadonlyDisjointSet } from '../../../src';
 
@@ -97,44 +98,44 @@ describe('DisjointSet', () => {
   describe('bounds validation and MAX_SIZE safety', () => {
     it('throws RangeError for negative, fractional, NaN, Infinity, and out-of-bounds indices', () => {
       const empty = new DisjointSet();
-      expect(() => empty.find(0)).toThrow(RangeError);
-      expect(() => empty.connected(0, 0)).toThrow(RangeError);
-      expect(() => empty.union(0, 0)).toThrow(RangeError);
-      expect(() => empty.isRoot(0)).toThrow(RangeError);
-      expect(() => empty.setSize(0)).toThrow(RangeError);
-      expect(() => empty.toComponent(0)).toThrow(RangeError);
-      expect(() => empty.members(0)).toThrow(RangeError);
-      expect(() => empty.reverseMembers(0)).toThrow(RangeError);
+      expect(() => empty.find(0)).toThrow(StdError);
+      expect(() => empty.connected(0, 0)).toThrow(StdError);
+      expect(() => empty.union(0, 0)).toThrow(StdError);
+      expect(() => empty.isRoot(0)).toThrow(StdError);
+      expect(() => empty.setSize(0)).toThrow(StdError);
+      expect(() => empty.toComponent(0)).toThrow(StdError);
+      expect(() => empty.members(0)).toThrow(StdError);
+      expect(() => empty.reverseMembers(0)).toThrow(StdError);
 
       const ds = new DisjointSet(4);
       const badIndices = [-1, 4, 1.5, Number.NaN, Infinity, -Infinity, 0x40000000];
 
       for (const bad of badIndices) {
-        expect(() => ds.find(bad)).toThrow(RangeError);
-        expect(() => ds.connected(bad, 0)).toThrow(RangeError);
-        expect(() => ds.connected(0, bad)).toThrow(RangeError);
-        expect(() => ds.isRoot(bad)).toThrow(RangeError);
-        expect(() => ds.setSize(bad)).toThrow(RangeError);
-        expect(() => ds.union(bad, 0)).toThrow(RangeError);
-        expect(() => ds.union(0, bad)).toThrow(RangeError);
-        expect(() => ds.toComponent(bad)).toThrow(RangeError);
-        expect(() => ds.members(bad)).toThrow(RangeError);
-        expect(() => ds.reverseMembers(bad)).toThrow(RangeError);
+        expect(() => ds.find(bad)).toThrow(StdError);
+        expect(() => ds.connected(bad, 0)).toThrow(StdError);
+        expect(() => ds.connected(0, bad)).toThrow(StdError);
+        expect(() => ds.isRoot(bad)).toThrow(StdError);
+        expect(() => ds.setSize(bad)).toThrow(StdError);
+        expect(() => ds.union(bad, 0)).toThrow(StdError);
+        expect(() => ds.union(0, bad)).toThrow(StdError);
+        expect(() => ds.toComponent(bad)).toThrow(StdError);
+        expect(() => ds.members(bad)).toThrow(StdError);
+        expect(() => ds.reverseMembers(bad)).toThrow(StdError);
       }
 
       const maxSize = 0x3fffffff;
-      expect(() => new DisjointSet(-1)).toThrow(RangeError);
-      expect(() => new DisjointSet(1.5)).toThrow(RangeError);
-      expect(() => new DisjointSet(Number.NaN)).toThrow(RangeError);
-      expect(() => new DisjointSet(maxSize + 1)).toThrow(RangeError);
+      expect(() => new DisjointSet(-1)).toThrow(StdError);
+      expect(() => new DisjointSet(1.5)).toThrow(StdError);
+      expect(() => new DisjointSet(Number.NaN)).toThrow(StdError);
+      expect(() => new DisjointSet(maxSize + 1)).toThrow(StdError);
 
-      expect(() => ds.ensureCapacity(-1)).toThrow(RangeError);
-      expect(() => ds.ensureCapacity(1.5)).toThrow(RangeError);
-      expect(() => ds.ensureCapacity(maxSize + 1)).toThrow(RangeError);
+      expect(() => ds.ensureCapacity(-1)).toThrow(StdError);
+      expect(() => ds.ensureCapacity(1.5)).toThrow(StdError);
+      expect(() => ds.ensureCapacity(maxSize + 1)).toThrow(StdError);
 
-      expect(() => ds.grow(-1)).toThrow(RangeError);
-      expect(() => ds.grow(1.5)).toThrow(RangeError);
-      expect(() => ds.grow(maxSize)).toThrow(RangeError); // 4 + 0x3fffffff > MAX_SIZE
+      expect(() => ds.grow(-1)).toThrow(StdError);
+      expect(() => ds.grow(1.5)).toThrow(StdError);
+      expect(() => ds.grow(maxSize)).toThrow(StdError); // 4 + 0x3fffffff > MAX_SIZE
     });
   });
 
@@ -418,7 +419,7 @@ describe('DisjointSet', () => {
           [3, 5],
           [1, 99]
         ])
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
       let snapshot = ds.toInt32Array();
       expect(ds.components).toBe(beforeComponents);
       expect(ds.toInt32Array()).toEqual(snapshot);
@@ -430,7 +431,7 @@ describe('DisjointSet', () => {
       // Invalid null pair mid-stream
       expect(() =>
         ds.extend([[0, 4], null as unknown as [number, number]])
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(ds.components).toBe(beforeComponents);
       expect(ds.toInt32Array()).toEqual(snapshot);
 
@@ -463,7 +464,7 @@ describe('DisjointSet', () => {
       expect(ds.components).toBe(5);
 
       // Invalid element on singleton list throws
-      expect(() => ds.unionAll([10])).toThrow(RangeError);
+      expect(() => ds.unionAll([10])).toThrow(StdError);
 
       // Rollback mid-stream preserves snapshot
       ds.union(0, 1);
@@ -474,7 +475,7 @@ describe('DisjointSet', () => {
         yield 3;
         yield -1;
       }
-      expect(() => ds.unionAll(badGroup())).toThrow(RangeError);
+      expect(() => ds.unionAll(badGroup())).toThrow(StdError);
       expect(ds.components).toBe(4);
       expect(ds.toInt32Array()).toEqual(beforeSnapshot);
       expect(ds.connected(1, 2)).toBe(false);

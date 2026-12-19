@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../../src';
 import { IteratorKind, StdRingDeque, type IStdRingQueue } from '../../../src';
 
 describe('StdRingDeque', () => {
@@ -30,15 +31,15 @@ describe('StdRingDeque', () => {
     });
 
     it('throws RangeError on invalid initialCapacity or maxCapacity', () => {
-      expect(() => new StdRingDeque({ initialCapacity: 0 })).toThrow(RangeError);
-      expect(() => new StdRingDeque({ initialCapacity: -4 })).toThrow(RangeError);
-      expect(() => new StdRingDeque({ initialCapacity: Number.NaN })).toThrow(RangeError);
-      expect(() => new StdRingDeque({ initialCapacity: Number.POSITIVE_INFINITY })).toThrow(RangeError);
+      expect(() => new StdRingDeque({ initialCapacity: 0 })).toThrow(StdError);
+      expect(() => new StdRingDeque({ initialCapacity: -4 })).toThrow(StdError);
+      expect(() => new StdRingDeque({ initialCapacity: Number.NaN })).toThrow(StdError);
+      expect(() => new StdRingDeque({ initialCapacity: Number.POSITIVE_INFINITY })).toThrow(StdError);
 
-      expect(() => new StdRingDeque({ maxCapacity: 0 })).toThrow(RangeError);
-      expect(() => new StdRingDeque({ maxCapacity: -1 })).toThrow(RangeError);
-      expect(() => new StdRingDeque({ maxCapacity: Number.NaN })).toThrow(RangeError);
-      expect(() => new StdRingDeque({ maxCapacity: (1 << 30) + 1 })).toThrow(RangeError);
+      expect(() => new StdRingDeque({ maxCapacity: 0 })).toThrow(StdError);
+      expect(() => new StdRingDeque({ maxCapacity: -1 })).toThrow(StdError);
+      expect(() => new StdRingDeque({ maxCapacity: Number.NaN })).toThrow(StdError);
+      expect(() => new StdRingDeque({ maxCapacity: (1 << 30) + 1 })).toThrow(StdError);
     });
   });
 
@@ -205,10 +206,10 @@ describe('StdRingDeque', () => {
       const deque = new StdRingDeque<number>({ maxCapacity: 3 });
       deque.pushBack(1, 2);
 
-      expect(() => deque.pushBack(3, 4)).toThrow(RangeError);
+      expect(() => deque.pushBack(3, 4)).toThrow(StdError);
       expect(deque.toArray()).toEqual([1, 2]); // Atomic check before write
 
-      expect(() => deque.pushFront(0, -1)).toThrow(RangeError);
+      expect(() => deque.pushFront(0, -1)).toThrow(StdError);
       expect(deque.toArray()).toEqual([1, 2]);
     });
 
@@ -266,8 +267,8 @@ describe('StdRingDeque', () => {
       expect(deque.capacity).toBe(16);
       expect(deque.toArray()).toEqual([1, 2]);
 
-      expect(() => deque.reserve(-1)).toThrow(RangeError);
-      expect(() => deque.reserve(25)).toThrow(RangeError);
+      expect(() => deque.reserve(-1)).toThrow(StdError);
+      expect(() => deque.reserve(25)).toThrow(StdError);
 
       deque.shrinkToFit();
       expect(deque.capacity).toBe(2);
@@ -332,7 +333,7 @@ describe('StdRingDeque', () => {
 
       const bounded = new StdRingDeque<number>({ maxCapacity: 3 });
       bounded.pushBack(1);
-      expect(() => bounded.extend(Array.of(2, 3, 4))).toThrow(RangeError);
+      expect(() => bounded.extend(Array.of(2, 3, 4))).toThrow(StdError);
       expect(bounded.length).toBe(1);
       expect(bounded.toArray()).toEqual(Array.of(1));
     });

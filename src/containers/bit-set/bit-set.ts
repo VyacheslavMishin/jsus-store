@@ -2,6 +2,7 @@ import type {
   IBidirectionalIterator,
   IRandomAccessIterator
 } from '../../core';
+import { StdError } from '../../errors';
 import type { IBitSet, IReadonlyBitSet } from './interfaces';
 import {
   BitSetBitsIterator,
@@ -1451,32 +1452,52 @@ export class BitSet implements IBitSet {
   }
 
   private static _throwInvalidBitIndex(index: number): never {
-    throw new RangeError(
-      `BitSet index out of bounds: expected integer in [0, ${MAX_BIT}], got ${index}`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly index: number; readonly max: number }>(
+      `BitSet index out of bounds: expected integer in [0, ${MAX_BIT}], got ${index}`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { index, max: MAX_BIT },
+      }
     );
   }
 
   private static _throwInvalidBound(name: string, value: number, max: number): never {
-    throw new RangeError(
-      `BitSet ${name} out of bounds: expected integer in [0, ${max}], got ${value}`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly name: string; readonly value: number; readonly max: number }>(
+      `BitSet ${name} out of bounds: expected integer in [0, ${max}], got ${value}`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { name, value, max },
+      }
     );
   }
 
   private static _throwInvalidRange(from: number, to: number): never {
-    throw new RangeError(
-      `BitSet range [${from}, ${to}) is invalid: expected from <= to`
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly from: number; readonly to: number }>(
+      `BitSet range [${from}, ${to}) is invalid: expected from <= to`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { from, to },
+      }
     );
   }
 
   private static _throwInvalidWordIndex(wordIndex: number): never {
-    throw new RangeError(
-      `BitSet wordIndex out of bounds: expected integer in [0, ${MAX_WORD_INDEX}], got ${wordIndex}`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly wordIndex: number; readonly max: number }>(
+      `BitSet wordIndex out of bounds: expected integer in [0, ${MAX_WORD_INDEX}], got ${wordIndex}`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { wordIndex, max: MAX_WORD_INDEX },
+      }
     );
   }
 
   private static _throwInvalidWordCount(wordCount: number): never {
-    throw new RangeError(
-      `BitSet word count out of bounds: expected <= ${MAX_WORD_COUNT}, got ${wordCount}`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly wordCount: number; readonly max: number }>(
+      `BitSet word count out of bounds: expected <= ${MAX_WORD_COUNT}, got ${wordCount}`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { wordCount, max: MAX_WORD_COUNT },
+      }
     );
   }
 }

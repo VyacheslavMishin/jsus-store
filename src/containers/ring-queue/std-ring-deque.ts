@@ -1,4 +1,5 @@
 import type { IForwardIterator, IRandomAccessIterator } from '../../core';
+import { StdError } from '../../errors';
 import { StdLazyPipeline } from '../../pipeline';
 import type {
   ILazyPipeline,
@@ -36,8 +37,12 @@ export class StdRingDeque<T> implements IStdRingDeque<T>, IRingBufferView<T> {
     if (options?.maxCapacity !== undefined) {
       const rawMax = options.maxCapacity;
       if (Number.isNaN(rawMax) || rawMax < 1 || (rawMax !== Infinity && rawMax > MAX_RING_CAPACITY)) {
-        throw new RangeError(
-          `maxCapacity must be between 1 and ${MAX_RING_CAPACITY} (or Infinity), got ${rawMax}`
+        throw new StdError<'ERR_INVALID_ARGUMENT', { readonly maxCapacity: number }>(
+          `maxCapacity must be between 1 and ${MAX_RING_CAPACITY} (or Infinity), got ${rawMax}`,
+          {
+            code: 'ERR_INVALID_ARGUMENT',
+            context: { maxCapacity: rawMax },
+          }
         );
       }
       maxCap = rawMax === Infinity ? MAX_RING_CAPACITY : rawMax | 0;
@@ -47,8 +52,12 @@ export class StdRingDeque<T> implements IStdRingDeque<T>, IRingBufferView<T> {
     if (options?.initialCapacity !== undefined) {
       const rawInit = options.initialCapacity;
       if (!Number.isFinite(rawInit) || rawInit < 1 || rawInit > MAX_RING_CAPACITY) {
-        throw new RangeError(
-          `initialCapacity must be a finite number between 1 and ${MAX_RING_CAPACITY}, got ${rawInit}`
+        throw new StdError<'ERR_INVALID_ARGUMENT', { readonly initialCapacity: number }>(
+          `initialCapacity must be a finite number between 1 and ${MAX_RING_CAPACITY}, got ${rawInit}`,
+          {
+            code: 'ERR_INVALID_ARGUMENT',
+            context: { initialCapacity: rawInit },
+          }
         );
       }
       initialCap = _nextPowerOfTwo(rawInit | 0);
@@ -119,8 +128,12 @@ export class StdRingDeque<T> implements IStdRingDeque<T>, IRingBufferView<T> {
     }
 
     if (this._size + count > this._maxCapacity) {
-      throw new RangeError(
-        `Cannot push ${count} item(s): exceeds maxCapacity (${this._maxCapacity})`
+      throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly count: number; readonly size: number; readonly maxCapacity: number }>(
+        `Cannot push ${count} item(s): exceeds maxCapacity (${this._maxCapacity})`,
+        {
+          code: 'ERR_OUT_OF_BOUNDS',
+          context: { count, size: this._size, maxCapacity: this._maxCapacity },
+        }
       );
     }
 
@@ -197,8 +210,12 @@ export class StdRingDeque<T> implements IStdRingDeque<T>, IRingBufferView<T> {
     }
 
     if (this._size + count > this._maxCapacity) {
-      throw new RangeError(
-        `Cannot push ${count} item(s): exceeds maxCapacity (${this._maxCapacity})`
+      throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly count: number; readonly size: number; readonly maxCapacity: number }>(
+        `Cannot push ${count} item(s): exceeds maxCapacity (${this._maxCapacity})`,
+        {
+          code: 'ERR_OUT_OF_BOUNDS',
+          context: { count, size: this._size, maxCapacity: this._maxCapacity },
+        }
       );
     }
 
@@ -304,15 +321,25 @@ export class StdRingDeque<T> implements IStdRingDeque<T>, IRingBufferView<T> {
 
   reserve(additional: number): this {
     if (!Number.isFinite(additional) || additional < 0) {
-      throw new RangeError(`additional capacity must be a non-negative finite number, got ${additional}`);
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly additional: number }>(
+        `additional capacity must be a non-negative finite number, got ${additional}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { additional },
+        }
+      );
     }
 
     const intAdditional = additional | 0;
     const required = this._size + intAdditional;
 
     if (required > this._maxCapacity) {
-      throw new RangeError(
-        `Cannot reserve ${intAdditional} additional slot(s): exceeds maxCapacity (${this._maxCapacity})`
+      throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly additional: number; readonly size: number; readonly maxCapacity: number }>(
+        `Cannot reserve ${intAdditional} additional slot(s): exceeds maxCapacity (${this._maxCapacity})`,
+        {
+          code: 'ERR_OUT_OF_BOUNDS',
+          context: { additional: intAdditional, size: this._size, maxCapacity: this._maxCapacity },
+        }
       );
     }
 
@@ -418,8 +445,12 @@ export class StdRingDeque<T> implements IStdRingDeque<T>, IRingBufferView<T> {
     try {
       for (const item of source) {
         if (this._size >= this._maxCapacity) {
-          throw new RangeError(
-            `Cannot extend container: exceeds maxCapacity (${this._maxCapacity})`
+          throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly size: number; readonly maxCapacity: number }>(
+            `Cannot extend container: exceeds maxCapacity (${this._maxCapacity})`,
+            {
+              code: 'ERR_OUT_OF_BOUNDS',
+              context: { size: this._size, maxCapacity: this._maxCapacity },
+            }
           );
         }
 

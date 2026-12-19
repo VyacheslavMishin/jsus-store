@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { StdError } from '../../../src';
 import {
   IteratorKind,
   BitSet,
@@ -164,10 +165,10 @@ describe('BitSet Iterators', () => {
     it('validates range bounds on creation', () => {
       const bs = BitSet.of(1, 2);
 
-      expect(() => bs.rangeIterator(10, 5)).toThrow(RangeError);
-      expect(() => bs.rangeIterator(-1, 5)).toThrow(RangeError);
-      expect(() => bs.rangeIterator(0, BitSet.MAX_BIT + 2)).toThrow(RangeError);
-      expect(() => bs.reverseRangeIterator(10, 5)).toThrow(RangeError);
+      expect(() => bs.rangeIterator(10, 5)).toThrow(StdError);
+      expect(() => bs.rangeIterator(-1, 5)).toThrow(StdError);
+      expect(() => bs.rangeIterator(0, BitSet.MAX_BIT + 2)).toThrow(StdError);
+      expect(() => bs.reverseRangeIterator(10, 5)).toThrow(StdError);
     });
 
     it('handles empty range or empty window inside non-empty BitSet without leaking neighbors', () => {
@@ -260,9 +261,9 @@ describe('BitSet Iterators', () => {
 
     it('validates explicit bitLength', () => {
       const bs = new BitSet();
-      expect(() => bs.bitsIterator(-1)).toThrow(RangeError);
-      expect(() => bs.bitsIterator(1.5)).toThrow(RangeError);
-      expect(() => bs.bitsIterator(BitSet.MAX_BIT + 2)).toThrow(RangeError);
+      expect(() => bs.bitsIterator(-1)).toThrow(StdError);
+      expect(() => bs.bitsIterator(1.5)).toThrow(StdError);
+      expect(() => bs.bitsIterator(BitSet.MAX_BIT + 2)).toThrow(StdError);
     });
 
     it('defaults bitLength to usedWordCount * 32 and updates dynamically on reset()', () => {
@@ -352,7 +353,7 @@ describe('BitSet Iterators', () => {
       expect(it.next()).toEqual({ value: undefined, done: true });
       expect(it.prev()).toEqual({ value: undefined, done: true });
 
-      expect(() => bs.reverseBitsIterator(-1)).toThrow(RangeError);
+      expect(() => bs.reverseBitsIterator(-1)).toThrow(StdError);
     });
 
     it('traverses backward with physical indices, pendulum prev(), and seek()', () => {

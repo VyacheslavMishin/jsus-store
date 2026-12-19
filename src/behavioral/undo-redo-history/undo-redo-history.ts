@@ -55,19 +55,28 @@ export class UndoRedoHistory<
 
   constructor(options: UndoRedoHistoryOptions<TTarget, TDeltaGroup, TStrategies>) {
     if (options === null || typeof options !== 'object') {
-      throw new TypeError('UndoRedoHistory options must be a non-null object');
+      throw new StdError<'ERR_INVALID_TYPE'>('UndoRedoHistory options must be a non-null object', {
+        code: 'ERR_INVALID_TYPE',
+      });
     }
 
     if (options.strategies === null || typeof options.strategies !== 'object') {
-      throw new TypeError('UndoRedoHistory strategies must be a non-null object');
+      throw new StdError<'ERR_INVALID_TYPE'>('UndoRedoHistory strategies must be a non-null object', {
+        code: 'ERR_INVALID_TYPE',
+      });
     }
 
     if (typeof options.applyDeltas !== 'function') {
-      throw new TypeError('UndoRedoHistory applyDeltas must be a function');
+      throw new StdError<'ERR_INVALID_TYPE'>('UndoRedoHistory applyDeltas must be a function', {
+        code: 'ERR_INVALID_TYPE',
+      });
     }
 
     if (options.isEmptyGroup !== undefined && typeof options.isEmptyGroup !== 'function') {
-      throw new TypeError('UndoRedoHistory isEmptyGroup must be a function if provided');
+      throw new StdError<'ERR_INVALID_TYPE'>(
+        'UndoRedoHistory isEmptyGroup must be a function if provided',
+        { code: 'ERR_INVALID_TYPE' }
+      );
     }
 
     let maxCap = MAX_SAFE_CAPACITY;
@@ -77,8 +86,12 @@ export class UndoRedoHistory<
         !Number.isInteger(rawMax) || rawMax < 1 ||
         rawMax > MAX_SAFE_CAPACITY
       ) {
-        throw new RangeError(
-          `maxCapacity must be an integer between 1 and ${MAX_SAFE_CAPACITY}, got ${String(rawMax)}`
+        throw new StdError<'ERR_INVALID_ARGUMENT', { readonly maxCapacity: unknown }>(
+          `maxCapacity must be an integer between 1 and ${MAX_SAFE_CAPACITY}, got ${String(rawMax)}`,
+          {
+            code: 'ERR_INVALID_ARGUMENT',
+            context: { maxCapacity: rawMax },
+          }
         );
       }
       maxCap = rawMax;
@@ -91,8 +104,12 @@ export class UndoRedoHistory<
         !Number.isInteger(rawInit) || rawInit < 1 ||
         rawInit > MAX_SAFE_CAPACITY
       ) {
-        throw new RangeError(
-          `initialCapacity must be an integer between 1 and ${MAX_SAFE_CAPACITY}, got ${String(rawInit)}`
+        throw new StdError<'ERR_INVALID_ARGUMENT', { readonly initialCapacity: unknown }>(
+          `initialCapacity must be an integer between 1 and ${MAX_SAFE_CAPACITY}, got ${String(rawInit)}`,
+          {
+            code: 'ERR_INVALID_ARGUMENT',
+            context: { initialCapacity: rawInit },
+          }
         );
       }
       initialCap = rawInit < maxCap ? rawInit : maxCap;
@@ -104,7 +121,13 @@ export class UndoRedoHistory<
       const key = keys[i];
       const fn = options.strategies[key];
       if (typeof fn !== 'function') {
-        throw new TypeError(`Strategy "${String(key)}" must be a function`);
+        throw new StdError<'ERR_INVALID_TYPE', { readonly actionKey: PropertyKey }>(
+          `Strategy "${String(key)}" must be a function`,
+          {
+            code: 'ERR_INVALID_TYPE',
+            context: { actionKey: key },
+          }
+        );
       }
       strategyMap.set(key, fn as unknown as (target: TTarget, payload?: unknown) => TDeltaGroup);
     }
@@ -270,7 +293,13 @@ export class UndoRedoHistory<
     }
 
     if (!Number.isInteger(count) || count < 0) {
-      throw new RangeError(`undoSteps count must be a non-negative integer, got ${String(count)}`);
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly count: unknown }>(
+        `undoSteps count must be a non-negative integer, got ${String(count)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { count },
+        }
+      );
     }
 
     const steps = count < this._cursor ? count : this._cursor;
@@ -286,7 +315,13 @@ export class UndoRedoHistory<
     }
 
     if (!Number.isInteger(count) || count < 0) {
-      throw new RangeError(`redoSteps count must be a non-negative integer, got ${String(count)}`);
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly count: unknown }>(
+        `redoSteps count must be a non-negative integer, got ${String(count)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { count },
+        }
+      );
     }
 
     const available = this._ring._size - this._cursor;
@@ -315,8 +350,12 @@ export class UndoRedoHistory<
       !Number.isInteger(targetCursor) || targetCursor < 0 ||
       targetCursor > size
     ) {
-      throw new RangeError(
-        `targetCursor must be an integer between 0 and ${size}, got ${String(targetCursor)}`
+      throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly targetCursor: unknown; readonly size: number }>(
+        `targetCursor must be an integer between 0 and ${size}, got ${String(targetCursor)}`,
+        {
+          code: 'ERR_OUT_OF_BOUNDS',
+          context: { targetCursor, size },
+        }
       );
     }
 

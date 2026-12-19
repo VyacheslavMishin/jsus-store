@@ -1,5 +1,6 @@
 // src/containers/disjoint-set/disjoint-set.ts
 import type { IBidirectionalIterator } from '../../core';
+import { StdError } from '../../errors';
 import type { IDisjointSet, IReadonlyDisjointSet } from './interfaces';
 import {
   DisjointSetMembersIterator,
@@ -639,32 +640,54 @@ export class DisjointSet implements IDisjointSet {
   }
 
   private static _throwInvalidSize(size: number): never {
-    throw new RangeError(
-      `DisjointSet size/capacity must be an integer in [0, ${MAX_SIZE}], received ${size}`
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly size: number; readonly maxSize: number }>(
+      `DisjointSet size/capacity must be an integer in [0, ${MAX_SIZE}], received ${size}`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { size, maxSize: MAX_SIZE },
+      }
     );
   }
 
   private static _throwInvalidIndex(index: number, size: number): never {
-    throw new RangeError(
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly index: number; readonly size: number }>(
       size === 0
         ? `DisjointSet is empty; index ${index} is out of bounds`
-        : `DisjointSet index must be an integer in [0, ${size - 1}], received ${index}`
+        : `DisjointSet index must be an integer in [0, ${size - 1}], received ${index}`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { index, size },
+      }
     );
   }
 
   private static _throwInvalidGrowCount(count: number, currentSize: number): never {
-    throw new RangeError(
-      `DisjointSet grow count must be a non-negative integer with size + count <= ${MAX_SIZE}, received ${count} (current size: ${currentSize})`
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly count: number; readonly currentSize: number; readonly maxSize: number }>(
+      `DisjointSet grow count must be a non-negative integer with size + count <= ${MAX_SIZE}, received ${count} (current size: ${currentSize})`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { count, currentSize, maxSize: MAX_SIZE },
+      }
     );
   }
 
   private static _throwCapacityLimit(): never {
-    throw new RangeError(`DisjointSet cannot exceed maximum size of ${MAX_SIZE}`);
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly maxSize: number }>(
+      `DisjointSet cannot exceed maximum size of ${MAX_SIZE}`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { maxSize: MAX_SIZE },
+      }
+    );
   }
 
   private static _throwInvalidPair(pair: unknown): never {
-    throw new TypeError(
-      `DisjointSet.extend expects [number, number] pairs, received ${String(pair)}`
+    throw new StdError<'ERR_INVALID_TYPE', { readonly pair: unknown }>(
+      `DisjointSet.extend expects [number, number] pairs, received ${String(pair)}`,
+      {
+        code: 'ERR_INVALID_TYPE',
+        context: { pair },
+      }
     );
   }
 }
