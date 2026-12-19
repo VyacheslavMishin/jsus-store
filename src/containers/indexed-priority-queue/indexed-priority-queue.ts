@@ -1,4 +1,5 @@
 import type { Comparator, IForwardIterator } from '../../core';
+import { StdError } from '../../errors';
 import { defaultComparator, reverseComparator } from '../../algorithms/sorting';
 import type { IIndexedPriorityQueue } from './interfaces';
 import {
@@ -1218,21 +1219,30 @@ export class IndexedPriorityQueue<K, P = number>
 
   private static _assertValidCapacity(capacity: number): void {
     if (!Number.isInteger(capacity) || capacity < 0 || capacity > MAX_CAPACITY) {
-      throw new RangeError(
-        `Invalid IndexedPriorityQueue capacity: ${capacity}. Expected an integer in [0, ${MAX_CAPACITY}].`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly capacity: number; readonly maxCapacity: number }>(
+        `Invalid IndexedPriorityQueue capacity: ${capacity}. Expected an integer in [0, ${MAX_CAPACITY}].`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { capacity, maxCapacity: MAX_CAPACITY },
+        }
       );
     }
   }
 
   private static _throwCapacityExceeded(): never {
-    throw new RangeError(
-      `IndexedPriorityQueue capacity limit exceeded (max: ${MAX_CAPACITY}).`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly maxCapacity: number }>(
+      `IndexedPriorityQueue capacity limit exceeded (max: ${MAX_CAPACITY}).`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { maxCapacity: MAX_CAPACITY },
+      }
     );
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError(
-      'IndexedPriorityQueue.copyFrom expects another IndexedPriorityQueue instance.'
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'IndexedPriorityQueue.copyFrom expects another IndexedPriorityQueue instance.',
+      { code: 'ERR_INVALID_TYPE' }
     );
   }
 }

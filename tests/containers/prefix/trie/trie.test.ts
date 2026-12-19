@@ -1,6 +1,7 @@
 // tests/containers/prefix/trie/trie.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import type { IExtendable } from '../../../../src';
 import { Trie } from '../../../../src/containers/prefix/trie';
 import type {
@@ -106,16 +107,16 @@ describe('Trie', () => {
     });
 
     it('validates initialCapacity strictly', () => {
-      expect(() => new Trie({ initialCapacity: -1 })).toThrow(RangeError);
-      expect(() => new Trie({ initialCapacity: 1.5 })).toThrow(RangeError);
-      expect(() => new Trie({ initialCapacity: Number.NaN })).toThrow(RangeError);
+      expect(() => new Trie({ initialCapacity: -1 })).toThrow(StdError);
+      expect(() => new Trie({ initialCapacity: 1.5 })).toThrow(StdError);
+      expect(() => new Trie({ initialCapacity: Number.NaN })).toThrow(StdError);
       expect(
         () => new Trie({ initialCapacity: Number.POSITIVE_INFINITY })
-      ).toThrow(RangeError);
-      expect(() => new Trie({ initialCapacity: 0x40000000 })).toThrow(RangeError);
+      ).toThrow(StdError);
+      expect(() => new Trie({ initialCapacity: 0x40000000 })).toThrow(StdError);
       expect(
         () => new Trie({ initialCapacity: '16' as unknown as number })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
       const zeroCap = new Trie<number>({ initialCapacity: 0 });
       expect(zeroCap.size).toBe(0);
@@ -532,7 +533,7 @@ describe('Trie', () => {
       // Invalid copyFrom source
       expect(() =>
         dstLarge.copyFrom({} as unknown as Trie<number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
 
       // toArray() tuple isolation
       const arr = dense.toArray();

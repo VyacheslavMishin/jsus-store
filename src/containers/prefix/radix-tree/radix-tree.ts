@@ -1,6 +1,7 @@
 // src/containers/prefix/radix-tree/radix-tree.ts
 
 import type { IForwardIterator } from '../../../core';
+import { StdError } from '../../../errors';
 import type { IRadixTree, IRadixTreeOptions } from './interfaces';
 import {
   RadixTreeEntryIterator,
@@ -1564,27 +1565,40 @@ export class RadixTree<V> implements IRadixTree<V>, IRadixTreeView<V> {
       initialCapacity < 0 ||
       initialCapacity > MAX_NODE_CAPACITY
     ) {
-      throw new RangeError(
-        `RadixTree initialCapacity must be an integer between 0 and ${MAX_NODE_CAPACITY}, received: ${String(initialCapacity)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly initialCapacity: number; readonly maxNodeCapacity: number }>(
+        `RadixTree initialCapacity must be an integer between 0 and ${MAX_NODE_CAPACITY}, received: ${String(initialCapacity)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { initialCapacity, maxNodeCapacity: MAX_NODE_CAPACITY },
+        }
       );
     }
   }
 
   private static _throwCapacityExceeded(): never {
-    throw new RangeError(
-      `RadixTree arena node capacity cannot exceed MAX_NODE_CAPACITY (${MAX_NODE_CAPACITY}).`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly maxNodeCapacity: number }>(
+      `RadixTree arena node capacity cannot exceed MAX_NODE_CAPACITY (${MAX_NODE_CAPACITY}).`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { maxNodeCapacity: MAX_NODE_CAPACITY },
+      }
     );
   }
 
   private static _throwCharCapacityExceeded(): never {
-    throw new RangeError(
-      `RadixTree character pool capacity cannot exceed MAX_CHAR_CAPACITY (${MAX_CHAR_CAPACITY}).`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly maxCharCapacity: number }>(
+      `RadixTree character pool capacity cannot exceed MAX_CHAR_CAPACITY (${MAX_CHAR_CAPACITY}).`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { maxCharCapacity: MAX_CHAR_CAPACITY },
+      }
     );
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError(
-      'RadixTree.copyFrom expects another RadixTree instance.'
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'RadixTree.copyFrom expects another RadixTree instance.',
+      { code: 'ERR_INVALID_TYPE' }
     );
   }
 }

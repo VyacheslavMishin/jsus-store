@@ -1,6 +1,7 @@
 // src/containers/prefix/trie/trie.ts
 
 import type { IForwardIterator } from '../../../core';
+import { StdError } from '../../../errors';
 import type { ITrie, ITrieOptions } from './interfaces';
 import {
   TrieEntryIterator,
@@ -995,19 +996,30 @@ export class Trie<V> implements ITrie<V>, ITrieView<V> {
       initialCapacity < 0 ||
       initialCapacity > MAX_CAPACITY
     ) {
-      throw new RangeError(
-        `Trie initialCapacity must be an integer between 0 and ${MAX_CAPACITY}, received: ${String(initialCapacity)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly initialCapacity: number; readonly maxCapacity: number }>(
+        `Trie initialCapacity must be an integer between 0 and ${MAX_CAPACITY}, received: ${String(initialCapacity)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { initialCapacity, maxCapacity: MAX_CAPACITY },
+        }
       );
     }
   }
 
   private static _throwCapacityExceeded(): never {
-    throw new RangeError(
-      `Trie arena node capacity cannot exceed MAX_CAPACITY (${MAX_CAPACITY}).`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly maxCapacity: number }>(
+      `Trie arena node capacity cannot exceed MAX_CAPACITY (${MAX_CAPACITY}).`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { maxCapacity: MAX_CAPACITY },
+      }
     );
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError('Trie.copyFrom expects another Trie instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'Trie.copyFrom expects another Trie instance.',
+      { code: 'ERR_INVALID_TYPE' }
+    );
   }
 }

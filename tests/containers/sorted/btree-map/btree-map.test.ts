@@ -1,6 +1,7 @@
 // tests/containers/sorted/btree-map/btree-map.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import type { Comparator, IExtendable } from '../../../../src';
 import { reverseComparator } from '../../../../src';
 import { BTreeMap } from '../../../../src';
@@ -202,20 +203,20 @@ describe('BTreeMap', () => {
       expect(
         () =>
           new BTreeMap<number, number>(123 as unknown as Comparator<number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
 
     it('guards against NaN keys when using defaultComparator', () => {
       const map = new BTreeMap<number, string>();
       map.set(10, 'ten').set(20, 'twenty');
 
-      expect(() => map.set(Number.NaN, 'bad')).toThrow(TypeError);
+      expect(() => map.set(Number.NaN, 'bad')).toThrow(StdError);
       expect(() =>
         map.extend([
           [30, 'thirty'],
           [Number.NaN, 'bad']
         ])
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(map.size).toBe(3);
 
       expect(map.has(Number.NaN)).toBe(false);
@@ -700,7 +701,7 @@ describe('BTreeMap', () => {
       // Invalid copyFrom source
       expect(() =>
         dst.copyFrom({} as unknown as BTreeMap<number, string>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
 
       // toArray() tuple isolation
       const arr = origin.toArray();

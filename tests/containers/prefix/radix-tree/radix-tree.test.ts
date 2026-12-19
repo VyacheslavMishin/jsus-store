@@ -1,6 +1,7 @@
 // tests/containers/prefix/radix-tree/radix-tree.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import type { IExtendable } from '../../../../src';
 import { RadixTree } from '../../../../src/containers/prefix/radix-tree';
 import type {
@@ -318,20 +319,16 @@ describe('RadixTree', () => {
     });
 
     it('validates initialCapacity strictly within [0, 0x0fffffff]', () => {
-      expect(() => new RadixTree({ initialCapacity: -1 })).toThrow(RangeError);
-      expect(() => new RadixTree({ initialCapacity: 1.5 })).toThrow(RangeError);
-      expect(() => new RadixTree({ initialCapacity: Number.NaN })).toThrow(
-        RangeError
-      );
+      expect(() => new RadixTree({ initialCapacity: -1 })).toThrow(StdError);
+      expect(() => new RadixTree({ initialCapacity: 1.5 })).toThrow(StdError);
+      expect(() => new RadixTree({ initialCapacity: Number.NaN })).toThrow(StdError);
       expect(
         () => new RadixTree({ initialCapacity: Number.POSITIVE_INFINITY })
-      ).toThrow(RangeError);
-      expect(() => new RadixTree({ initialCapacity: 0x10000000 })).toThrow(
-        RangeError
-      );
+      ).toThrow(StdError);
+      expect(() => new RadixTree({ initialCapacity: 0x10000000 })).toThrow(StdError);
       expect(
         () => new RadixTree({ initialCapacity: '16' as unknown as number })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
       const zeroCap = new RadixTree<number>({ initialCapacity: 0 });
       expect(zeroCap.size).toBe(0);
@@ -838,7 +835,7 @@ describe('RadixTree', () => {
       // Invalid copyFrom source
       expect(() =>
         dstLarge.copyFrom({} as unknown as RadixTree<number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
 
       // toArray() tuple isolation
       const arr = dense.toArray();

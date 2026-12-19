@@ -1,4 +1,5 @@
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../src/errors';
 import {
   IndexedPriorityQueue,
   defaultComparator
@@ -70,10 +71,10 @@ describe('IndexedPriorityQueue', () => {
       expect(pq.size).toBe(0);
       expect(pq.capacity).toBe(32);
 
-      expect(() => new IndexedPriorityQueue<string>(defaultComparator, -1)).toThrow(RangeError);
-      expect(() => new IndexedPriorityQueue<string>(defaultComparator, 1.5)).toThrow(RangeError);
-      expect(() => new IndexedPriorityQueue<string>(defaultComparator, Number.NaN)).toThrow(RangeError);
-      expect(() => new IndexedPriorityQueue<string>(defaultComparator, 0x40000000)).toThrow(RangeError);
+      expect(() => new IndexedPriorityQueue<string>(defaultComparator, -1)).toThrow(StdError);
+      expect(() => new IndexedPriorityQueue<string>(defaultComparator, 1.5)).toThrow(StdError);
+      expect(() => new IndexedPriorityQueue<string>(defaultComparator, Number.NaN)).toThrow(StdError);
+      expect(() => new IndexedPriorityQueue<string>(defaultComparator, 0x40000000)).toThrow(StdError);
     });
 
     it('creates min and max queues via static factories', () => {
@@ -683,7 +684,7 @@ describe('IndexedPriorityQueue', () => {
       // Invalid source throws TypeError
       expect(() =>
         small.copyFrom({} as unknown as IndexedPriorityQueue<string, number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
   });
 

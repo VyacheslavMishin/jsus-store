@@ -21,6 +21,7 @@ import {
   RedBlackTreeMapValueIterator,
   type IRedBlackTreeMapView
 } from './iterators';
+import {StdError} from "../../../errors";
 
 const NIL = -1;
 const BLACK = 0;
@@ -1582,33 +1583,44 @@ export class RedBlackTreeMap<K, V>
 
   private static _assertValidCapacity(capacity: number): void {
     if (!Number.isInteger(capacity) || capacity < 0 || capacity > MAX_CAPACITY) {
-      throw new RangeError(
-        `Invalid RedBlackTreeMap capacity: ${String(capacity)}. Expected an integer in [0, ${MAX_CAPACITY}].`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly capacity: number; readonly maxCapacity: number }>(
+        `Invalid RedBlackTreeMap capacity: ${String(capacity)}. Expected an integer in [0, ${MAX_CAPACITY}].`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { capacity, maxCapacity: MAX_CAPACITY },
+        }
       );
     }
   }
 
   private static _throwCapacityExceeded(): never {
-    throw new RangeError(
-      `RedBlackTreeMap capacity limit exceeded (max: ${MAX_CAPACITY}).`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly maxCapacity: number }>(
+      `RedBlackTreeMap capacity limit exceeded (max: ${MAX_CAPACITY}).`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { maxCapacity: MAX_CAPACITY },
+      }
     );
   }
 
   private static _throwInvalidComparator(): never {
-    throw new TypeError(
-      'RedBlackTreeMap comparator must be a function.'
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'RedBlackTreeMap comparator must be a function.',
+      { code: 'ERR_INVALID_TYPE' }
     );
   }
 
   private static _throwInvalidNaNKey(): never {
-    throw new TypeError(
-      'RedBlackTreeMap cannot use NaN as a key with defaultComparator.'
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'RedBlackTreeMap cannot use NaN as a key with defaultComparator.',
+      { code: 'ERR_INVALID_TYPE' }
     );
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError(
-      'RedBlackTreeMap.copyFrom expects another RedBlackTreeMap instance.'
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'RedBlackTreeMap.copyFrom expects another RedBlackTreeMap instance.',
+      { code: 'ERR_INVALID_TYPE' }
     );
   }
 }

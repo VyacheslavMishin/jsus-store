@@ -22,6 +22,7 @@ import {
   type IBTreeMapView,
   type IBTreeNodeView
 } from './iterators';
+import {StdError} from "../../../errors";
 
 const MIN_DEGREE = 16;
 const MIN_KEYS = MIN_DEGREE - 1; // 15
@@ -2018,18 +2019,23 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
   }
 
   private static _throwInvalidComparator(): never {
-    throw new TypeError('BTreeMap comparator must be a function.');
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'BTreeMap comparator must be a function.',
+      { code: 'ERR_INVALID_TYPE' }
+    );
   }
 
   private static _throwInvalidNaNKey(): never {
-    throw new TypeError(
-      'BTreeMap cannot use NaN as a key with defaultComparator.'
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'BTreeMap cannot use NaN as a key with defaultComparator.',
+      { code: 'ERR_INVALID_TYPE' }
     );
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError(
-      'BTreeMap.copyFrom expects another BTreeMap instance.'
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'BTreeMap.copyFrom expects another BTreeMap instance.',
+      { code: 'ERR_INVALID_TYPE' }
     );
   }
 }

@@ -1,6 +1,7 @@
 // tests/containers/sorted/red-black-tree-map/red-black-tree-map.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import type { Comparator, IExtendable } from '../../../../src';
 import { reverseComparator } from '../../../../src/algorithms/sorting';
 import { RedBlackTreeMap } from '../../../../src/containers/sorted/red-black-tree-map';
@@ -156,45 +157,41 @@ describe('RedBlackTreeMap', () => {
     });
 
     it('validates initialCapacity, ensureCapacity, and comparator strictly', () => {
-      expect(() => new RedBlackTreeMap<number, number>(undefined, -1)).toThrow(
-        RangeError
-      );
-      expect(() => new RedBlackTreeMap<number, number>(undefined, 1.5)).toThrow(
-        RangeError
-      );
+      expect(() => new RedBlackTreeMap<number, number>(undefined, -1)).toThrow(StdError);
+      expect(() => new RedBlackTreeMap<number, number>(undefined, 1.5)).toThrow(StdError);
       expect(
         () => new RedBlackTreeMap<number, number>(undefined, Number.NaN)
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
       expect(
         () =>
           new RedBlackTreeMap<number, number>(
             undefined,
             Number.POSITIVE_INFINITY
           )
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
       expect(
         () => new RedBlackTreeMap<number, number>(undefined, 0x10000000)
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
       expect(
         () =>
           new RedBlackTreeMap<number, number>(
             undefined,
             '16' as unknown as number
           )
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
       expect(
         () =>
           new RedBlackTreeMap<number, number>(
             123 as unknown as Comparator<number>
           )
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
 
       const prealloc = new RedBlackTreeMap<number, string>(undefined, 32);
       expect(prealloc.size).toBe(0);
       expect(prealloc.capacity).toBe(32);
 
-      expect(() => prealloc.ensureCapacity(-1)).toThrow(RangeError);
-      expect(() => prealloc.ensureCapacity(0x10000000)).toThrow(RangeError);
+      expect(() => prealloc.ensureCapacity(-1)).toThrow(StdError);
+      expect(() => prealloc.ensureCapacity(0x10000000)).toThrow(StdError);
       expect(prealloc.ensureCapacity(16)).toBe(prealloc);
       expect(prealloc.capacity).toBe(32);
 
@@ -211,7 +208,7 @@ describe('RedBlackTreeMap', () => {
       const map = new RedBlackTreeMap<number, string>();
       map.set(10, 'ten').set(20, 'twenty');
 
-      expect(() => map.set(Number.NaN, 'bad')).toThrow(TypeError);
+      expect(() => map.set(Number.NaN, 'bad')).toThrow(StdError);
       expect(map.size).toBe(2);
 
       expect(map.has(Number.NaN)).toBe(false);
@@ -594,7 +591,7 @@ describe('RedBlackTreeMap', () => {
       // Invalid copyFrom source
       expect(() =>
         smallDst.copyFrom({} as unknown as RedBlackTreeMap<number, string>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
 
       // toArray() tuple isolation
       const arr = origin.toArray();
