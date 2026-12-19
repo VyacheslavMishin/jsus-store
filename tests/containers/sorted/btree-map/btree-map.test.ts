@@ -94,13 +94,13 @@ function assertBTreeInvariants<K, V>(
 
     for (let i = 0; i < len; i++) {
       const k = node.keys[i] as K;
-      if (hasLower) {
+      if (hasLower && !(cmp(k, lowerBound) > 0)) {
         expect(cmp(k, lowerBound)).toBeGreaterThan(0);
       }
-      if (hasUpper) {
+      if (hasUpper && !(cmp(k, upperBound) < 0)) {
         expect(cmp(k, upperBound)).toBeLessThan(0);
       }
-      if (i > 0) {
+      if (i > 0 && !(cmp(node.keys[i - 1] as K, k) < 0)) {
         expect(cmp(node.keys[i - 1] as K, k)).toBeLessThan(0);
       }
     }
@@ -158,8 +158,13 @@ function assertBTreeInvariants<K, V>(
   expect(map.lastEntry()).toEqual(sortedExpected[sortedExpected.length - 1]);
 
   for (const [k, v] of sortedExpected) {
-    expect(map.has(k)).toBe(true);
-    expect(map.get(k)).toBe(v);
+    if (!map.has(k)) {
+      expect(map.has(k)).toBe(true);
+    }
+    const actualVal = map.get(k);
+    if (actualVal !== v) {
+      expect(actualVal).toBe(v);
+    }
   }
 }
 
