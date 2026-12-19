@@ -1,6 +1,7 @@
 // src/async/ring-channel/async-ring-channel.ts
 
 import { StdRingDeque } from '../../containers/ring-queue';
+import { StdError } from '../../errors';
 import { type AbortSignalLike, getAbortReason, isAbortSignalLike } from '../_internal';
 import { ChannelClosedError, ChannelFullError } from '../errors';
 import type {
@@ -525,8 +526,12 @@ export class AsyncRingChannel<T> implements IAsyncRingChannel<T> {
 
 function validateCapacity(value: number): number {
   if (!Number.isInteger(value) || value < 0 || value > MAX_CHANNEL_CAPACITY) {
-    throw new RangeError(
-      `Expected capacity to be an integer between 0 and ${MAX_CHANNEL_CAPACITY}, got ${value}`
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly capacity: number }>(
+      `Expected capacity to be an integer between 0 and ${MAX_CHANNEL_CAPACITY}, got ${value}`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { capacity: value },
+      }
     );
   }
   return value;
@@ -534,8 +539,12 @@ function validateCapacity(value: number): number {
 
 function validateOverflowPolicy(value: ChannelOverflowPolicy): ChannelOverflowPolicy {
   if (value !== 'block' && value !== 'dropOldest' && value !== 'dropNewest' && value !== 'reject') {
-    throw new RangeError(
-      `Expected overflowPolicy to be 'block', 'dropOldest', 'dropNewest', or 'reject', got ${String(value)}`
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly overflowPolicy: unknown }>(
+      `Expected overflowPolicy to be 'block', 'dropOldest', 'dropNewest', or 'reject', got ${String(value)}`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { overflowPolicy: value },
+      }
     );
   }
   return value;

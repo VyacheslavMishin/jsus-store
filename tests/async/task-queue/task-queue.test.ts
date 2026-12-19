@@ -1,6 +1,7 @@
 // tests/async/task-queue/task-queue.test.ts
 
 import { describe, expect, it, vi } from 'vitest';
+import { StdError } from '../../../src/errors';
 import { createDeferred, type Deferred } from '../../../src';
 import { isQueueFullError } from '../../../src/async/errors';
 import { AsyncTaskQueue, createAsyncTaskQueue } from '../../../src';
@@ -146,10 +147,10 @@ describe('AsyncTaskQueue & createAsyncTaskQueue', () => {
 
       expect(() => {
         queue.concurrency = 0;
-      }).toThrow(RangeError);
+      }).toThrow(StdError);
       expect(() => {
         queue.concurrency = 1.5;
-      }).toThrow(RangeError);
+      }).toThrow(StdError);
 
       gates.forEach((g, idx) => g.resolve(idx));
       await expect(Promise.all(promises)).resolves.toEqual([0, 1, 2]);

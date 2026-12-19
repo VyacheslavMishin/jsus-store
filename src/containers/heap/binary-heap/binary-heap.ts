@@ -1,4 +1,5 @@
 import type { Comparator, IForwardIterator } from '../../../core';
+import { StdError } from '../../../errors';
 import { defaultComparator, reverseComparator } from '../../../algorithms/sorting';
 import type { IHeap } from '../interfaces';
 import { BinaryHeapDrainIterator, BinaryHeapIterator } from './iterators';
@@ -588,19 +589,30 @@ export class BinaryHeap<T> implements IHeap<T>, IHeapBufferView<T> {
 
   private static _assertValidCapacity(capacity: number): void {
     if (!Number.isInteger(capacity) || capacity < 0 || capacity > MAX_CAPACITY) {
-      throw new RangeError(
-        `Invalid BinaryHeap capacity: ${capacity}. Expected an integer in [0, ${MAX_CAPACITY}].`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly capacity: number; readonly maxCapacity: number }>(
+        `Invalid BinaryHeap capacity: ${capacity}. Expected an integer in [0, ${MAX_CAPACITY}].`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { capacity, maxCapacity: MAX_CAPACITY },
+        }
       );
     }
   }
 
   private static _throwCapacityExceeded(): never {
-    throw new RangeError(
-      `BinaryHeap capacity limit exceeded (max: ${MAX_CAPACITY}).`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly maxCapacity: number }>(
+      `BinaryHeap capacity limit exceeded (max: ${MAX_CAPACITY}).`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { maxCapacity: MAX_CAPACITY },
+      }
     );
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError('BinaryHeap.copyFrom expects another BinaryHeap instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'BinaryHeap.copyFrom expects another BinaryHeap instance.',
+      { code: 'ERR_INVALID_TYPE' }
+    );
   }
 }

@@ -68,8 +68,12 @@ function validateSmiOption(value: number | undefined, defaultValue: number, name
     return MAX_SMI;
   }
   if (!Number.isInteger(value) || value < 1 || value > MAX_SMI) {
-    throw new RangeError(
-      `${name} must be an integer between 1 and ${MAX_SMI} (or Infinity), got ${value}`
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly option: string; readonly value: number }>(
+      `${name} must be an integer between 1 and ${MAX_SMI} (or Infinity), got ${value}`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { option: name, value },
+      }
     );
   }
   return value;
@@ -104,7 +108,9 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
 
   constructor(executor: BatchExecutor<T, R>, options?: RequestBatcherOptions) {
     if (typeof executor !== 'function') {
-      throw new TypeError('Batch executor must be a function');
+      throw new StdError<'ERR_INVALID_TYPE'>('Batch executor must be a function', {
+        code: 'ERR_INVALID_TYPE',
+      });
     }
 
     this._executor = executor;
@@ -127,8 +133,12 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
     if (options?.maxPoolSize !== undefined) {
       const rawPool = options.maxPoolSize;
       if (!Number.isInteger(rawPool) || rawPool < 0 || rawPool > MAX_SMI) {
-        throw new RangeError(
-          `maxPoolSize must be an integer between 0 and ${MAX_SMI}, got ${rawPool}`
+        throw new StdError<'ERR_INVALID_ARGUMENT', { readonly maxPoolSize: number }>(
+          `maxPoolSize must be an integer between 0 and ${MAX_SMI}, got ${rawPool}`,
+          {
+            code: 'ERR_INVALID_ARGUMENT',
+            context: { maxPoolSize: rawPool },
+          }
         );
       }
       this._maxPoolSize = rawPool;
@@ -139,7 +149,13 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
     if (options?.maxWaitMs !== undefined) {
       const rawWait = options.maxWaitMs;
       if (Number.isNaN(rawWait) || rawWait < 0) {
-        throw new RangeError(`maxWaitMs must be a non-negative number or Infinity, got ${rawWait}`);
+        throw new StdError<'ERR_INVALID_ARGUMENT', { readonly maxWaitMs: number }>(
+          `maxWaitMs must be a non-negative number or Infinity, got ${rawWait}`,
+          {
+            code: 'ERR_INVALID_ARGUMENT',
+            context: { maxWaitMs: rawWait },
+          }
+        );
       }
       this._maxWaitMs = rawWait;
     } else {
@@ -180,7 +196,11 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
     const signal = options?.signal;
     if (signal !== undefined) {
       if (!isAbortSignalLike(signal)) {
-        return Promise.reject(new TypeError('signal must be an AbortSignal-like object'));
+        return Promise.reject(
+          new StdError<'ERR_INVALID_TYPE'>('signal must be an AbortSignal-like object', {
+            code: 'ERR_INVALID_TYPE',
+          })
+        );
       }
       if (signal.aborted) {
         return Promise.reject(getAbortReason(signal));
@@ -474,9 +494,13 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
 
     if (!Array.isArray(results) || results.length !== count) {
       const actualLen = Array.isArray(results) ? results.length : -1;
-      const contractError = new RangeError(
-        `Batch executor contract violation: expected ${count} results, got ${actualLen}`
-      );
+      const contractError = new StdError<
+        'ERR_INVALID_STATE',
+        { readonly expected: number; readonly actual: number }
+      >(`Batch executor contract violation: expected ${count} results, got ${actualLen}`, {
+        code: 'ERR_INVALID_STATE',
+        context: { expected: count, actual: actualLen },
+      });
       this._settleBatchFailure(slots, contractError);
       return;
     }
@@ -629,14 +653,21 @@ export function createKeyedBatcher<K, V>(
   options: KeyedBatcherOptions<K, V>
 ): IRequestBatcher<K, V> {
   if (options === null || typeof options !== 'object') {
-    throw new TypeError('Keyed batcher options must be an object');
+    throw new StdError<'ERR_INVALID_TYPE'>('Keyed batcher options must be an object', {
+      code: 'ERR_INVALID_TYPE',
+    });
   }
   const { fetch: fetchFn, keySelector, onMissing, ...batcherOptions } = options;
   if (typeof fetchFn !== 'function') {
-    throw new TypeError('Keyed batcher "fetch" option must be a function');
+    throw new StdError<'ERR_INVALID_TYPE'>('Keyed batcher "fetch" option must be a function', {
+      code: 'ERR_INVALID_TYPE',
+    });
   }
   if (typeof keySelector !== 'function') {
-    throw new TypeError('Keyed batcher "keySelector" option must be a function');
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'Keyed batcher "keySelector" option must be a function',
+      { code: 'ERR_INVALID_TYPE' }
+    );
   }
 
   const resolveMissing = typeof onMissing === 'function' ? onMissing : defaultOnMissing;

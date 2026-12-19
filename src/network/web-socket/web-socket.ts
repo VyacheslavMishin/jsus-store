@@ -1353,7 +1353,13 @@ export function createJsonWebSocket<
       if (typeof rawData === 'string') {
         return JSON.parse(rawData) as TIncoming;
       }
-      throw new TypeError('Expected string frame for JSON WebSocket deserialization');
+      throw new StdError<'ERR_INVALID_TYPE', { readonly actualType: string }>(
+        'Expected string frame for JSON WebSocket deserialization',
+        {
+          code: 'ERR_INVALID_TYPE',
+          context: { actualType: typeof rawData },
+        }
+      );
     },
     getEventType: (msg) => (typeof msg.type === 'string' ? msg.type : undefined),
     attachAckId: (payload, id) => ({ ...payload, id }) as TOutgoing,

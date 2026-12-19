@@ -1,6 +1,7 @@
 // tests/async/request-batcher/request-batcher.test.ts
 
 import { describe, expect, it, vi } from 'vitest';
+import { StdError } from '../../../src/errors';
 import { createDeferred, type Deferred } from '../../../src';
 import { isBatcherClosedError, isQueueFullError } from '../../../src/async/errors';
 import {
@@ -167,8 +168,8 @@ describe('RequestBatcher & createRequestBatcher', () => {
       const p1 = batcher.load(1);
       const p2 = batcher.load(2);
 
-      await expect(p1).rejects.toBeInstanceOf(RangeError);
-      await expect(p2).rejects.toBeInstanceOf(RangeError);
+      await expect(p1).rejects.toBeInstanceOf(StdError);
+      await expect(p2).rejects.toBeInstanceOf(StdError);
       expect(batcher.isEmpty).toBe(true);
     });
 
@@ -460,22 +461,12 @@ describe('RequestBatcher & createRequestBatcher', () => {
 
     it('validates constructor arguments and throws TypeError / RangeError on invalid options', () => {
       // @ts-expect-error testing invalid executor
-      expect(() => new RequestBatcher(null)).toThrow(TypeError);
-      expect(() => createRequestBatcher(async (x) => [...x], { maxBatchSize: 0 })).toThrow(
-        RangeError
-      );
-      expect(() => createRequestBatcher(async (x) => [...x], { maxWaitMs: -1 })).toThrow(
-        RangeError
-      );
-      expect(() => createRequestBatcher(async (x) => [...x], { maxConcurrency: 0 })).toThrow(
-        RangeError
-      );
-      expect(() => createRequestBatcher(async (x) => [...x], { maxQueueSize: 0 })).toThrow(
-        RangeError
-      );
-      expect(() => createRequestBatcher(async (x) => [...x], { maxPoolSize: -5 })).toThrow(
-        RangeError
-      );
+      expect(() => new RequestBatcher(null)).toThrow(StdError);
+      expect(() => createRequestBatcher(async (x) => [...x], { maxBatchSize: 0 })).toThrow(StdError);
+      expect(() => createRequestBatcher(async (x) => [...x], { maxWaitMs: -1 })).toThrow(StdError);
+      expect(() => createRequestBatcher(async (x) => [...x], { maxConcurrency: 0 })).toThrow(StdError);
+      expect(() => createRequestBatcher(async (x) => [...x], { maxQueueSize: 0 })).toThrow(StdError);
+      expect(() => createRequestBatcher(async (x) => [...x], { maxPoolSize: -5 })).toThrow(StdError);
     });
 
     it('processes 15,000 items across hundreds of batches cleanly using slot pooling', async () => {

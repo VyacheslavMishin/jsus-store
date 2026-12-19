@@ -1,6 +1,7 @@
 // tests/containers/graph/directed-graph/directed-graph.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import type { IExtendable } from '../../../../src';
 import { DirectedGraph } from '../../../../src';
 import type {
@@ -328,34 +329,26 @@ describe('DirectedGraph', () => {
     });
 
     it('validates initial capacities and ensureCapacity bounds strictly', () => {
-      expect(() => new DirectedGraph({ initialVertexCapacity: -1 })).toThrow(
-        RangeError
-      );
-      expect(() => new DirectedGraph({ initialVertexCapacity: 1.5 })).toThrow(
-        RangeError
-      );
+      expect(() => new DirectedGraph({ initialVertexCapacity: -1 })).toThrow(StdError);
+      expect(() => new DirectedGraph({ initialVertexCapacity: 1.5 })).toThrow(StdError);
       expect(
         () => new DirectedGraph({ initialVertexCapacity: Number.NaN })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
       expect(
         () => new DirectedGraph({ initialVertexCapacity: 0x10000000 })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
-      expect(() => new DirectedGraph({ initialEdgeCapacity: -1 })).toThrow(
-        RangeError
-      );
-      expect(() => new DirectedGraph({ initialEdgeCapacity: 2.25 })).toThrow(
-        RangeError
-      );
+      expect(() => new DirectedGraph({ initialEdgeCapacity: -1 })).toThrow(StdError);
+      expect(() => new DirectedGraph({ initialEdgeCapacity: 2.25 })).toThrow(StdError);
       expect(
         () => new DirectedGraph({ initialEdgeCapacity: 0x0aaaaaab })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
       expect(
         () =>
           new DirectedGraph({
             initialEdgeCapacity: '8' as unknown as number
           })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
       const g = new DirectedGraph<string>({
         initialVertexCapacity: 12,
@@ -366,10 +359,10 @@ describe('DirectedGraph', () => {
       expect(g.vertexCount).toBe(0);
       expect(g.edgeCount).toBe(0);
 
-      expect(() => g.ensureCapacity(-1, 0)).toThrow(RangeError);
-      expect(() => g.ensureCapacity(0, -1)).toThrow(RangeError);
-      expect(() => g.ensureCapacity(0x10000000, 0)).toThrow(RangeError);
-      expect(() => g.ensureCapacity(0, 0x0aaaaaab)).toThrow(RangeError);
+      expect(() => g.ensureCapacity(-1, 0)).toThrow(StdError);
+      expect(() => g.ensureCapacity(0, -1)).toThrow(StdError);
+      expect(() => g.ensureCapacity(0x10000000, 0)).toThrow(StdError);
+      expect(() => g.ensureCapacity(0, 0x0aaaaaab)).toThrow(StdError);
 
       expect(g.ensureCapacity(32, 64)).toBe(g);
       expect(g.vertexCapacity).toBe(32);
@@ -756,7 +749,7 @@ describe('DirectedGraph', () => {
       // Invalid source throws TypeError
       expect(() =>
         dst.copyFrom({} as unknown as DirectedGraph<string, number, number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
 
     it('transpose() reverses all edges on empty, dense, and fragmented graphs', () => {

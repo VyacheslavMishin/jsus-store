@@ -1,6 +1,7 @@
 // tests/containers/graph/graph/graph.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import type { IExtendable } from '../../../../src';
 import { Graph } from '../../../../src';
 import type {
@@ -320,23 +321,13 @@ describe('Graph (Undirected)', () => {
     });
 
     it('validates initial capacities and ensureCapacity bounds strictly', () => {
-      expect(() => new Graph({ initialVertexCapacity: -1 })).toThrow(
-        RangeError
-      );
-      expect(() => new Graph({ initialVertexCapacity: 1.5 })).toThrow(
-        RangeError
-      );
-      expect(() => new Graph({ initialVertexCapacity: Number.NaN })).toThrow(
-        RangeError
-      );
-      expect(() => new Graph({ initialVertexCapacity: 0x10000000 })).toThrow(
-        RangeError
-      );
+      expect(() => new Graph({ initialVertexCapacity: -1 })).toThrow(StdError);
+      expect(() => new Graph({ initialVertexCapacity: 1.5 })).toThrow(StdError);
+      expect(() => new Graph({ initialVertexCapacity: Number.NaN })).toThrow(StdError);
+      expect(() => new Graph({ initialVertexCapacity: 0x10000000 })).toThrow(StdError);
 
-      expect(() => new Graph({ initialEdgeCapacity: -1 })).toThrow(RangeError);
-      expect(() => new Graph({ initialEdgeCapacity: 0x0aaaaaab })).toThrow(
-        RangeError
-      );
+      expect(() => new Graph({ initialEdgeCapacity: -1 })).toThrow(StdError);
+      expect(() => new Graph({ initialEdgeCapacity: 0x0aaaaaab })).toThrow(StdError);
 
       const g = new Graph<string>({
         initialVertexCapacity: 10,
@@ -345,10 +336,10 @@ describe('Graph (Undirected)', () => {
       expect(g.vertexCapacity).toBe(10);
       expect(g.edgeCapacity).toBe(20);
 
-      expect(() => g.ensureCapacity(-1, 0)).toThrow(RangeError);
-      expect(() => g.ensureCapacity(0, -1)).toThrow(RangeError);
-      expect(() => g.ensureCapacity(0x10000000, 0)).toThrow(RangeError);
-      expect(() => g.ensureCapacity(0, 0x0aaaaaab)).toThrow(RangeError);
+      expect(() => g.ensureCapacity(-1, 0)).toThrow(StdError);
+      expect(() => g.ensureCapacity(0, -1)).toThrow(StdError);
+      expect(() => g.ensureCapacity(0x10000000, 0)).toThrow(StdError);
+      expect(() => g.ensureCapacity(0, 0x0aaaaaab)).toThrow(StdError);
 
       expect(g.ensureCapacity(24, 48)).toBe(g);
       expect(g.vertexCapacity).toBe(24);
@@ -674,7 +665,7 @@ describe('Graph (Undirected)', () => {
 
       expect(() =>
         dst.copyFrom({} as unknown as Graph<string, number, number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
   });
 

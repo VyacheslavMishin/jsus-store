@@ -6,6 +6,7 @@ import type {
   ITaskOptions,
   TaskFn,
 } from './interfaces';
+import { StdError } from '../../errors';
 import { QueueFullError } from '../errors';
 import {
   type AbortSignalLike,
@@ -446,7 +447,13 @@ export class AsyncTaskQueue implements IAsyncTaskQueue {
 
 function validateConcurrency(value: number): number {
   if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`Expected concurrency to be a positive integer (>= 1), got ${value}`);
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly concurrency: number }>(
+      `Expected concurrency to be a positive integer (>= 1), got ${value}`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { concurrency: value },
+      }
+    );
   }
   return value;
 }

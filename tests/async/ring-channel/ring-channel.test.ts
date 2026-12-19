@@ -1,6 +1,7 @@
 // tests/async/ring-channel/ring-channel.test.ts
 
 import { describe, expect, it, vi } from 'vitest';
+import { StdError } from '../../../src/errors';
 import {
   isChannelClosedError,
   isChannelFullError,
@@ -26,13 +27,13 @@ describe('AsyncRingChannel & createAsyncRingChannel', () => {
     });
 
     it('validates capacity and overflowPolicy options', () => {
-      expect(() => new AsyncRingChannel({ capacity: -1 })).toThrow(RangeError);
-      expect(() => new AsyncRingChannel({ capacity: 1.5 })).toThrow(RangeError);
-      expect(() => new AsyncRingChannel({ capacity: Number.NaN })).toThrow(RangeError);
-      expect(() => new AsyncRingChannel({ capacity: (1 << 30) + 1 })).toThrow(RangeError);
+      expect(() => new AsyncRingChannel({ capacity: -1 })).toThrow(StdError);
+      expect(() => new AsyncRingChannel({ capacity: 1.5 })).toThrow(StdError);
+      expect(() => new AsyncRingChannel({ capacity: Number.NaN })).toThrow(StdError);
+      expect(() => new AsyncRingChannel({ capacity: (1 << 30) + 1 })).toThrow(StdError);
       expect(
         () => new AsyncRingChannel({ overflowPolicy: 'invalid' as 'block' }),
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
     });
   });
 

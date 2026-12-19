@@ -1,6 +1,7 @@
 // src/containers/graph/directed-graph/directed-graph.ts
 
 import type { IForwardIterator } from '../../../core';
+import { StdError } from '../../../errors';
 import type { IGraphSnapshot } from '../interfaces';
 import type {
   IDirectedGraph,
@@ -1372,27 +1373,40 @@ export class DirectedGraph<K, V = void, E = void>
     name: string
   ): void {
     if ((value | 0) !== value || value < 0 || value > max) {
-      throw new RangeError(
-        `DirectedGraph ${name} must be an integer between 0 and ${max}, received: ${String(value)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly option: string; readonly value: number; readonly max: number }>(
+        `DirectedGraph ${name} must be an integer between 0 and ${max}, received: ${String(value)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { option: name, value, max },
+        }
       );
     }
   }
 
   private static _throwVertexCapacityExceeded(): never {
-    throw new RangeError(
-      `DirectedGraph vertex capacity cannot exceed MAX_VERTEX_CAPACITY (${MAX_VERTEX_CAPACITY}).`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly maxVertexCapacity: number }>(
+      `DirectedGraph vertex capacity cannot exceed MAX_VERTEX_CAPACITY (${MAX_VERTEX_CAPACITY}).`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { maxVertexCapacity: MAX_VERTEX_CAPACITY },
+      }
     );
   }
 
   private static _throwEdgeCapacityExceeded(): never {
-    throw new RangeError(
-      `DirectedGraph edge capacity cannot exceed MAX_EDGE_CAPACITY (${MAX_EDGE_CAPACITY}).`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly maxEdgeCapacity: number }>(
+      `DirectedGraph edge capacity cannot exceed MAX_EDGE_CAPACITY (${MAX_EDGE_CAPACITY}).`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { maxEdgeCapacity: MAX_EDGE_CAPACITY },
+      }
     );
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError(
-      'DirectedGraph.copyFrom expects another DirectedGraph instance.'
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'DirectedGraph.copyFrom expects another DirectedGraph instance.',
+      { code: 'ERR_INVALID_TYPE' }
     );
   }
 }

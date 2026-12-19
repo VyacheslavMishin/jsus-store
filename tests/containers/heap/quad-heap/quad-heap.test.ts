@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import {
   IteratorKind,
   StdArray,
@@ -43,11 +44,11 @@ describe('QuadHeap', () => {
     });
 
     it('throws RangeError on invalid initialCapacity', () => {
-      expect(() => new QuadHeap<number>(undefined, -1)).toThrow(RangeError);
-      expect(() => new QuadHeap<number>(undefined, 1.5)).toThrow(RangeError);
-      expect(() => new QuadHeap<number>(undefined, Number.NaN)).toThrow(RangeError);
-      expect(() => new QuadHeap<number>(undefined, Number.POSITIVE_INFINITY)).toThrow(RangeError);
-      expect(() => new QuadHeap<number>(undefined, 0x40000000)).toThrow(RangeError);
+      expect(() => new QuadHeap<number>(undefined, -1)).toThrow(StdError);
+      expect(() => new QuadHeap<number>(undefined, 1.5)).toThrow(StdError);
+      expect(() => new QuadHeap<number>(undefined, Number.NaN)).toThrow(StdError);
+      expect(() => new QuadHeap<number>(undefined, Number.POSITIVE_INFINITY)).toThrow(StdError);
+      expect(() => new QuadHeap<number>(undefined, 0x40000000)).toThrow(StdError);
     });
 
     it('creates min and max heaps via static factories with default and custom comparators', () => {
@@ -399,10 +400,10 @@ describe('QuadHeap', () => {
       heap.shrinkToFit();
       expect(heap.capacity).toBe(0);
 
-      expect(() => heap.ensureCapacity(-1)).toThrow(RangeError);
-      expect(() => heap.ensureCapacity(1.2)).toThrow(RangeError);
-      expect(() => heap.ensureCapacity(Number.NaN)).toThrow(RangeError);
-      expect(() => heap.ensureCapacity(0x40000000)).toThrow(RangeError);
+      expect(() => heap.ensureCapacity(-1)).toThrow(StdError);
+      expect(() => heap.ensureCapacity(1.2)).toThrow(StdError);
+      expect(() => heap.ensureCapacity(Number.NaN)).toThrow(StdError);
+      expect(() => heap.ensureCapacity(0x40000000)).toThrow(StdError);
     });
 
     it('clone() creates an independent structural copy preserving capacity and comparator', () => {
@@ -462,8 +463,8 @@ describe('QuadHeap', () => {
     it('copyFrom() throws TypeError at runtime if given a BinaryHeap or non-QuadHeap via upcast', () => {
       const quad = new QuadHeap<number>();
       const bin = BinaryHeap.from([1, 2, 3]);
-      expect(() => quad.copyFrom(bin as unknown as QuadHeap<number>)).toThrow(TypeError);
-      expect(() => quad.copyFrom({} as QuadHeap<number>)).toThrow(TypeError);
+      expect(() => quad.copyFrom(bin as unknown as QuadHeap<number>)).toThrow(StdError);
+      expect(() => quad.copyFrom({} as QuadHeap<number>)).toThrow(StdError);
     });
   });
 
