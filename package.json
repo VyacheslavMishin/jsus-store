@@ -208,6 +208,11 @@
       "types": "./dist/network/event-source/index.d.ts",
       "import": "./dist/network/event-source/index.js",
       "require": "./dist/network/event-source/index.cjs"
+    },
+    "./web-socket": {
+      "types": "./dist/network/web-socket/index.d.ts",
+      "import": "./dist/network/web-socket/index.js",
+      "require": "./dist/network/web-socket/index.cjs"
     }
   },
   "typesVersions": {
