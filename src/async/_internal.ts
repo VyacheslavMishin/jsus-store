@@ -1,5 +1,7 @@
 // src/async/_internal.ts
 
+import { StdError } from '../errors';
+
 export const MAX_TIMER_MS = 2_147_483_647;
 
 export interface AbortSignalLike {
@@ -23,13 +25,17 @@ export function isAbortSignalLike(value: unknown): value is AbortSignalLike {
   );
 }
 
+export function createAbortError(message = 'The operation was aborted'): StdError<'ERR_ABORTED'> {
+  const error = new StdError<'ERR_ABORTED'>(message, { code: 'ERR_ABORTED' });
+  (error as { name: string }).name = 'AbortError';
+  return error;
+}
+
 export function getAbortReason(signal: AbortSignalLike): unknown {
   if (signal.reason !== undefined) {
     return signal.reason;
   }
-  const error = new Error('The operation was aborted');
-  error.name = 'AbortError';
-  return error;
+  return createAbortError();
 }
 
 export function tryUnrefTimer(timer: unknown): void {

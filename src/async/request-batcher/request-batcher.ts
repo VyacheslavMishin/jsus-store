@@ -1,6 +1,8 @@
 // src/async/request-batcher/request-batcher.ts
 
+import { StdError } from '../../errors';
 import {
+  createAbortError,
   getAbortReason,
   isAbortSignalLike,
   scheduleTimeout
@@ -235,7 +237,7 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
     this._cancelWindow();
 
     const abortReason =
-      reason !== undefined ? reason : new Error('Request batcher queue cleared');
+      reason !== undefined ? reason : createAbortError('Request batcher queue cleared');
     const queue = this._queue;
     let cancelled = 0;
 
@@ -437,7 +439,7 @@ export class RequestBatcher<T, R> implements IRequestBatcher<T, R> {
           slot.onInFlightAbort = () => {
             aliveCount = (aliveCount - 1) | 0;
             if (aliveCount === 0 && !controller.signal.aborted) {
-              controller.abort(new Error('All items in batch were aborted'));
+              controller.abort(createAbortError('All items in batch were aborted'));
             }
           };
         }
@@ -605,7 +607,13 @@ export function createRequestBatcher<T, R>(
 }
 
 function defaultOnMissing(key: unknown): Error {
-  return new Error(`No item found for key: ${String(key)}`);
+  return new StdError<'ERR_NOT_FOUND', { readonly key: unknown }>(
+    `No item found for key: ${String(key)}`,
+    {
+      code: 'ERR_NOT_FOUND',
+      context: { key },
+    }
+  );
 }
 
 /**

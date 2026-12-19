@@ -7,7 +7,12 @@ import type {
   TaskFn,
 } from './interfaces';
 import { QueueFullError } from '../errors';
-import { type AbortSignalLike, getAbortReason, isAbortSignalLike } from '../_internal';
+import {
+  type AbortSignalLike,
+  createAbortError,
+  getAbortReason,
+  isAbortSignalLike,
+} from '../_internal';
 import {StdRingDeque} from "../../containers/ring-queue";
 
 const DEFAULT_CONCURRENCY = 1;
@@ -447,9 +452,7 @@ function validateConcurrency(value: number): number {
 }
 
 function createDefaultClearError(): Error {
-  const error = new Error('Task queue was cleared');
-  error.name = 'AbortError';
-  return error;
+  return createAbortError('Task queue was cleared');
 }
 
 /**
