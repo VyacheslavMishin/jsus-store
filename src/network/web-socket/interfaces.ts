@@ -648,6 +648,16 @@ export interface IStdWebSocket<TIncoming = unknown, TOutgoing = unknown>
   send(data: TOutgoing): boolean;
 
   /**
+   * Non-throwing fire-and-forget variant of {@link send}.
+   * Attempts to transmit or enqueue `data`, returning `false` instead of throwing
+   * if the client is `'closed'`, offline queueing is disabled, or the offline buffer is full.
+   *
+   * @param data - Outgoing payload to send.
+   * @returns `true` if sent immediately or accepted into the offline queue; `false` otherwise.
+   */
+  trySend(data: TOutgoing): boolean;
+
+  /**
    * Sends a message with an attached correlation ID and returns a promise that resolves
    * when the server replies with a matching ACK message.
    *
