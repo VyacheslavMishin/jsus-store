@@ -213,6 +213,11 @@
       "types": "./dist/network/web-socket/index.d.ts",
       "import": "./dist/network/web-socket/index.js",
       "require": "./dist/network/web-socket/index.cjs"
+    },
+    "./errors": {
+      "types": "./dist/errors/index.d.ts",
+      "import": "./dist/errors/index.js",
+      "require": "./dist/errors/index.cjs"
     }
   },
   "typesVersions": {

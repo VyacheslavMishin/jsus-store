@@ -57,3 +57,6 @@ export * from './async/singleflight';
 export * from './async/task-queue';
 export * from './async/ring-channel';
 export * from './async/request-batcher';
+export * from './network/event-source';
+export * from './network/web-socket';
+export * from './errors'

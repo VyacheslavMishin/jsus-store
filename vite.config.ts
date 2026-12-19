@@ -46,6 +46,7 @@ export default defineConfig({
         'async/request-batcher/index': resolve(__dirname, 'src/async/request-batcher/index.ts'),
         'network/event-source/index': resolve(__dirname, 'src/network/event-source/index.ts'),
         'network/web-socket/index': resolve(__dirname, 'src/network/web-socket/index.ts'),
+        'errors/index': resolve(__dirname, 'src/errors/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {
