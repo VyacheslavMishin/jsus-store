@@ -22,6 +22,7 @@ import type {
 import type { IDeferred } from '../../async/deferred';
 import type { IAsyncRingChannel } from '../../async/ring-channel';
 import type { IStdRingDeque } from '../../containers/ring-queue';
+import { StdError } from '../../errors';
 import {
   MaxRetriesExceededError,
   TimeoutError,
@@ -30,6 +31,8 @@ import {
   WebSocketQueueFullError,
   isTimeoutError,
 } from '../../async/errors';
+
+
 import { getAbortReason, isAbortSignalLike, scheduleTimeout } from '../../async/_internal';
 import { createDeferred } from '../../async/deferred';
 import { createAsyncRingChannel } from '../../async/ring-channel';
@@ -105,8 +108,12 @@ function releaseAckSlot(slot: AckSlot): void {
 function defaultWebSocketFactory(url: string, protocols?: string | string[]): WebSocketLike {
   const GlobalWs = (globalThis as { WebSocket?: new (u: string, p?: string | string[]) => WebSocketLike }).WebSocket;
   if (typeof GlobalWs !== 'function') {
-    throw new Error(
-      'globalThis.WebSocket is not available in this runtime; provide options.webSocketFactory'
+    throw new StdError<'ERR_UNSUPPORTED_RUNTIME', { readonly api: 'WebSocket' }>(
+      'globalThis.WebSocket is not available in this runtime; provide options.webSocketFactory',
+      {
+        code: 'ERR_UNSUPPORTED_RUNTIME',
+        context: { api: 'WebSocket' },
+      }
     );
   }
   return protocols !== undefined ? new GlobalWs(url, protocols) : new GlobalWs(url);
@@ -482,15 +489,24 @@ export class StdWebSocket<TIncoming = unknown, TOutgoing = unknown>
 
     if (this.attachAckIdFn === undefined || this.extractAckIdFn === undefined) {
       return Promise.reject(
-        new Error(
-          'StdWebSocket.request() requires both options.attachAckId and options.extractAckId to be configured'
+        new StdError<'ERR_INVALID_STATE'>(
+          'StdWebSocket.request() requires both options.attachAckId and options.extractAckId to be configured',
+          { code: 'ERR_INVALID_STATE' }
         )
       );
     }
 
     const id = options?.id !== undefined ? options.id : this.generateAckIdFn();
     if (this.pendingAcks.has(id)) {
-      return Promise.reject(new Error(`Duplicate pending ACK correlation id "${String(id)}"`));
+      return Promise.reject(
+        new StdError<'ERR_INVALID_STATE', { readonly correlationId: string | number }>(
+          `Duplicate pending ACK correlation id "${String(id)}"`,
+          {
+            code: 'ERR_INVALID_STATE',
+            context: { correlationId: id },
+          }
+        )
+      );
     }
 
     const timeoutMs = options?.timeoutMs ?? this.ackTimeoutMs;
@@ -835,9 +851,18 @@ export class StdWebSocket<TIncoming = unknown, TOutgoing = unknown>
       const err =
         rawEvent !== null && typeof rawEvent === 'object' && 'error' in (rawEvent as object)
           ? (rawEvent as { error?: unknown }).error
-          : rawEvent instanceof Error
+          : rawEvent !== null &&
+              typeof rawEvent === 'object' &&
+              typeof (rawEvent as { message?: unknown }).message === 'string' &&
+              typeof (rawEvent as { name?: unknown }).name === 'string'
             ? rawEvent
-            : new Error('WebSocket transport error');
+            : new StdError<'ERR_TRANSPORT', { readonly url: string }>(
+                'WebSocket transport error',
+                {
+                  code: 'ERR_TRANSPORT',
+                  context: { url: this.currentUrl },
+                }
+              );
       const phase: WsErrorPhase = this.currentStatus === 'open' ? 'socket' : 'connect';
       this.reportError(err, phase, this.currentReconnectCount, this.reconnectEnabled);
     };

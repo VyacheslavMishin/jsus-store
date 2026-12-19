@@ -4,6 +4,7 @@ import type {
   SseTransportConnectParams,
   SseTransportMode,
 } from './interfaces';
+import { StdError } from '../../errors';
 import { NetworkHttpError } from '../../async/errors';
 import { SseParser } from './parser';
 
@@ -138,7 +139,15 @@ export class FetchSseTransport implements SseTransport {
       }
 
       if (response.body === null) {
-        callbacks.onError(new Error(`SSE response from ${url} has an empty body stream`));
+        callbacks.onError(
+          new StdError<'ERR_TRANSPORT', { readonly url: string }>(
+            `SSE response from ${url} has an empty body stream`,
+            {
+              code: 'ERR_TRANSPORT',
+              context: { url },
+            }
+          )
+        );
         return;
       }
 
@@ -162,7 +171,15 @@ export class FetchSseTransport implements SseTransport {
               await pending;
             }
           }
-          callbacks.onError(new Error('SSE stream closed by server (EOF)'));
+          callbacks.onError(
+            new StdError<'ERR_TRANSPORT', { readonly url: string }>(
+              'SSE stream closed by server (EOF)',
+              {
+                code: 'ERR_TRANSPORT',
+                context: { url },
+              }
+            )
+          );
           return;
         }
 
@@ -287,7 +304,13 @@ export class NativeEventSourceTransport implements SseTransport {
   constructor(eventSourceCtor?: NativeEventSourceConstructor) {
     const ctor = eventSourceCtor ?? getGlobalEventSource();
     if (ctor === undefined) {
-      throw new Error('Native EventSource is not available in the current runtime');
+      throw new StdError<'ERR_UNSUPPORTED_RUNTIME', { readonly api: 'EventSource' }>(
+        'Native EventSource is not available in the current runtime',
+        {
+          code: 'ERR_UNSUPPORTED_RUNTIME',
+          context: { api: 'EventSource' },
+        }
+      );
     }
     this.EventSourceCtor = ctor;
   }
@@ -361,7 +384,15 @@ export class NativeEventSourceTransport implements SseTransport {
       }
       signal.removeEventListener('abort', onAbort);
       this.cleanup();
-      callbacks.onError(new Error(`Native EventSource connection error for ${url}`));
+      callbacks.onError(
+        new StdError<'ERR_TRANSPORT', { readonly url: string }>(
+          `Native EventSource connection error for ${url}`,
+          {
+            code: 'ERR_TRANSPORT',
+            context: { url },
+          }
+        )
+      );
     };
 
     this.openHandler = handleOpen;
@@ -445,7 +476,13 @@ export function resolveTransport(
   if (resolvedMode === 'fetch') {
     const fetchFn = customFetch ?? getGlobalFetch();
     if (fetchFn === undefined) {
-      throw new Error('Fetch API is not available in the current runtime');
+      throw new StdError<'ERR_UNSUPPORTED_RUNTIME', { readonly api: 'fetch' }>(
+        'Fetch API is not available in the current runtime',
+        {
+          code: 'ERR_UNSUPPORTED_RUNTIME',
+          context: { api: 'fetch' },
+        }
+      );
     }
     return new FetchSseTransport(fetchFn, initialLastEventId);
   }
@@ -464,5 +501,13 @@ export function resolveTransport(
     return new NativeEventSourceTransport(nativeCtor);
   }
 
-  throw new Error('Neither Fetch API nor EventSource is available in the current runtime');
+  throw new StdError<'ERR_UNSUPPORTED_RUNTIME', { readonly api: 'fetch | EventSource' }>(
+    'Neither Fetch API nor EventSource is available in the current runtime',
+    {
+      code: 'ERR_UNSUPPORTED_RUNTIME',
+      context: { api: 'fetch | EventSource' },
+    }
+  );
+
+
 }
