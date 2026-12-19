@@ -1,4 +1,5 @@
 import type { IBidirectionalIterator } from '../../core';
+import { StdError } from '../../errors';
 import {
   RedoIterator,
   ReverseRedoIterator,
@@ -18,6 +19,16 @@ import {StdRingDeque} from "../../containers/ring-queue";
 
 const DEFAULT_INITIAL_CAPACITY = 16;
 const MAX_SAFE_CAPACITY = 1 << 30;
+
+function createReentrancyError(method: string): StdError<'ERR_INVALID_STATE', { readonly method: string }> {
+  return new StdError<'ERR_INVALID_STATE', { readonly method: string }>(
+    `Cannot invoke ${method}() while another history operation is executing`,
+    {
+      code: 'ERR_INVALID_STATE',
+      context: { method },
+    }
+  );
+}
 
 /**
  * Behavioral undo/redo state machine backed by a bounded `StdRingDeque`.
@@ -157,12 +168,18 @@ export class UndoRedoHistory<
   ): boolean;
   do(actionKey: keyof TStrategies, payload?: unknown): boolean {
     if (this._isExecuting) {
-      throw new Error('Cannot invoke do() while another history operation is executing');
+      throw createReentrancyError('do');
     }
 
     const strategy = this._strategies.get(actionKey);
     if (strategy === undefined) {
-      throw new Error(`Unknown undo/redo strategy: "${String(actionKey)}"`);
+      throw new StdError<'ERR_NOT_FOUND', { readonly actionKey: PropertyKey }>(
+        `Unknown undo/redo strategy: "${String(actionKey)}"`,
+        {
+          code: 'ERR_NOT_FOUND',
+          context: { actionKey },
+        }
+      );
     }
 
     let undoGroup: TDeltaGroup;
@@ -196,7 +213,7 @@ export class UndoRedoHistory<
 
   undo(): boolean {
     if (this._isExecuting) {
-      throw new Error('Cannot invoke undo() while another history operation is executing');
+      throw createReentrancyError('undo');
     }
 
     const cursor = this._cursor;
@@ -223,7 +240,7 @@ export class UndoRedoHistory<
 
   redo(): boolean {
     if (this._isExecuting) {
-      throw new Error('Cannot invoke redo() while another history operation is executing');
+      throw createReentrancyError('redo');
     }
 
     const cursor = this._cursor;
@@ -249,7 +266,7 @@ export class UndoRedoHistory<
 
   undoSteps(count: number): number {
     if (this._isExecuting) {
-      throw new Error('Cannot invoke undoSteps() while another history operation is executing');
+      throw createReentrancyError('undoSteps');
     }
 
     if (!Number.isInteger(count) || count < 0) {
@@ -265,7 +282,7 @@ export class UndoRedoHistory<
 
   redoSteps(count: number): number {
     if (this._isExecuting) {
-      throw new Error('Cannot invoke redoSteps() while another history operation is executing');
+      throw createReentrancyError('redoSteps');
     }
 
     if (!Number.isInteger(count) || count < 0) {
@@ -290,7 +307,7 @@ export class UndoRedoHistory<
 
   goTo(targetCursor: number): number {
     if (this._isExecuting) {
-      throw new Error('Cannot invoke goTo() while another history operation is executing');
+      throw createReentrancyError('goTo');
     }
 
     const size = this._ring._size;
@@ -325,7 +342,7 @@ export class UndoRedoHistory<
 
   clear(): void {
     if (this._isExecuting) {
-      throw new Error('Cannot invoke clear() while another history operation is executing');
+      throw createReentrancyError('clear');
     }
 
     this._ring.clear();
@@ -334,7 +351,7 @@ export class UndoRedoHistory<
 
   clearRedo(): void {
     if (this._isExecuting) {
-      throw new Error('Cannot invoke clearRedo() while another history operation is executing');
+      throw createReentrancyError('clearRedo');
     }
 
     const ring = this._ring;
