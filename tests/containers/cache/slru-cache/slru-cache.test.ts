@@ -1,6 +1,7 @@
 // tests/containers/cache/slru-cache/slru-cache.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import { StdArray } from '../../../../src';
 import type { IExtendable } from '../../../../src';
 import type {
@@ -79,20 +80,20 @@ describe('SLRUCache', () => {
       expect(Object.prototype.toString.call(cache)).toBe('[object SLRUCache]');
 
       // Invalid capacities
-      expect(() => new SLRUCache<string, number>(0)).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(-3)).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(1.5)).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(Number.NaN)).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(Number.POSITIVE_INFINITY)).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(Number.NEGATIVE_INFINITY)).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(0x40000000)).toThrow(RangeError);
+      expect(() => new SLRUCache<string, number>(0)).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(-3)).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(1.5)).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(Number.NaN)).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(Number.POSITIVE_INFINITY)).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(Number.NEGATIVE_INFINITY)).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(0x40000000)).toThrow(StdError);
 
       // Invalid protectedRatio
-      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: -0.01 })).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: 1.01 })).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: Number.NaN })).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: Number.POSITIVE_INFINITY })).toThrow(RangeError);
-      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: Number.NEGATIVE_INFINITY })).toThrow(RangeError);
+      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: -0.01 })).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: 1.01 })).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: Number.NaN })).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: Number.POSITIVE_INFINITY })).toThrow(StdError);
+      expect(() => new SLRUCache<string, number>(4, undefined, { protectedRatio: Number.NEGATIVE_INFINITY })).toThrow(StdError);
     });
 
     it('computes custom and edge Smi protectedCapacity accurately', () => {
@@ -423,9 +424,9 @@ describe('SLRUCache', () => {
       cache.get('p4');
       // protected = [p4, p3, p2, p1] (4), probationary = [q2, q1] (2)
 
-      expect(() => cache.resize(0)).toThrow(RangeError);
-      expect(() => cache.resize(-1)).toThrow(RangeError);
-      expect(() => cache.resize(0x40000000)).toThrow(RangeError);
+      expect(() => cache.resize(0)).toThrow(StdError);
+      expect(() => cache.resize(-1)).toThrow(StdError);
+      expect(() => cache.resize(0x40000000)).toThrow(StdError);
 
       // Grow
       expect(cache.resize(12)).toBe(cache);
@@ -527,7 +528,7 @@ describe('SLRUCache', () => {
 
       expect(() =>
         dst.copyFrom({} as unknown as SLRUCache<string, number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
   });
 

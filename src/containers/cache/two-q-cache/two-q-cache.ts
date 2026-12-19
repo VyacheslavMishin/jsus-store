@@ -1,6 +1,7 @@
 // src/containers/cache/two-q-cache/two-q-cache.ts
 
 import type { IBidirectionalIterator, IForwardIterator } from '../../../core';
+import { StdError } from '../../../errors';
 import {
   StdLazyPipeline,
   type ILazyPipeline,
@@ -938,8 +939,12 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
 
   private static _assertValidCapacity(capacity: number): void {
     if ((capacity | 0) !== capacity || capacity < 1 || capacity > MAX_CAPACITY) {
-      throw new RangeError(
-        `Cache capacity must be a positive Smi integer between 1 and ${MAX_CAPACITY}, received: ${String(capacity)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly capacity: number; readonly maxCapacity: number }>(
+        `Cache capacity must be a positive Smi integer between 1 and ${MAX_CAPACITY}, received: ${String(capacity)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { capacity, maxCapacity: MAX_CAPACITY },
+        }
       );
     }
   }
@@ -951,8 +956,12 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
       inRatio <= 0 ||
       inRatio > 1
     ) {
-      throw new RangeError(
-        `TwoQCache inRatio must be a finite number in (0, 1], received: ${String(inRatio)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly inRatio: number }>(
+        `TwoQCache inRatio must be a finite number in (0, 1], received: ${String(inRatio)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { inRatio },
+        }
       );
     }
 
@@ -961,13 +970,20 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
       !Number.isFinite(outRatio) ||
       outRatio < 0
     ) {
-      throw new RangeError(
-        `TwoQCache outRatio must be a finite number >= 0, received: ${String(outRatio)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly outRatio: number }>(
+        `TwoQCache outRatio must be a finite number >= 0, received: ${String(outRatio)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { outRatio },
+        }
       );
     }
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError('TwoQCache.copyFrom expects another TwoQCache instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'TwoQCache.copyFrom expects another TwoQCache instance.',
+      { code: 'ERR_INVALID_TYPE' }
+    );
   }
 }

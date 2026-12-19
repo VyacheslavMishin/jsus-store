@@ -1,6 +1,7 @@
 // src/containers/cache/slru-cache/slru-cache.ts
 
 import type { IBidirectionalIterator, IForwardIterator } from '../../../core';
+import { StdError } from '../../../errors';
 import {
   StdLazyPipeline,
   type ILazyPipeline,
@@ -768,8 +769,12 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
 
   private static _assertValidCapacity(capacity: number): void {
     if ((capacity | 0) !== capacity || capacity < 1 || capacity > MAX_CAPACITY) {
-      throw new RangeError(
-        `Cache capacity must be a positive Smi integer between 1 and ${MAX_CAPACITY}, received: ${String(capacity)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly capacity: number; readonly maxCapacity: number }>(
+        `Cache capacity must be a positive Smi integer between 1 and ${MAX_CAPACITY}, received: ${String(capacity)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { capacity, maxCapacity: MAX_CAPACITY },
+        }
       );
     }
   }
@@ -781,13 +786,20 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
       protectedRatio < 0 ||
       protectedRatio > 1
     ) {
-      throw new RangeError(
-        `SLRUCache protectedRatio must be a finite number in [0, 1], received: ${String(protectedRatio)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly protectedRatio: number }>(
+        `SLRUCache protectedRatio must be a finite number in, received: ${String(protectedRatio)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { protectedRatio },
+        }
       );
     }
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError('SLRUCache.copyFrom expects another SLRUCache instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'SLRUCache.copyFrom expects another SLRUCache instance.',
+      { code: 'ERR_INVALID_TYPE' }
+    );
   }
 }

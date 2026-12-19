@@ -1,6 +1,7 @@
 // src/containers/cache/ttl-cache/ttl-cache.ts
 
 import type { IForwardIterator } from '../../../core';
+import { StdError } from '../../../errors';
 import type { ITTLCache, ITTLCacheOptions } from './interfaces';
 import {
   TTLCacheEntryIterator,
@@ -1044,24 +1045,36 @@ export class TTLCache<K, V> implements ITTLCache<K, V>, ITTLCacheView<K, V> {
 
   private static _assertValidDefaultTtl(ttl: number): void {
     if (typeof ttl !== 'number' || Number.isNaN(ttl) || ttl < 0) {
-      throw new RangeError(
-        `TTLCache default ttl must be a non-negative number (or Infinity), received: ${String(ttl)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly ttl: number }>(
+        `TTLCache default ttl must be a non-negative number (or Infinity), received: ${String(ttl)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { ttl },
+        }
       );
     }
   }
 
   private static _assertValidEntryTtl(ttl: number): void {
     if (typeof ttl !== 'number' || Number.isNaN(ttl) || ttl === -Infinity) {
-      throw new RangeError(
-        `TTLCache entry ttl must be a number other than NaN or -Infinity, received: ${String(ttl)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly ttl: number }>(
+        `TTLCache entry ttl must be a number other than NaN or -Infinity, received: ${String(ttl)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { ttl },
+        }
       );
     }
   }
 
   private static _assertValidMaxSize(maxSize: number): void {
     if ((maxSize | 0) !== maxSize || maxSize < 1 || maxSize > MAX_CAPACITY) {
-      throw new RangeError(
-        `TTLCache maxSize must be a positive Smi integer between 1 and ${MAX_CAPACITY}, received: ${String(maxSize)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly maxSize: number; readonly maxCapacity: number }>(
+        `TTLCache maxSize must be a positive Smi integer between 1 and ${MAX_CAPACITY}, received: ${String(maxSize)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { maxSize, maxCapacity: MAX_CAPACITY },
+        }
       );
     }
   }
@@ -1075,25 +1088,40 @@ export class TTLCache<K, V> implements ITTLCache<K, V>, ITTLCacheView<K, V> {
       initialCapacity < 0 ||
       initialCapacity > maxSize
     ) {
-      throw new RangeError(
-        `TTLCache initialCapacity must be an integer between 0 and maxSize (${maxSize}), received: ${String(initialCapacity)}`
+      throw new StdError<'ERR_INVALID_ARGUMENT', { readonly initialCapacity: number; readonly maxSize: number }>(
+        `TTLCache initialCapacity must be an integer between 0 and maxSize (${maxSize}), received: ${String(initialCapacity)}`,
+        {
+          code: 'ERR_INVALID_ARGUMENT',
+          context: { initialCapacity, maxSize },
+        }
       );
     }
   }
 
   private static _throwInvalidUpdateAgeOnGet(value: unknown): never {
-    throw new TypeError(
-      `TTLCache updateAgeOnGet must be a boolean, received: ${String(value)}`
+    throw new StdError<'ERR_INVALID_TYPE', { readonly updateAgeOnGet: unknown }>(
+      `TTLCache updateAgeOnGet must be a boolean, received: ${String(value)}`,
+      {
+        code: 'ERR_INVALID_TYPE',
+        context: { updateAgeOnGet: value },
+      }
     );
   }
 
   private static _throwInvalidClock(value: unknown): never {
-    throw new TypeError(
-      `TTLCache now option must be a function, received: ${String(value)}`
+    throw new StdError<'ERR_INVALID_TYPE', { readonly now: unknown }>(
+      `TTLCache now option must be a function, received: ${String(value)}`,
+      {
+        code: 'ERR_INVALID_TYPE',
+        context: { now: value },
+      }
     );
   }
 
   private static _throwInvalidCopySource(): never {
-    throw new TypeError('TTLCache.copyFrom expects another TTLCache instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'TTLCache.copyFrom expects another TTLCache instance.',
+      { code: 'ERR_INVALID_TYPE' }
+    );
   }
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../../src/errors';
 import { IteratorKind, MRUCache, StdArray, StdMap } from '../../../src';
 
 const pair = <K, V>(k: K, v: V): [K, V] => [k, v];
@@ -39,12 +40,12 @@ describe('MRUCache', () => {
     });
 
     it('throws RangeError for invalid capacities', () => {
-      expect(() => new MRUCache(0)).toThrow(RangeError);
-      expect(() => new MRUCache(-5)).toThrow(RangeError);
-      expect(() => new MRUCache(2.5)).toThrow(RangeError);
-      expect(() => new MRUCache(Number.NaN)).toThrow(RangeError);
-      expect(() => new MRUCache(Number.POSITIVE_INFINITY)).toThrow(RangeError);
-      expect(() => new MRUCache((1 << 30) + 1)).toThrow(RangeError);
+      expect(() => new MRUCache(0)).toThrow(StdError);
+      expect(() => new MRUCache(-5)).toThrow(StdError);
+      expect(() => new MRUCache(2.5)).toThrow(StdError);
+      expect(() => new MRUCache(Number.NaN)).toThrow(StdError);
+      expect(() => new MRUCache(Number.POSITIVE_INFINITY)).toThrow(StdError);
+      expect(() => new MRUCache((1 << 30) + 1)).toThrow(StdError);
     });
   });
 
@@ -161,8 +162,8 @@ describe('MRUCache', () => {
       cache.set('e', 5);
       expect(cache.size).toBe(3);
 
-      expect(() => cache.resize(0)).toThrow(RangeError);
-      expect(() => cache.resize(-1)).toThrow(RangeError);
+      expect(() => cache.resize(0)).toThrow(StdError);
+      expect(() => cache.resize(-1)).toThrow(StdError);
     });
 
     it('overwrites the MRU head node in-place on eviction and reuses pooled nodes after delete()', () => {

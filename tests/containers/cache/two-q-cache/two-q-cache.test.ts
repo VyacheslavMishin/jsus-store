@@ -1,6 +1,7 @@
 // tests/containers/cache/two-q-cache/two-q-cache.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import { StdArray } from '../../../../src';
 import type { IExtendable } from '../../../../src';
 import type {
@@ -81,23 +82,23 @@ describe('TwoQCache', () => {
       expect(Object.prototype.toString.call(cache)).toBe('[object TwoQCache]');
 
       // Invalid capacities
-      expect(() => new TwoQCache<string, number>(0)).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(-3)).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(1.5)).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(Number.NaN)).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(Number.POSITIVE_INFINITY)).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(Number.NEGATIVE_INFINITY)).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(0x40000000)).toThrow(RangeError);
+      expect(() => new TwoQCache<string, number>(0)).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(-3)).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(1.5)).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(Number.NaN)).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(Number.POSITIVE_INFINITY)).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(Number.NEGATIVE_INFINITY)).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(0x40000000)).toThrow(StdError);
 
       // Invalid ratios
-      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: 0 })).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: -0.2 })).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: 1.01 })).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: Number.NaN })).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: Number.POSITIVE_INFINITY })).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(4, undefined, { outRatio: -0.1 })).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(4, undefined, { outRatio: Number.NaN })).toThrow(RangeError);
-      expect(() => new TwoQCache<string, number>(4, undefined, { outRatio: Number.POSITIVE_INFINITY })).toThrow(RangeError);
+      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: 0 })).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: -0.2 })).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: 1.01 })).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: Number.NaN })).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(4, undefined, { inRatio: Number.POSITIVE_INFINITY })).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(4, undefined, { outRatio: -0.1 })).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(4, undefined, { outRatio: Number.NaN })).toThrow(StdError);
+      expect(() => new TwoQCache<string, number>(4, undefined, { outRatio: Number.POSITIVE_INFINITY })).toThrow(StdError);
     });
 
     it('computes custom and clamped Smi quotas accurately', () => {
@@ -462,9 +463,9 @@ describe('TwoQCache', () => {
       cache.set('b', 200); // b -> Am (d -> A1out)
       // Am = [b, a], A1in = [j, i, h, g, f, e], A1out = [d, c]
 
-      expect(() => cache.resize(0)).toThrow(RangeError);
-      expect(() => cache.resize(-2)).toThrow(RangeError);
-      expect(() => cache.resize(0x40000000)).toThrow(RangeError);
+      expect(() => cache.resize(0)).toThrow(StdError);
+      expect(() => cache.resize(-2)).toThrow(StdError);
+      expect(() => cache.resize(0x40000000)).toThrow(StdError);
 
       // Grow
       expect(cache.resize(16)).toBe(cache);
@@ -601,7 +602,7 @@ describe('TwoQCache', () => {
 
       expect(() =>
         dst.copyFrom({} as unknown as TwoQCache<string, number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
   });
 

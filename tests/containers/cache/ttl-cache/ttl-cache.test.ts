@@ -1,6 +1,7 @@
 // tests/containers/cache/ttl-cache/ttl-cache.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import type { IExtendable } from '../../../../src';
 import type {
   IBidirectionalCache,
@@ -133,12 +134,12 @@ describe('TTLCache', () => {
 
     it('validates constructor options strictly', () => {
       // Invalid default ttl
-      expect(() => new TTLCache({ ttl: -1 })).toThrow(RangeError);
-      expect(() => new TTLCache({ ttl: Number.NEGATIVE_INFINITY })).toThrow(RangeError);
-      expect(() => new TTLCache({ ttl: Number.NaN })).toThrow(RangeError);
+      expect(() => new TTLCache({ ttl: -1 })).toThrow(StdError);
+      expect(() => new TTLCache({ ttl: Number.NEGATIVE_INFINITY })).toThrow(StdError);
+      expect(() => new TTLCache({ ttl: Number.NaN })).toThrow(StdError);
       expect(
         () => new TTLCache({ ttl: '100' as unknown as number })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
       // Valid boundary default ttls (0 and Infinity)
       expect(new TTLCache({ ttl: 0 }).defaultTtl).toBe(0);
@@ -147,22 +148,20 @@ describe('TTLCache', () => {
       );
 
       // Invalid maxSize
-      expect(() => new TTLCache({ maxSize: 0 })).toThrow(RangeError);
-      expect(() => new TTLCache({ maxSize: -4 })).toThrow(RangeError);
-      expect(() => new TTLCache({ maxSize: 2.5 })).toThrow(RangeError);
-      expect(() => new TTLCache({ maxSize: Number.NaN })).toThrow(RangeError);
-      expect(() => new TTLCache({ maxSize: Number.POSITIVE_INFINITY })).toThrow(
-        RangeError
-      );
-      expect(() => new TTLCache({ maxSize: 0x40000000 })).toThrow(RangeError);
+      expect(() => new TTLCache({ maxSize: 0 })).toThrow(StdError);
+      expect(() => new TTLCache({ maxSize: -4 })).toThrow(StdError);
+      expect(() => new TTLCache({ maxSize: 2.5 })).toThrow(StdError);
+      expect(() => new TTLCache({ maxSize: Number.NaN })).toThrow(StdError);
+      expect(() => new TTLCache({ maxSize: Number.POSITIVE_INFINITY })).toThrow(StdError);
+      expect(() => new TTLCache({ maxSize: 0x40000000 })).toThrow(StdError);
 
       // Invalid initialCapacity
-      expect(() => new TTLCache({ initialCapacity: -1 })).toThrow(RangeError);
-      expect(() => new TTLCache({ initialCapacity: 1.5 })).toThrow(RangeError);
-      expect(() => new TTLCache({ initialCapacity: Number.NaN })).toThrow(RangeError);
+      expect(() => new TTLCache({ initialCapacity: -1 })).toThrow(StdError);
+      expect(() => new TTLCache({ initialCapacity: 1.5 })).toThrow(StdError);
+      expect(() => new TTLCache({ initialCapacity: Number.NaN })).toThrow(StdError);
       expect(
         () => new TTLCache({ maxSize: 4, initialCapacity: 5 })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
       // Valid initialCapacity boundaries
       const prealloc = new TTLCache<string, number>({
@@ -175,10 +174,10 @@ describe('TTLCache', () => {
       // Invalid updateAgeOnGet and now
       expect(
         () => new TTLCache({ updateAgeOnGet: 1 as unknown as boolean })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(
         () => new TTLCache({ now: 'Date.now' as unknown as () => number })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
 
     it('accepts initial entries in constructor and TTLCache.from()', () => {
@@ -287,11 +286,11 @@ describe('TTLCache', () => {
       const cache = new TTLCache<string, number>({ ttl: 500, now: clock.now });
 
       // Invalid per-entry TTLs throw RangeError
-      expect(() => cache.set('a', 1, Number.NaN)).toThrow(RangeError);
-      expect(() => cache.set('a', 1, Number.NEGATIVE_INFINITY)).toThrow(RangeError);
+      expect(() => cache.set('a', 1, Number.NaN)).toThrow(StdError);
+      expect(() => cache.set('a', 1, Number.NEGATIVE_INFINITY)).toThrow(StdError);
       expect(() =>
         cache.set('a', 1, '50' as unknown as number)
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
       // Zero/negative ttl does not store absent key
       expect(cache.set('ghost', 10, 0)).toBe(cache);
@@ -417,8 +416,8 @@ describe('TTLCache', () => {
       const clock = createFakeClock(1000);
       const cache = new TTLCache<string, number>({ ttl: 500, now: clock.now });
 
-      expect(() => cache.touch('k', Number.NaN)).toThrow(RangeError);
-      expect(() => cache.touch('k', Number.NEGATIVE_INFINITY)).toThrow(RangeError);
+      expect(() => cache.touch('k', Number.NaN)).toThrow(StdError);
+      expect(() => cache.touch('k', Number.NEGATIVE_INFINITY)).toThrow(StdError);
       expect(cache.touch('missing')).toBe(false);
 
       cache.set('a', 1, 100); // 1100
@@ -687,7 +686,7 @@ describe('TTLCache', () => {
       // Invalid source
       expect(() =>
         dst.copyFrom({} as unknown as TTLCache<string, number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
   });
 

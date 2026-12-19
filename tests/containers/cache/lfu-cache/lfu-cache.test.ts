@@ -1,4 +1,5 @@
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../../src/errors';
 import { StdArray } from '../../../../src';
 import type { IExtendable } from '../../../../src';
 import type {
@@ -77,13 +78,13 @@ describe('LFUCache', () => {
       expect(cache.toString()).toBe('LFUCache(0/4) {}');
       expect(Object.prototype.toString.call(cache)).toBe('[object LFUCache]');
 
-      expect(() => new LFUCache<string, number>(0)).toThrow(RangeError);
-      expect(() => new LFUCache<string, number>(-3)).toThrow(RangeError);
-      expect(() => new LFUCache<string, number>(1.5)).toThrow(RangeError);
-      expect(() => new LFUCache<string, number>(Number.NaN)).toThrow(RangeError);
-      expect(() => new LFUCache<string, number>(Number.POSITIVE_INFINITY)).toThrow(RangeError);
-      expect(() => new LFUCache<string, number>(Number.NEGATIVE_INFINITY)).toThrow(RangeError);
-      expect(() => new LFUCache<string, number>(0x40000000)).toThrow(RangeError);
+      expect(() => new LFUCache<string, number>(0)).toThrow(StdError);
+      expect(() => new LFUCache<string, number>(-3)).toThrow(StdError);
+      expect(() => new LFUCache<string, number>(1.5)).toThrow(StdError);
+      expect(() => new LFUCache<string, number>(Number.NaN)).toThrow(StdError);
+      expect(() => new LFUCache<string, number>(Number.POSITIVE_INFINITY)).toThrow(StdError);
+      expect(() => new LFUCache<string, number>(Number.NEGATIVE_INFINITY)).toThrow(StdError);
+      expect(() => new LFUCache<string, number>(0x40000000)).toThrow(StdError);
     });
 
     it('accepts initial entries in constructor and LFUCache.from()', () => {
@@ -354,9 +355,9 @@ describe('LFUCache', () => {
       cache.get('c'); // c: f=2
       // bucket 3: [a], bucket 2: [c, b], bucket 1: [e, d]
 
-      expect(() => cache.resize(0)).toThrow(RangeError);
-      expect(() => cache.resize(-1)).toThrow(RangeError);
-      expect(() => cache.resize(0x40000000)).toThrow(RangeError);
+      expect(() => cache.resize(0)).toThrow(StdError);
+      expect(() => cache.resize(-1)).toThrow(StdError);
+      expect(() => cache.resize(0x40000000)).toThrow(StdError);
 
       expect(cache.resize(8)).toBe(cache);
       assertLFUInvariants(cache, 5, 8);
@@ -456,7 +457,7 @@ describe('LFUCache', () => {
 
       expect(() =>
         dst.copyFrom({} as unknown as LFUCache<string, number>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
   });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../../src/errors';
 import { IteratorKind, LRUCache, StdArray } from '../../../src';
 
 const pair = <K, V>(k: K, v: V): [K, V] => [k, v];
@@ -35,12 +36,12 @@ describe('LRUCache', () => {
     });
 
     it('throws RangeError for invalid capacities', () => {
-      expect(() => new LRUCache(0)).toThrow(RangeError);
-      expect(() => new LRUCache(-5)).toThrow(RangeError);
-      expect(() => new LRUCache(2.5)).toThrow(RangeError);
-      expect(() => new LRUCache(Number.NaN)).toThrow(RangeError);
-      expect(() => new LRUCache(Number.POSITIVE_INFINITY)).toThrow(RangeError);
-      expect(() => new LRUCache((1 << 30) + 1)).toThrow(RangeError);
+      expect(() => new LRUCache(0)).toThrow(StdError);
+      expect(() => new LRUCache(-5)).toThrow(StdError);
+      expect(() => new LRUCache(2.5)).toThrow(StdError);
+      expect(() => new LRUCache(Number.NaN)).toThrow(StdError);
+      expect(() => new LRUCache(Number.POSITIVE_INFINITY)).toThrow(StdError);
+      expect(() => new LRUCache((1 << 30) + 1)).toThrow(StdError);
     });
   });
 
@@ -153,8 +154,8 @@ describe('LRUCache', () => {
       cache.set('e', 5);
       expect(cache.size).toBe(3);
 
-      expect(() => cache.resize(0)).toThrow(RangeError);
-      expect(() => cache.resize(-1)).toThrow(RangeError);
+      expect(() => cache.resize(0)).toThrow(StdError);
+      expect(() => cache.resize(-1)).toThrow(StdError);
     });
 
     it('reuses evicted and freed node instances in-place (zero allocation after warmup)', () => {
