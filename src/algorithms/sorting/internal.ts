@@ -1,5 +1,6 @@
 import type { Comparator } from '../../core';
 import type { MutableSequence } from './types';
+import {StdError} from "../../errors";
 
 /**
  * Subarray length threshold below which Introsort and Introselect
@@ -51,33 +52,45 @@ export function extractContiguousBuffer<T>(target: MutableSequence<T>): T[] {
   if (candidate._buffer !== undefined && Array.isArray(candidate._buffer)) {
     return candidate._buffer;
   }
-  throw new TypeError(
-    'Expected a mutable Array, StdArray, or StdRingDeque as target sequence'
+  throw new StdError<'ERR_INVALID_TYPE'>(
+    'Expected a mutable Array, StdArray, or StdRingDeque as target sequence',
+    { code: 'ERR_INVALID_TYPE' }
   );
 }
 
 /**
  * Validates that `nth` is a safe integer within `[0, length - 1]`.
- * @throws {RangeError} When `length === 0` or `nth` is out of bounds / non-integer.
+ * @throws {StdError} When `length === 0` or `nth` is out of bounds / non-integer.
  */
 export function assertValidNthIndex(nth: number, length: number): void {
   if (!Number.isInteger(nth) || nth < 0 || nth >= length) {
-    throw new RangeError(
+    throw new StdError<
+      'ERR_EMPTY_CONTAINER' | 'ERR_OUT_OF_BOUNDS',
+      { readonly nth: number; readonly length: number }
+    >(
       length === 0
         ? `nthElement cannot select index ${nth} from an empty sequence`
-        : `nth index ${nth} is out of bounds for sequence of length ${length}`
+        : `nth index ${nth} is out of bounds for sequence of length ${length}`,
+      {
+        code: length === 0 ? 'ERR_EMPTY_CONTAINER' : 'ERR_OUT_OF_BOUNDS',
+        context: { nth, length },
+      }
     );
   }
 }
 
 /**
  * Validates that `k` is a safe integer within `[0, length]`.
- * @throws {RangeError} When `k` is out of bounds or non-integer.
+ * @throws {StdError} When `k` is out of bounds or non-integer.
  */
 export function assertValidPartialCount(k: number, length: number): void {
   if (!Number.isInteger(k) || k < 0 || k > length) {
-    throw new RangeError(
-      `partialSort count k=${k} is out of bounds for sequence of length ${length}`
+    throw new StdError<'ERR_OUT_OF_BOUNDS', { readonly k: number; readonly length: number }>(
+      `partialSort count k=${k} is out of bounds for sequence of length ${length}`,
+      {
+        code: 'ERR_OUT_OF_BOUNDS',
+        context: { k, length },
+      }
     );
   }
 }

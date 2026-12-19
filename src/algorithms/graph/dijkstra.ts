@@ -37,6 +37,7 @@ import {
   type IDirectedGraphInternalView,
   type IUndirectedGraphInternalView
 } from './internals';
+import {StdError} from "../../errors";
 
 /**
  * Computes a weighted shortest path from `source` to `target` using Dijkstra's algorithm
@@ -62,7 +63,9 @@ export function dijkstra<K, V = void, E = void>(
   options?: IWeightedPathOptions<K, E>
 ): IWeightedPathResult<K> | undefined {
   if (graph === null || typeof graph !== 'object') {
-    throw new TypeError('dijkstra requires a valid graph instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>('dijkstra requires a valid graph instance.', {
+      code: 'ERR_INVALID_TYPE',
+    });
   }
 
   const direction = resolveDirection(options?.direction);
@@ -123,7 +126,9 @@ export function dijkstraAll<K, V = void, E = void>(
   options?: IWeightedPathOptions<K, E>
 ): IDijkstraTree<K> | undefined {
   if (graph === null || typeof graph !== 'object') {
-    throw new TypeError('dijkstraAll requires a valid graph instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>('dijkstraAll requires a valid graph instance.', {
+      code: 'ERR_INVALID_TYPE',
+    });
   }
 
   const direction = resolveDirection(options?.direction);

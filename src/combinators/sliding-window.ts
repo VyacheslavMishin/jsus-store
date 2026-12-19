@@ -6,6 +6,7 @@ import { StdRingDeque } from '../containers/ring-queue';
 import type { IStdRingDeque } from '../containers/ring-queue';
 import type { CombinatorSource } from './types';
 import { toLazyPipeline } from './source-adapter';
+import {StdError} from "../errors";
 
 /**
  * Zero-allocation forward iterator yielding fixed-size sliding windows backed by a single
@@ -109,7 +110,13 @@ export function slidingWindow<T, Size extends number = number>(
   const numSize = size as number;
 
   if (!Number.isInteger(numSize) || numSize < 1) {
-    throw new RangeError(`Expected window size to be a positive integer >= 1, got ${numSize}`);
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly size: number }>(
+      `Expected window size to be a positive integer >= 1, got ${numSize}`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { size: numSize },
+      }
+    );
   }
 
   const pipeline = toLazyPipeline<T, CombinatorSource<T>>(source);

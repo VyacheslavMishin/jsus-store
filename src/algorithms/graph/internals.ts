@@ -4,6 +4,7 @@ import type { IForwardIterator } from '../../core';
 import type { IReadonlyGraph } from '../../containers/graph/interfaces';
 import type { IReadonlyDirectedGraph } from '../../containers/graph/directed-graph';
 import type { GraphTraversalDirection } from './interfaces';
+import {StdError} from "../../errors";
 
 /**
  * Sentinel index representing null / absent vertex or edge IDs.
@@ -366,16 +367,24 @@ export function resolveMaxDepth(maxDepth: number | undefined): number {
     return Infinity;
   }
   if (typeof maxDepth !== 'number') {
-    throw new TypeError(
-      `maxDepth must be a number, received ${typeof maxDepth}.`
+    throw new StdError<'ERR_INVALID_TYPE', { readonly actualType: string }>(
+      `maxDepth must be a number, received ${typeof maxDepth}.`,
+      {
+        code: 'ERR_INVALID_TYPE',
+        context: { actualType: typeof maxDepth },
+      }
     );
   }
   if (
     maxDepth !== Infinity &&
     (!Number.isInteger(maxDepth) || maxDepth < 0)
   ) {
-    throw new RangeError(
-      `maxDepth must be a non-negative integer or Infinity, received ${maxDepth}.`
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly maxDepth: number }>(
+      `maxDepth must be a non-negative integer or Infinity, received ${maxDepth}.`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { maxDepth },
+      }
     );
   }
   return maxDepth;
@@ -394,8 +403,12 @@ export function resolveDirection(
   if (direction === 'in') {
     return 'in';
   }
-  throw new RangeError(
-    `Invalid traversal direction: expected 'out' or 'in', received ${String(direction)}.`
+  throw new StdError<'ERR_INVALID_ARGUMENT', { readonly direction: unknown }>(
+    `Invalid traversal direction: expected 'out' or 'in', received ${String(direction)}.`,
+    {
+      code: 'ERR_INVALID_ARGUMENT',
+      context: { direction },
+    }
   );
 }
 
@@ -409,11 +422,21 @@ export function validateNonNegativeFinite(
   label: string
 ): number {
   if (typeof value !== 'number') {
-    throw new TypeError(`${label} must be a number, received ${typeof value}.`);
+    throw new StdError<'ERR_INVALID_TYPE', { readonly label: string; readonly actualType: string }>(
+      `${label} must be a number, received ${typeof value}.`,
+      {
+        code: 'ERR_INVALID_TYPE',
+        context: { label, actualType: typeof value },
+      }
+    );
   }
   if (!Number.isFinite(value) || value < 0) {
-    throw new RangeError(
-      `${label} must be a finite non-negative number, received ${value}.`
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly label: string; readonly value: number }>(
+      `${label} must be a finite non-negative number, received ${value}.`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { label, value },
+      }
     );
   }
   return value === 0 ? 0 : value;

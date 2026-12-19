@@ -1,6 +1,7 @@
 // tests/algorithms/graph/bfs.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../src/errors';
 import {
   IteratorKind,
   StdArray,
@@ -209,22 +210,20 @@ describe('BFS Graph Algorithms (bfsIter & shortestPath)', () => {
       const g = new DirectedGraph<string>();
       g.addVertex('A');
 
-      expect(() => bfsIter(g, 'A', { maxDepth: -1 })).toThrow(RangeError);
-      expect(() => bfsIter(g, 'A', { maxDepth: 1.5 })).toThrow(RangeError);
-      expect(() => bfsIter(g, 'A', { maxDepth: Number.NaN })).toThrow(RangeError);
+      expect(() => bfsIter(g, 'A', { maxDepth: -1 })).toThrow(StdError);
+      expect(() => bfsIter(g, 'A', { maxDepth: 1.5 })).toThrow(StdError);
+      expect(() => bfsIter(g, 'A', { maxDepth: Number.NaN })).toThrow(StdError);
       expect(() =>
         bfsIter(g, 'A', { maxDepth: '2' as unknown as number })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(() =>
         bfsIter(g, 'A', { direction: 'both' as unknown as 'out' })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
-      expect(() => shortestPath(g, 'A', 'A', { maxDepth: -2 })).toThrow(
-        RangeError
-      );
+      expect(() => shortestPath(g, 'A', 'A', { maxDepth: -2 })).toThrow(StdError);
       expect(() =>
         shortestPath(g, 'A', 'A', { direction: 'up' as unknown as 'out' })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
     });
 
     it('returns empty traversal on empty graphs and missing start vertices', () => {

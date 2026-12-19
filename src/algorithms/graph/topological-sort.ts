@@ -9,6 +9,7 @@ import {
   DG_V_SHIFT,
   type IDirectedGraphInternalView, NIL
 } from "./internals";
+import {StdError} from "../../errors";
 
 const MIN_QUEUE_CAP = 16;
 const MAX_INIT_QUEUE_CAP = 4096;
@@ -31,8 +32,9 @@ export function topologicalSort<K, V = void, E = void>(
   graph: IReadonlyDirectedGraph<K, V, E>
 ): K[] | undefined {
   if (graph === null || typeof graph !== 'object' || !graph.isDirected) {
-    throw new TypeError(
-      'topologicalSort requires a directed graph (graph.isDirected === true).'
+    throw new StdError<'ERR_INVALID_TYPE'>(
+      'topologicalSort requires a directed graph (graph.isDirected === true).',
+      { code: 'ERR_INVALID_TYPE' }
     );
   }
 

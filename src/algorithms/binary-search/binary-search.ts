@@ -5,6 +5,7 @@ import type {
   IRandomAccessIterable,
   PartitionPredicate
 } from './interfaces';
+import {StdError} from "../../errors";
 
 function defaultComparator<T>(a: T, b: T): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -26,7 +27,13 @@ function resolveIterator<T>(
 ): IRandomAccessIterator<T> {
   const iter = isRandomAccessIterable(source) ? source.randomAccess() : source;
   if (iter.kind !== IteratorKind.RandomAccess) {
-    throw new TypeError('Binary search requires a RandomAccess iterator.');
+    throw new StdError<'ERR_INVALID_TYPE', { readonly actualKind: number }>(
+      'Binary search requires a RandomAccess iterator.',
+      {
+        code: 'ERR_INVALID_TYPE',
+        context: { actualKind: iter.kind },
+      }
+    );
   }
   return iter;
 }

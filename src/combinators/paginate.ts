@@ -2,6 +2,7 @@ import type { ILazyPipeline } from '../pipeline';
 import type { CombinatorSource, ResolveIteratorType } from './types';
 import { toLazyPipeline } from './source-adapter';
 import type {PositiveSize} from "../core";
+import {StdError} from "../errors";
 
 /**
  * Lazily extracts a 1-based page of elements (`page >= 1`, `pageSize >= 1`).
@@ -24,11 +25,23 @@ export function paginate<
   const numPageSize = pageSize as number;
 
   if (!Number.isInteger(numPage) || numPage < 1) {
-    throw new RangeError(`Expected page to be a positive integer >= 1, got ${numPage}`);
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly page: number }>(
+      `Expected page to be a positive integer >= 1, got ${numPage}`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { page: numPage },
+      }
+    );
   }
 
   if (!Number.isInteger(numPageSize) || numPageSize < 1) {
-    throw new RangeError(`Expected pageSize to be a positive integer >= 1, got ${numPageSize}`);
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly pageSize: number }>(
+      `Expected pageSize to be a positive integer >= 1, got ${numPageSize}`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { pageSize: numPageSize },
+      }
+    );
   }
 
   const offset = (numPage - 1) * numPageSize;

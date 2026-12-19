@@ -36,6 +36,7 @@ import {
   type IDirectedGraphInternalView,
   type IUndirectedGraphInternalView
 } from './internals';
+import {StdError} from "../../errors";
 
 /**
  * Computes a weighted shortest path from `source` to `target` using the A* search algorithm
@@ -62,14 +63,18 @@ export function aStar<K, V = void, E = void>(
   options: IAStarOptions<K, E>
 ): IWeightedPathResult<K> | undefined {
   if (graph === null || typeof graph !== 'object') {
-    throw new TypeError('aStar requires a valid graph instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>('aStar requires a valid graph instance.', {
+      code: 'ERR_INVALID_TYPE',
+    });
   }
   if (
     options === null ||
     typeof options !== 'object' ||
     typeof options.heuristic !== 'function'
   ) {
-    throw new TypeError('aStar requires options with a heuristic function.');
+    throw new StdError<'ERR_INVALID_TYPE'>('aStar requires options with a heuristic function.', {
+      code: 'ERR_INVALID_TYPE',
+    });
   }
 
   const direction = resolveDirection(options.direction);

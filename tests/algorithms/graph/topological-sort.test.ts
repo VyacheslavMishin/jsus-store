@@ -1,6 +1,7 @@
 // tests/algorithms/graph/topological-sort.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../src/errors';
 import { IteratorKind } from '../../../src';
 import type { IForwardIterator } from '../../../src';
 import { DirectedGraph } from '../../../src';
@@ -229,13 +230,13 @@ describe('Topological Sort Algorithm (topologicalSort)', () => {
 
       expect(() =>
         topologicalSort(ug as unknown as IReadonlyDirectedGraph<string>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(() =>
         topologicalSort(null as unknown as IReadonlyDirectedGraph<string>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(() =>
         topologicalSort(undefined as unknown as IReadonlyDirectedGraph<string>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
 
     it('handles empty, single-vertex, and edgeless graphs', () => {

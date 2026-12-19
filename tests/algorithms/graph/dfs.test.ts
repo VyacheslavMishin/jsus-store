@@ -1,6 +1,7 @@
 // tests/algorithms/graph/dfs.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../src/errors';
 import {
   IteratorKind,
   StdArray,
@@ -204,15 +205,15 @@ describe('DFS Graph Algorithm (dfsIter)', () => {
       const g = new DirectedGraph<string>();
       g.addVertex('A');
 
-      expect(() => dfsIter(g, 'A', { maxDepth: -1 })).toThrow(RangeError);
-      expect(() => dfsIter(g, 'A', { maxDepth: 2.5 })).toThrow(RangeError);
-      expect(() => dfsIter(g, 'A', { maxDepth: Number.NaN })).toThrow(RangeError);
+      expect(() => dfsIter(g, 'A', { maxDepth: -1 })).toThrow(StdError);
+      expect(() => dfsIter(g, 'A', { maxDepth: 2.5 })).toThrow(StdError);
+      expect(() => dfsIter(g, 'A', { maxDepth: Number.NaN })).toThrow(StdError);
       expect(() =>
         dfsIter(g, 'A', { maxDepth: '3' as unknown as number })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(() =>
         dfsIter(g, 'A', { direction: 'all' as unknown as 'out' })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
     });
 
     it('returns empty sequence on empty graphs and absent start vertices', () => {

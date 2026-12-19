@@ -1,6 +1,7 @@
 // tests/algorithms/graph/a-star.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../src/errors';
 import { IteratorKind } from '../../../src';
 import type { IForwardIterator } from '../../../src';
 import { DirectedGraph } from '../../../src';
@@ -172,44 +173,40 @@ describe('A* Shortest-Path Algorithm (aStar)', () => {
         aStar(null as unknown as IReadonlyGraph<string>, 'A', 'B', {
           heuristic: () => 0
         })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(() =>
         aStar(dg, 'A', 'B', null as unknown as IAStarOptions<string, unknown>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(() =>
         aStar(dg, 'A', 'B', {} as unknown as IAStarOptions<string, unknown>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(() =>
         aStar(dg, 'A', 'B', {
           heuristic: () => 0,
           direction: 'diag' as unknown as 'out'
         })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
       // Invalid heuristic return values
       expect(() =>
         aStar(dg, 'A', 'B', {
           heuristic: () => '0' as unknown as number
         })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       for (const badH of [-1, -0.01, Number.NaN, Infinity, -Infinity]) {
         expect(() =>
           aStar(dg, 'A', 'B', { heuristic: () => badH })
-        ).toThrow(RangeError);
+        ).toThrow(StdError);
       }
 
       // Invalid edge weights
       const badW = new DirectedGraph<string, void, number>();
       badW.addEdge('A', 'B', -2);
-      expect(() => aStar(badW, 'A', 'B', { heuristic: () => 0 })).toThrow(
-        RangeError
-      );
+      expect(() => aStar(badW, 'A', 'B', { heuristic: () => 0 })).toThrow(StdError);
 
       const strW = new DirectedGraph<string, void, string>();
       strW.addEdge('A', 'B', 'five');
-      expect(() => aStar(strW, 'A', 'B', { heuristic: () => 0 })).toThrow(
-        TypeError
-      );
+      expect(() => aStar(strW, 'A', 'B', { heuristic: () => 0 })).toThrow(StdError);
     });
 
     it('handles absent endpoints, unreachable targets, source === target, and default weight 1', () => {

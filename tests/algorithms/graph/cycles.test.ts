@@ -1,6 +1,7 @@
 // tests/algorithms/graph/cycles.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../src/errors';
 import { IteratorKind } from '../../../src';
 import type { IForwardIterator } from '../../../src';
 import { DirectedGraph } from '../../../src/containers/graph/directed-graph';
@@ -173,10 +174,10 @@ describe('Graph Cycle Detection Algorithms (hasCycle & findCycle)', () => {
     it('throws TypeError for null/non-object inputs', () => {
       expect(() =>
         hasCycle(null as unknown as IReadonlyGraph<string>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(() =>
         findCycle(undefined as unknown as IReadonlyGraph<string>)
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
 
     it('returns false / undefined on empty and edgeless directed & undirected graphs', () => {

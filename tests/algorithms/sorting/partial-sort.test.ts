@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../../src/errors';
 import {partialSort, reverseComparator, StdArray, StdRingDeque} from '../../../src';
 
 function createWrappedDeque(items: number[]): StdRingDeque<number> {
@@ -86,10 +87,10 @@ describe('algorithms/sorting: partialSort', () => {
   it('throws RangeError when k is negative, exceeds length, or is non-integer', () => {
     const stdArr = StdArray.of(1, 2, 3, 4);
 
-    expect(() => partialSort(stdArr, -1)).toThrow(RangeError);
-    expect(() => partialSort(stdArr, 5)).toThrow(RangeError);
-    expect(() => partialSort(stdArr, 2.2)).toThrow(RangeError);
-    expect(() => partialSort(stdArr, Number.NaN)).toThrow(RangeError);
-    expect(() => partialSort(stdArr, Number.POSITIVE_INFINITY)).toThrow(RangeError);
+    expect(() => partialSort(stdArr, -1)).toThrow(StdError);
+    expect(() => partialSort(stdArr, 5)).toThrow(StdError);
+    expect(() => partialSort(stdArr, 2.2)).toThrow(StdError);
+    expect(() => partialSort(stdArr, Number.NaN)).toThrow(StdError);
+    expect(() => partialSort(stdArr, Number.POSITIVE_INFINITY)).toThrow(StdError);
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../../src/errors';
 import {reverseComparator, sort, StdArray, StdRingDeque} from '../../../src';
 import type { Comparator } from '../../../src/';
 
@@ -136,6 +137,6 @@ describe('algorithms/sorting: sort', () => {
   });
 
   it('throws TypeError when passed an invalid runtime object from untyped JS', () => {
-    expect(() => sort({} as unknown as number[])).toThrow(TypeError);
+    expect(() => sort({} as unknown as number[])).toThrow(StdError);
   });
 });

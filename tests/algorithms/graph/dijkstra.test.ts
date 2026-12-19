@@ -1,6 +1,7 @@
 // tests/algorithms/graph/dijkstra.test.ts
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
+import { StdError } from '../../../src/errors';
 import { IteratorKind } from '../../../src';
 import type { IForwardIterator } from '../../../src';
 import { DirectedGraph } from '../../../src';
@@ -219,29 +220,29 @@ describe('Dijkstra Shortest-Path Algorithms (dijkstra & dijkstraAll)', () => {
     it('validates graph, direction, and numeric non-negative finite weights strictly', () => {
       expect(() =>
         dijkstra(null as unknown as IReadonlyGraph<string>, 'A', 'B')
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
       expect(() =>
         dijkstraAll(undefined as unknown as IReadonlyGraph<string>, 'A')
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
 
       const dg = new DirectedGraph<string, void, unknown>();
       dg.addEdge('A', 'B', 1);
       expect(() =>
         dijkstra(dg, 'A', 'B', { direction: 'side' as unknown as 'out' })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
 
       // Non-numeric payload without getWeight throws TypeError
       const strGraph = new DirectedGraph<string, void, string>();
       strGraph.addEdge('A', 'B', '5');
-      expect(() => dijkstra(strGraph, 'A', 'B')).toThrow(TypeError);
-      expect(() => dijkstraAll(strGraph, 'A')).toThrow(TypeError);
+      expect(() => dijkstra(strGraph, 'A', 'B')).toThrow(StdError);
+      expect(() => dijkstraAll(strGraph, 'A')).toThrow(StdError);
 
       // Negative, NaN, and Infinity weights throw RangeError
       for (const badWeight of [-1, -0.001, Number.NaN, Infinity, -Infinity]) {
         const bad = new DirectedGraph<string, void, number>();
         bad.addEdge('A', 'B', badWeight);
-        expect(() => dijkstra(bad, 'A', 'B')).toThrow(RangeError);
-        expect(() => dijkstraAll(bad, 'A')).toThrow(RangeError);
+        expect(() => dijkstra(bad, 'A', 'B')).toThrow(StdError);
+        expect(() => dijkstraAll(bad, 'A')).toThrow(StdError);
       }
 
       // getWeight return value validation
@@ -249,12 +250,12 @@ describe('Dijkstra Shortest-Path Algorithms (dijkstra & dijkstraAll)', () => {
       objGraph.addEdge('A', 'B', { w: -5 });
       expect(() =>
         dijkstra(objGraph, 'A', 'B', { getWeight: (d) => d.w })
-      ).toThrow(RangeError);
+      ).toThrow(StdError);
       expect(() =>
         dijkstra(objGraph, 'A', 'B', {
           getWeight: () => 'bad' as unknown as number
         })
-      ).toThrow(TypeError);
+      ).toThrow(StdError);
     });
 
     it('defaults undefined edge payloads to weight 1 and normalizes -0 to +0', () => {

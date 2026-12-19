@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../src/errors';
 import {
   IteratorKind,
   StdArray,
@@ -90,12 +91,12 @@ describe('chunk', () => {
     const data = Array.of(1, 2, 3);
 
     // @ts-expect-error compile-time guard rejects 0
-    expect(() => chunk(data, 0)).toThrow(RangeError);
+    expect(() => chunk(data, 0)).toThrow(StdError);
     // @ts-expect-error compile-time guard rejects negative numbers
-    expect(() => chunk(data, -1)).toThrow(RangeError);
+    expect(() => chunk(data, -1)).toThrow(StdError);
     // @ts-expect-error compile-time guard rejects non-integers
-    expect(() => chunk(data, 1.5)).toThrow(RangeError);
+    expect(() => chunk(data, 1.5)).toThrow(StdError);
 
-    expect(() => chunk(data, Number.NaN)).toThrow(RangeError);
+    expect(() => chunk(data, Number.NaN)).toThrow(StdError);
   });
 });

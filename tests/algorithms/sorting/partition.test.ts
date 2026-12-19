@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../../src/errors';
 import { partitionPoint, inPlacePartition, StdArray, StdRingDeque } from '../../../src';
 
 function createWrappedDeque(items: number[]): StdRingDeque<number> {
@@ -107,6 +108,6 @@ describe('algorithms/sorting: partition', () => {
   });
 
   it('throws TypeError when passed an invalid runtime object from untyped JS', () => {
-    expect(() => inPlacePartition({} as unknown as number[], () => true)).toThrow(TypeError);
+    expect(() => inPlacePartition({} as unknown as number[], () => true)).toThrow(StdError);
   });
 });

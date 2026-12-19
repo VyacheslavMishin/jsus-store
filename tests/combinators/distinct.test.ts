@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../src/errors';
 import {
   IteratorKind,
   StdArray,
@@ -88,11 +89,11 @@ describe('distinct', () => {
     const data = Array.of(1, 2, 3);
 
     // @ts-expect-error compile-time guard rejects 0
-    expect(() => distinct(data, 0)).toThrow(RangeError);
+    expect(() => distinct(data, 0)).toThrow(StdError);
     // @ts-expect-error compile-time guard rejects negative numbers
-    expect(() => distinct(data, -3)).toThrow(RangeError);
+    expect(() => distinct(data, -3)).toThrow(StdError);
 
-    expect(() => distinct(data, Number.NaN)).toThrow(RangeError);
+    expect(() => distinct(data, Number.NaN)).toThrow(StdError);
   });
 });
 

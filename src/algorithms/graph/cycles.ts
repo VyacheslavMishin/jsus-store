@@ -19,6 +19,7 @@ import {
   UG_E_U,
   UG_E_V, UG_V_DEGREE, UG_V_FIRST_EDGE, UG_V_SHIFT
 } from "./internals";
+import {StdError} from "../../errors";
 
 /**
  * Checks whether `graph` contains at least one cycle (including self-loops).
@@ -37,7 +38,9 @@ export function hasCycle<K, V = void, E = void>(
   graph: IReadonlyGraph<K, V, E>
 ): boolean {
   if (graph === null || typeof graph !== 'object') {
-    throw new TypeError('hasCycle requires a valid graph instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>('hasCycle requires a valid graph instance.', {
+      code: 'ERR_INVALID_TYPE',
+    });
   }
 
   const vCount = graph.vertexCount;
@@ -82,7 +85,9 @@ export function findCycle<K, V = void, E = void>(
   graph: IReadonlyGraph<K, V, E>
 ): K[] | undefined {
   if (graph === null || typeof graph !== 'object') {
-    throw new TypeError('findCycle requires a valid graph instance.');
+    throw new StdError<'ERR_INVALID_TYPE'>('findCycle requires a valid graph instance.', {
+      code: 'ERR_INVALID_TYPE',
+    });
   }
 
   const vCount = graph.vertexCount;

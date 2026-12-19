@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../src/errors';
 import {
   IteratorKind,
   StdArray,
@@ -47,16 +48,16 @@ describe('paginate', () => {
     const data = Array.of(1, 2, 3);
 
     // @ts-expect-error compile-time guard rejects literal 0
-    expect(() => paginate(data, 0, 2)).toThrow(RangeError);
+    expect(() => paginate(data, 0, 2)).toThrow(StdError);
     // @ts-expect-error compile-time guard rejects negative literal
-    expect(() => paginate(data, -1, 2)).toThrow(RangeError);
+    expect(() => paginate(data, -1, 2)).toThrow(StdError);
     // @ts-expect-error compile-time guard rejects literal 0 pageSize
-    expect(() => paginate(data, 1, 0)).toThrow(RangeError);
+    expect(() => paginate(data, 1, 0)).toThrow(StdError);
     // @ts-expect-error compile-time guard rejects non-integer literal
-    expect(() => paginate(data, 1.5, 2)).toThrow(RangeError);
+    expect(() => paginate(data, 1.5, 2)).toThrow(StdError);
 
-    expect(() => paginate(data, Number.NaN, 2)).toThrow(RangeError);
-    expect(() => paginate(data, 1, Number.POSITIVE_INFINITY)).toThrow(RangeError);
+    expect(() => paginate(data, Number.NaN, 2)).toThrow(StdError);
+    expect(() => paginate(data, 1, Number.POSITIVE_INFINITY)).toThrow(StdError);
   });
 
   it('supports repeatable traversal across multiple executions', () => {

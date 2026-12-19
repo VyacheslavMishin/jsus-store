@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { StdError } from '../../../src/errors';
 import {nthElement, reverseComparator, StdArray, StdRingDeque} from '../../../src';
 
 function createWrappedDeque(items: number[]): StdRingDeque<number> {
@@ -94,15 +95,15 @@ describe('algorithms/sorting: nthElement', () => {
   });
 
   it('throws RangeError for empty sequences or invalid nth indices', () => {
-    expect(() => nthElement(Array.of<number>(), 0)).toThrow(RangeError);
-    expect(() => nthElement(new StdArray<number>(), 0)).toThrow(RangeError);
-    expect(() => nthElement(new StdRingDeque<number>(), 0)).toThrow(RangeError);
+    expect(() => nthElement(Array.of<number>(), 0)).toThrow(StdError);
+    expect(() => nthElement(new StdArray<number>(), 0)).toThrow(StdError);
+    expect(() => nthElement(new StdRingDeque<number>(), 0)).toThrow(StdError);
 
     const arr = Array.of(1, 2, 3);
-    expect(() => nthElement(arr, -1)).toThrow(RangeError);
-    expect(() => nthElement(arr, 3)).toThrow(RangeError);
-    expect(() => nthElement(arr, 1.5)).toThrow(RangeError);
-    expect(() => nthElement(arr, Number.NaN)).toThrow(RangeError);
-    expect(() => nthElement(arr, Number.POSITIVE_INFINITY)).toThrow(RangeError);
+    expect(() => nthElement(arr, -1)).toThrow(StdError);
+    expect(() => nthElement(arr, 3)).toThrow(StdError);
+    expect(() => nthElement(arr, 1.5)).toThrow(StdError);
+    expect(() => nthElement(arr, Number.NaN)).toThrow(StdError);
+    expect(() => nthElement(arr, Number.POSITIVE_INFINITY)).toThrow(StdError);
   });
 });

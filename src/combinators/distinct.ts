@@ -5,6 +5,7 @@ import type { ILazyPipeline } from '../pipeline';
 import { StdSet } from '../containers/set';
 import type { CombinatorSource } from './types';
 import { toLazyPipeline } from './source-adapter';
+import {StdError} from "../errors";
 
 function validateMaxSize(maxSize: number | undefined): number {
   if (maxSize === undefined) {
@@ -12,7 +13,13 @@ function validateMaxSize(maxSize: number | undefined): number {
   }
 
   if (!Number.isInteger(maxSize) || maxSize < 1) {
-    throw new RangeError(`Expected maxSize to be a positive integer >= 1, got ${maxSize}`);
+    throw new StdError<'ERR_INVALID_ARGUMENT', { readonly maxSize: number }>(
+      `Expected maxSize to be a positive integer >= 1, got ${maxSize}`,
+      {
+        code: 'ERR_INVALID_ARGUMENT',
+        context: { maxSize },
+      }
+    );
   }
 
   return maxSize;
