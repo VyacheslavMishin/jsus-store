@@ -1,7 +1,7 @@
 // tests/async/errors.test.ts
 
 import { describe, expect, it } from 'vitest';
-import { isTimeoutError, TimeoutError } from '../../src/async/errors';
+import { isTimeoutError, TimeoutError } from '../../src';
 
 describe('Async Errors (TimeoutError & isTimeoutError)', () => {
   describe('TimeoutError construction and properties', () => {
@@ -29,18 +29,33 @@ describe('Async Errors (TimeoutError & isTimeoutError)', () => {
   });
 
   describe('isTimeoutError structural type-guard', () => {
-    it('returns true for TimeoutError instances and cross-realm structural equivalents', () => {
+    it('returns true for TimeoutError instances and branded cross-realm equivalents, rejecting unbranded plain objects', () => {
       const err = new TimeoutError(100);
-      const crossRealmLike = {
+
+      const foreignProto = Object.create(Error.prototype);
+      Object.defineProperty(foreignProto, Symbol.for('jsus-store.StdError'), {
+        value: true,
+        enumerable: false,
+      });
+      const crossRealmTimeout = Object.assign(Object.create(foreignProto), {
         name: 'TimeoutError',
         code: 'ERR_TIMEOUT',
         timeoutMs: 100,
-        message: 'Timed out'
+        message: 'Timed out',
+      });
+
+      const unbrandedPlainObject = {
+        name: 'TimeoutError',
+        code: 'ERR_TIMEOUT',
+        timeoutMs: 100,
+        message: 'Timed out',
       };
 
       expect(isTimeoutError(err)).toBe(true);
-      expect(isTimeoutError(crossRealmLike)).toBe(true);
+      expect(isTimeoutError(crossRealmTimeout)).toBe(true);
+      expect(isTimeoutError(unbrandedPlainObject)).toBe(false);
     });
+
 
     it('returns false for primitives, null, generic Errors, and partial objects', () => {
       expect(isTimeoutError(null)).toBe(false);
