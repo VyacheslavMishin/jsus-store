@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { StdError } from '../../src/errors';
 import {
   type IBidirectionalIterator,
   type IExtendable,
@@ -277,7 +278,7 @@ describe('StdLazyPipeline', () => {
         fromForwardArray(Array.of(1, 2, 3))
       ).filter(() => false);
 
-      expect(() => emptyPipeline.reduce((acc, val) => acc + val)).toThrow(TypeError);
+      expect(() => emptyPipeline.reduce((acc, val) => acc + val)).toThrow(StdError);
     });
 
     it('folds elements with reduce() and explicit initialValue (including empty pipelines and undefined)', () => {

@@ -16,6 +16,7 @@ import type { ILazyPipeline, IPipelineIteratorWithLastIndex } from './interfaces
 import { PipelineForwardIterator } from './forward-iterator';
 import { PipelineBidirectionalIterator } from './bidir-iterator';
 import { PipelineRandomAccessIterator } from './ra-iterator';
+import {StdError} from "../errors";
 
 /**
  * Concrete immutable implementation of `ILazyPipeline`.
@@ -125,7 +126,10 @@ export class StdLazyPipeline<T, CurrentIt extends IForwardIterator<T>> implement
     if (arguments.length < 2) {
       const firstStep = it.next();
       if (firstStep.done) {
-        throw new TypeError('Reduce of empty pipeline with no initial value');
+        throw new StdError<'ERR_EMPTY_CONTAINER'>(
+          'Reduce of empty pipeline with no initial value',
+          { code: 'ERR_EMPTY_CONTAINER' }
+        );
       }
       acc = firstStep.value as unknown as Acc;
     } else {
