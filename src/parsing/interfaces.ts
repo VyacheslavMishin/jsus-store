@@ -541,3 +541,190 @@ export interface IQueryParser extends IForwardIterator<IQueryEntryView> {
    */
   toRecord(): Record<string, string | string[]>;
 }
+
+// ============================================================================
+// 6. Declarative Linear-Time Pattern Parser (ReDoS-Safe DSL)
+// ============================================================================
+
+/**
+ * Options for {@link IPatternBuilder.captureWhile}.
+ */
+export interface IPatternCaptureWhileOptions {
+  /**
+   * Custom character lookup table (defaults to built-in ASCII table).
+   */
+  readonly table?: ICharTable;
+
+  /**
+   * Minimum number of matching units required.
+   * @default 1
+   */
+  readonly min?: number;
+
+  /**
+   * Maximum number of matching units to consume (`Infinity` / unbounded if omitted).
+   */
+  readonly max?: number;
+}
+
+/**
+ * Options for {@link IPatternBuilder.captureUntil}.
+ */
+export interface IPatternCaptureUntilOptions {
+  /**
+   * Custom character lookup table when `stop` is a {@link CharClass} bitmask.
+   */
+  readonly table?: ICharTable;
+
+  /**
+   * Consume the stop delimiter after capturing the inner slice.
+   * @default false
+   */
+  readonly consumeDelimiter?: boolean;
+
+  /**
+   * Succeed if EOF is reached before encountering `stop`.
+   * @default false
+   */
+  readonly allowEOF?: boolean;
+
+  /**
+   * Minimum length required for the captured slice.
+   * @default 0
+   */
+  readonly min?: number;
+}
+
+/**
+ * Options for {@link IPatternBuilder.captureDelimited}.
+ */
+export interface IPatternCaptureDelimitedOptions {
+  /**
+   * Single-character escape code (e.g. `'\\'` = `92`) honored inside the delimited span.
+   * @default -1 (disabled)
+   */
+  readonly escape?: string | number;
+}
+
+/**
+ * Helper type making all properties in `T` optional (`| undefined`) when captured inside `.optional(...)`.
+ */
+export type PartialPatternFields<T extends Record<string, unknown>> = {
+  readonly [K in keyof T]?: T[K] | undefined;
+};
+/**
+ * Fluent compile-time-typed builder for linear-time, ReDoS-safe pattern parsers.
+ */
+export interface IPatternBuilder<TResult extends Record<string, unknown> = Record<never, never>> {
+  /** Matches an exact string literal without capturing. */
+  literal(text: string): IPatternBuilder<TResult>;
+
+  /** Matches any one of the provided string literals (longest match first) without capturing. */
+  oneOf(literals: readonly string[]): IPatternBuilder<TResult>;
+
+  /** Matches any one of the provided string literals and captures the matched literal under `key`. */
+  captureOneOf<TKey extends string, TLiteral extends string>(
+    key: TKey,
+    literals: readonly TLiteral[]
+  ): IPatternBuilder<TResult & { readonly [K in TKey]: TLiteral }>;
+
+  /** Skips zero or more horizontal whitespace characters (or newlines when `includeNewlines` is `true`). */
+  skipWhitespace(includeNewlines?: boolean): IPatternBuilder<TResult>;
+
+  /** Skips zero or more units matching `mask` in `table` without capturing. */
+  skipChars(mask: number, table?: ICharTable): IPatternBuilder<TResult>;
+
+  /** Captures consecutive units matching `mask` in `table` as a `string`. */
+  captureWhile<TKey extends string>(
+    key: TKey,
+    mask: number,
+    options?: IPatternCaptureWhileOptions
+  ): IPatternBuilder<TResult & { readonly [K in TKey]: string }>;
+
+  /**
+   * Captures units until `stop` (a single character, a {@link CharClass} bitmask, or a stop {@link ICharTable})
+   * is encountered.
+   */
+  captureUntil<TKey extends string>(
+    key: TKey,
+    stop: string | number | ICharTable,
+    options?: IPatternCaptureUntilOptions
+  ): IPatternBuilder<TResult & { readonly [K in TKey]: string }>;
+
+  /** Captures the inner content enclosed by `openChar` and `closeChar` (e.g. `'"'` and `'"'`). */
+  captureDelimited<TKey extends string>(
+    key: TKey,
+    openChar: string | number,
+    closeChar: string | number,
+    options?: IPatternCaptureDelimitedOptions
+  ): IPatternBuilder<TResult & { readonly [K in TKey]: string }>;
+
+  /** Captures an integer directly without intermediate substring allocations. */
+  captureInt<TKey extends string>(
+    key: TKey,
+    options?: IReadNumberOptions
+  ): IPatternBuilder<TResult & { readonly [K in TKey]: number }>;
+
+  /** Captures a floating-point number directly without intermediate substring allocations. */
+  captureFloat<TKey extends string>(
+    key: TKey,
+    options?: IReadNumberOptions
+  ): IPatternBuilder<TResult & { readonly [K in TKey]: number }>;
+
+  /** Captures a boolean token (`"true"`/`"1"` -> `true`, `"false"`/`"0"` -> `false`). */
+  captureBool<TKey extends string>(
+    key: TKey
+  ): IPatternBuilder<TResult & { readonly [K in TKey]: boolean }>;
+
+  /** Captures all remaining input up to EOF as a `string`. */
+  captureRest<TKey extends string>(
+    key: TKey
+  ): IPatternBuilder<TResult & { readonly [K in TKey]: string }>;
+
+  /**
+   * Runs a custom zero-allocation scanner predicate/extractor under `key`.
+   * Returning `undefined` signals a match failure.
+   */
+  custom<TKey extends string, TValue>(
+    key: TKey,
+    scanFn: (scanner: IBaseScanner) => TValue | undefined
+  ): IPatternBuilder<TResult & { readonly [K in TKey]: TValue }>;
+
+  /**
+   * Executes an optional sub-pattern. If the sub-pattern fails, the scanner cursor
+   * rewinds cleanly and all fields declared inside the sub-pattern remain `undefined`.
+   */
+  optional<TSub extends Record<string, unknown>>(
+    buildSubPattern: (builder: IPatternBuilder<Record<never, never>>) => IPatternBuilder<TSub>
+  ): IPatternBuilder<TResult & PartialPatternFields<TSub>>;
+
+  /** Asserts that the scanner has reached EOF. */
+  end(): IPatternBuilder<TResult>;
+
+  /** Compiles the builder into a reusable, monomorphic {@link IPatternParser}. */
+  compile(): IPatternParser<TResult>;
+}
+
+/**
+ * Compiled linear-time pattern parser (O(N), zero-RegExp, zero-ReDoS).
+ */
+export interface IPatternParser<TResult extends Record<string, unknown>> {
+  /**
+   * Allocates a monomorphic result template with all declared keys initialized to `undefined`.
+   * Pass the returned object to `parse(source, out)` / `tryParse(source, out)` in hot loops
+   * for zero-allocation parsing.
+   */
+  createResult(): TResult;
+
+  /**
+   * Parses `source` (`string` or `Uint8Array`), populating `out` (or a new result object)
+   * and throwing {@link IParseError} on mismatch.
+   */
+  parse(source: string | Uint8Array, out?: TResult): TResult;
+
+  /**
+   * Non-throwing variant of {@link parse}. Returns the populated result object on match,
+   * or `null` if the input does not match the pattern.
+   */
+  tryParse(source: string | Uint8Array, out?: TResult): TResult | null;
+}
