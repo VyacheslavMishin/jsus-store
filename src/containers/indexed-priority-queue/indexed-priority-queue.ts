@@ -14,6 +14,9 @@ import type { IIndexedHeapView } from './iterators';
 const MAX_CAPACITY = 0x3fffffff;
 const INITIAL_GROW_CAPACITY = 16;
 const EMPTY_BUFFER: readonly unknown[] = [];
+const INDEXED_PRIORITY_QUEUE_BRAND: unique symbol = /*#__PURE__*/ Symbol.for(
+  'jsus-store.IndexedPriorityQueue'
+);
 
 /**
  * Array-backed addressable 4-ary indexed priority queue (`K -> P`).
@@ -36,7 +39,6 @@ export class IndexedPriorityQueue<K, P = number>
   private _size: number;
   private _capacity: number;
   private _comparator: Comparator<P>;
-  private readonly _isIndexedPriorityQueue: true;
 
   /**
    * Creates an empty `IndexedPriorityQueue`.
@@ -51,7 +53,6 @@ export class IndexedPriorityQueue<K, P = number>
     this._comparator = comparator;
     this._indexMap = new Map<K, number>();
     this._size = 0;
-    this._isIndexedPriorityQueue = true;
 
     if (initialCapacity === 0) {
       this._keys = EMPTY_BUFFER as (K | undefined)[];
@@ -75,7 +76,9 @@ export class IndexedPriorityQueue<K, P = number>
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as IndexedPriorityQueue<unknown, unknown>)._isIndexedPriorityQueue === true
+      (value as { readonly [INDEXED_PRIORITY_QUEUE_BRAND]?: unknown })[
+        INDEXED_PRIORITY_QUEUE_BRAND
+      ] === true
     );
   }
 
@@ -1246,3 +1249,13 @@ export class IndexedPriorityQueue<K, P = number>
     );
   }
 }
+/*#__PURE__*/ Object.defineProperty(
+    IndexedPriorityQueue.prototype,
+    INDEXED_PRIORITY_QUEUE_BRAND,
+    {
+      value: true,
+      enumerable: false,
+      configurable: false,
+      writable: false,
+    }
+);

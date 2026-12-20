@@ -35,6 +35,10 @@ function createReentrancyError(method: string): StdError<'ERR_INVALID_STATE', { 
  * Dispatches domain `do`-strategies against `target` and runs `undo`/`redo`
  * through a single symmetric `applyDeltas` patch-inversion callback.
  */
+const UNDO_REDO_HISTORY_BRAND: unique symbol = /*#__PURE__*/ Symbol.for(
+  'jsus-store.UndoRedoHistory'
+);
+
 export class UndoRedoHistory<
   TTarget,
   TDeltaGroup,
@@ -50,7 +54,6 @@ export class UndoRedoHistory<
   private readonly _applyDeltas: DeltaApplier<TTarget, TDeltaGroup>;
   private readonly _isEmptyGroup: EmptyDeltaGroupPredicate<TDeltaGroup> | undefined;
   private readonly _maxCapacity: number;
-  private readonly _isUndoRedoHistoryBrand = true;
   private _isExecuting: boolean;
 
   constructor(options: UndoRedoHistoryOptions<TTarget, TDeltaGroup, TStrategies>) {
@@ -440,9 +443,22 @@ export class UndoRedoHistory<
       UndoStrategyFn<TTarget, TDeltaGroup>
     >
   >(value: unknown): value is UndoRedoHistory<TTarget, TDeltaGroup, TStrategies> {
-    return (value as UndoRedoHistory<TTarget, TDeltaGroup, TStrategies>)?._isUndoRedoHistoryBrand === true;
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      (value as { readonly [UNDO_REDO_HISTORY_BRAND]?: unknown })[UNDO_REDO_HISTORY_BRAND] === true
+    );
   }
+
 }
+
+/*#__PURE__*/ Object.defineProperty(UndoRedoHistory.prototype, UNDO_REDO_HISTORY_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});
+
 
 /**
  * Standalone tree-shakable type guard checking whether `value` is an `UndoRedoHistory` instance.

@@ -20,6 +20,7 @@ const MAX_WORD_INDEX = 0x01ffffff;
 const MIN_CAPACITY_WORDS = 4;
 
 const EMPTY_WORDS = new Uint32Array(0);
+const BIT_SET_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.BitSet');
 
 /**
  * Dense dynamic bit set over 30-bit SMI indices `[0, 0x3fffffff]` backed by a `Uint32Array`.
@@ -35,12 +36,6 @@ export class BitSet implements IBitSet {
    * Maximum supported bit index (`2^30 - 1`), keeping indices and word counts inside V8 SMI.
    */
   static readonly MAX_BIT = MAX_BIT;
-
-  /**
-   * Brand marker used for fast, cross-realm, `instanceof`-free type recognition.
-   * @internal
-   */
-  readonly _isBitSet = true as const;
 
   private _words: Uint32Array;
   private _usedWords: number;
@@ -74,7 +69,7 @@ export class BitSet implements IBitSet {
     }
     const candidate = value as IBitSet & { readonly _isBitSet?: unknown };
     return (
-      candidate._isBitSet === true &&
+      (value as { readonly [BIT_SET_BRAND]?: unknown })[BIT_SET_BRAND] === true &&
       typeof candidate.has === 'function' &&
       typeof candidate.add === 'function' &&
       typeof candidate.unionInPlace === 'function' &&
@@ -1448,7 +1443,7 @@ export class BitSet implements IBitSet {
   }
 
   private static _isConcrete(value: IReadonlyBitSet): value is BitSet {
-    return (value as { readonly _isBitSet?: unknown })._isBitSet === true;
+    return (value as { readonly [BIT_SET_BRAND]?: unknown })[BIT_SET_BRAND] === true;
   }
 
   private static _throwInvalidBitIndex(index: number): never {
@@ -1501,3 +1496,10 @@ export class BitSet implements IBitSet {
     );
   }
 }
+
+/*#__PURE__*/ Object.defineProperty(BitSet.prototype, BIT_SET_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});

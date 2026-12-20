@@ -12,6 +12,7 @@ import {
 const MAX_SIZE = 0x3fffffff;
 const MIN_GROW_CAPACITY = 16;
 const EMPTY_DATA = new Int32Array(0);
+const DISJOINT_SET_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.DisjointSet');
 
 /**
  * Dense disjoint-set (Union-Find) forest over non-negative 30-bit SMI indices `[0, size)`.
@@ -20,7 +21,6 @@ const EMPTY_DATA = new Int32Array(0);
  * without recursion or per-element heap allocations.
  */
 export class DisjointSet implements IDisjointSet {
-  private readonly _isDisjointSet: true;
   private _data: Int32Array;
   private _size: number;
   private _capacity: number;
@@ -36,7 +36,6 @@ export class DisjointSet implements IDisjointSet {
     }
 
     const size = initialSize + 0;
-    this._isDisjointSet = true;
     if (size === 0) {
       this._data = EMPTY_DATA;
       this._size = 0;
@@ -59,7 +58,7 @@ export class DisjointSet implements IDisjointSet {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as DisjointSet)._isDisjointSet === true
+      (value as { readonly [DISJOINT_SET_BRAND]?: unknown })[DISJOINT_SET_BRAND] === true
     );
   }
 
@@ -691,3 +690,10 @@ export class DisjointSet implements IDisjointSet {
     );
   }
 }
+
+/*#__PURE__*/ Object.defineProperty(DisjointSet.prototype, DISJOINT_SET_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});
