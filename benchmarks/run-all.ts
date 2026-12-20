@@ -26,6 +26,7 @@ import {runGraphAlgorithmsBenchmarks} from "./graph-algorithms.bench.js";
 import {runAsyncTaskQueueBenchmarks} from "./async-task-queue.bench.js";
 import {runAsyncRingChannelBenchmarks} from "./async-ring-channel.bench.js";
 import {runRequestBatcherBenchmarks} from "./request-batcher.bench.js";
+import {runParsingBenchmarks} from "./parsing.bench.js";
 
 interface BenchModule {
   readonly id: string;
@@ -60,6 +61,7 @@ const MODULES: readonly BenchModule[] = [
   { id: 'async-task-queue', run: runAsyncTaskQueueBenchmarks },
   { id: 'async-ring-channel', run: runAsyncRingChannelBenchmarks },
   { id: 'request-batcher', run: runRequestBatcherBenchmarks },
+  { id: 'parsing', run: runParsingBenchmarks },
 ];
 
 function parseFilter(args: readonly string[]): readonly string[] | undefined {
