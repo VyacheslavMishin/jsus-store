@@ -25,6 +25,8 @@ const enum TrieNodeFlag {
   Terminal = 2
 }
 
+const TRIE_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.Trie');
+
 /**
  * Array-backed Left-Child Right-Sibling (LCRS) prefix tree (`string -> V`).
  *
@@ -37,7 +39,6 @@ const enum TrieNodeFlag {
  * @template V Type of stored values.
  */
 export class Trie<V> implements ITrie<V>, ITrieView<V> {
-  private readonly _isTrie: true;
   /** @internal */
   _firstChild: Int32Array;
   /** @internal */
@@ -66,8 +67,6 @@ export class Trie<V> implements ITrie<V>, ITrieView<V> {
     const initialCapacity =
       options?.initialCapacity === undefined ? 0 : options.initialCapacity;
     Trie._assertValidInitialCapacity(initialCapacity);
-
-    this._isTrie = true;
 
     if (initialCapacity === 0) {
       this._firstChild = EMPTY_I32;
@@ -101,14 +100,14 @@ export class Trie<V> implements ITrie<V>, ITrieView<V> {
   }
 
   /**
-   * Type guard verifying whether `value` is a `Trie` instance
+   * Cross-realm type guard verifying whether `value` is a `Trie` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isTrie(value: unknown): value is Trie<unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as Trie<unknown>)._isTrie === true
+      (value as { readonly [TRIE_BRAND]?: unknown })[TRIE_BRAND] === true
     );
   }
 
@@ -1023,3 +1022,9 @@ export class Trie<V> implements ITrie<V>, ITrieView<V> {
     );
   }
 }
+/*#__PURE__*/ Object.defineProperty(Trie.prototype, TRIE_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});

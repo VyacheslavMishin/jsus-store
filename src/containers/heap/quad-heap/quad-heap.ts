@@ -8,6 +8,7 @@ import type { IHeapBufferView } from './iterators';
 const MAX_CAPACITY = 0x3fffffff;
 const INITIAL_GROW_CAPACITY = 16;
 const EMPTY_BUFFER: readonly unknown[] = [];
+const QUAD_HEAP_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.QuadHeap');
 
 /**
  * Array-backed implicit 4-ary heap (`IHeap<T>`).
@@ -24,7 +25,6 @@ export class QuadHeap<T> implements IHeap<T>, IHeapBufferView<T> {
   private _size: number;
   private _capacity: number;
   private _comparator: Comparator<T>;
-  private readonly _isQuadHeap: true;
 
   /**
    * Creates an empty `QuadHeap`.
@@ -38,7 +38,6 @@ export class QuadHeap<T> implements IHeap<T>, IHeapBufferView<T> {
   ) {
     this._comparator = comparator;
     this._size = 0;
-    this._isQuadHeap = true;
 
     if (initialCapacity === 0) {
       this._data = EMPTY_BUFFER as (T | undefined)[];
@@ -51,14 +50,14 @@ export class QuadHeap<T> implements IHeap<T>, IHeapBufferView<T> {
   }
 
   /**
-   * Type guard verifying whether a value is a `QuadHeap` instance
+   * Cross-realm type guard verifying whether a value is a `QuadHeap` instance
    * without `instanceof` for clean tree-shaking.
    */
   static isQuadHeap(value: unknown): value is QuadHeap<unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as QuadHeap<unknown>)._isQuadHeap === true
+      (value as { readonly [QUAD_HEAP_BRAND]?: unknown })[QUAD_HEAP_BRAND] === true
     );
   }
 
@@ -709,3 +708,9 @@ export class QuadHeap<T> implements IHeap<T>, IHeapBufferView<T> {
     );
   }
 }
+/*#__PURE__*/ Object.defineProperty(QuadHeap.prototype, QUAD_HEAP_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});

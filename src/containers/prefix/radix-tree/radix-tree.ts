@@ -25,6 +25,7 @@ const FLAG_ALLOCATED = 0x10000;
 const FLAG_TERMINAL = 0x20000;
 const FIRST_CHAR_MASK = 0xffff;
 const FLAGS_MASK = 0x30000;
+const RADIX_TREE_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.RadixTree');
 
 /**
  * Array-backed compressed prefix tree / PATRICIA (`string -> V`).
@@ -44,7 +45,6 @@ const FLAGS_MASK = 0x30000;
  * @template V Type of stored values.
  */
 export class RadixTree<V> implements IRadixTree<V>, IRadixTreeView<V> {
-  private readonly _isRadixTree: true;
   /** @internal */
   _topo: Int32Array;
   /** @internal */
@@ -74,8 +74,6 @@ export class RadixTree<V> implements IRadixTree<V>, IRadixTreeView<V> {
     const initialCapacity =
       options?.initialCapacity === undefined ? 0 : options.initialCapacity;
     RadixTree._assertValidInitialCapacity(initialCapacity);
-
-    this._isRadixTree = true;
 
     if (initialCapacity === 0) {
       this._topo = EMPTY_I32;
@@ -108,14 +106,14 @@ export class RadixTree<V> implements IRadixTree<V>, IRadixTreeView<V> {
   }
 
   /**
-   * Type guard verifying whether `value` is a `RadixTree` instance
+   * Cross-realm type guard verifying whether `value` is a `RadixTree` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isRadixTree(value: unknown): value is RadixTree<unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as RadixTree<unknown>)._isRadixTree === true
+      (value as { readonly [RADIX_TREE_BRAND]?: unknown })[RADIX_TREE_BRAND] === true
     );
   }
 
@@ -1602,3 +1600,9 @@ export class RadixTree<V> implements IRadixTree<V>, IRadixTreeView<V> {
     );
   }
 }
+/*#__PURE__*/ Object.defineProperty(RadixTree.prototype, RADIX_TREE_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});

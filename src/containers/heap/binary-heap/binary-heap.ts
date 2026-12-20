@@ -8,6 +8,7 @@ import type { IHeapBufferView } from './iterators';
 const MAX_CAPACITY = 0x3fffffff;
 const INITIAL_GROW_CAPACITY = 16;
 const EMPTY_BUFFER: readonly unknown[] = [];
+const BINARY_HEAP_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.BinaryHeap');
 
 /**
  * Array-backed implicit binary heap (`IHeap<T>`).
@@ -23,7 +24,6 @@ export class BinaryHeap<T> implements IHeap<T>, IHeapBufferView<T> {
   private _size: number;
   private _capacity: number;
   private _comparator: Comparator<T>;
-  private readonly _isBinaryHeap: true;
 
   /**
    * Creates an empty `BinaryHeap`.
@@ -37,7 +37,6 @@ export class BinaryHeap<T> implements IHeap<T>, IHeapBufferView<T> {
   ) {
     this._comparator = comparator;
     this._size = 0;
-    this._isBinaryHeap = true;
 
     if (initialCapacity === 0) {
       this._data = EMPTY_BUFFER as (T | undefined)[];
@@ -50,14 +49,14 @@ export class BinaryHeap<T> implements IHeap<T>, IHeapBufferView<T> {
   }
 
   /**
-   * Type guard verifying whether a value is a `BinaryHeap` instance
+   * Cross-realm type guard verifying whether a value is a `BinaryHeap` instance
    * without `instanceof` for clean tree-shaking.
    */
   static isBinaryHeap(value: unknown): value is BinaryHeap<unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as BinaryHeap<unknown>)._isBinaryHeap === true
+      (value as { readonly [BINARY_HEAP_BRAND]?: unknown })[BINARY_HEAP_BRAND] === true
     );
   }
 
@@ -616,3 +615,10 @@ export class BinaryHeap<T> implements IHeap<T>, IHeapBufferView<T> {
     );
   }
 }
+
+/*#__PURE__*/ Object.defineProperty(BinaryHeap.prototype, BINARY_HEAP_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});
