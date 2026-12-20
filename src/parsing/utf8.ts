@@ -26,7 +26,7 @@ const SURROGATE_PAYLOAD_MASK = 0x3ff;
 const SURROGATE_SHIFT = 10;
 const REPLACEMENT_CHAR_CODE = 0xfffd;
 
-const ASCII_FAST_PATH_MAX_LEN = 64;
+const ASCII_FAST_PATH_MAX_LEN = 16;
 const FALLBACK_CHUNK_SIZE = 256;
 
 /**
@@ -204,6 +204,72 @@ export function isValidUtf8(
  * Decodes `bytes[start..end)` as a UTF-8 string.
  * Uses a zero-`subarray` ASCII fast-path for short tokens and native `TextDecoder` for larger/non-ASCII slices.
  */
+function decodeShortAsciiUnrolled(bytes: Uint8Array, start: number, len: number): string | null {
+  let acc = 0;
+  for (let i = 0; i < len; i++) {
+    acc |= bytes[start + i];
+  }
+  if (acc > ASCII_MAX) {
+    return null;
+  }
+
+  switch (len) {
+    case 1:
+      return String.fromCharCode(bytes[start]);
+    case 2:
+      return String.fromCharCode(bytes[start], bytes[start + 1]);
+    case 3:
+      return String.fromCharCode(bytes[start], bytes[start + 1], bytes[start + 2]);
+    case 4:
+      return String.fromCharCode(bytes[start], bytes[start + 1], bytes[start + 2], bytes[start + 3]);
+    case 5:
+      return String.fromCharCode(
+        bytes[start],
+        bytes[start + 1],
+        bytes[start + 2],
+        bytes[start + 3],
+        bytes[start + 4]
+      );
+    case 6:
+      return String.fromCharCode(
+        bytes[start],
+        bytes[start + 1],
+        bytes[start + 2],
+        bytes[start + 3],
+        bytes[start + 4],
+        bytes[start + 5]
+      );
+    case 7:
+      return String.fromCharCode(
+        bytes[start],
+        bytes[start + 1],
+        bytes[start + 2],
+        bytes[start + 3],
+        bytes[start + 4],
+        bytes[start + 5],
+        bytes[start + 6]
+      );
+    case 8:
+      return String.fromCharCode(
+        bytes[start],
+        bytes[start + 1],
+        bytes[start + 2],
+        bytes[start + 3],
+        bytes[start + 4],
+        bytes[start + 5],
+        bytes[start + 6],
+        bytes[start + 7]
+      );
+    default: {
+      const buf = getScratchBuffer();
+      for (let i = 0; i < len; i++) {
+        buf[i] = bytes[start + i];
+      }
+      return flushScratchChunk(buf, len);
+    }
+  }
+}
+
 export function decodeUtf8Slice(
   bytes: Uint8Array,
   start = 0,
@@ -214,20 +280,11 @@ export function decodeUtf8Slice(
     return '';
   }
 
-  // Zero-subarray ASCII fast-path for short tokens/keys/numbers
+  // Zero-subarray unrolled ASCII fast-path for short tokens/keys/numbers (<= 16 bytes)
   if (len <= ASCII_FAST_PATH_MAX_LEN) {
-    let isAscii = true;
-    const buf = getScratchBuffer();
-    for (let i = 0; i < len; i++) {
-      const b = bytes[start + i];
-      if (b > ASCII_MAX) {
-        isAscii = false;
-        break;
-      }
-      buf[i] = b;
-    }
-    if (isAscii) {
-      return flushScratchChunk(buf, len);
+    const fast = decodeShortAsciiUnrolled(bytes, start, len);
+    if (fast !== null) {
+      return fast;
     }
   }
 

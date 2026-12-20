@@ -260,6 +260,16 @@ export class CharScanner implements ICharScanner {
     }
 
     const src = this._source;
+    if (stopCode !== CODE_LF && stopCode !== CODE_CR && stopCode >= 0 && stopCode <= 0xffff) {
+      const found = src.indexOf(String.fromCharCode(stopCode), start);
+      const target = found === -1 ? len : found;
+      if (target === start) {
+        return 0;
+      }
+      this._advanceTo(target);
+      return target - start;
+    }
+
     let pos = start;
     let line = this._line;
     let col = this._column;
@@ -317,12 +327,22 @@ export class CharScanner implements ICharScanner {
   }
 
   public eatString(expected: string): boolean {
+    const expLen = expected.length;
+    if (expLen === 0) {
+      return true;
+    }
+    const pos = this._offset;
+    if (expLen === 1) {
+      if (pos >= this._length || this._source.charCodeAt(pos) !== expected.charCodeAt(0)) {
+        return false;
+      }
+      this.next();
+      return true;
+    }
     if (!this.startsWith(expected)) {
       return false;
     }
-    if (expected.length > 0) {
-      this._advanceTo(this._offset + expected.length);
-    }
+    this._advanceTo(pos + expLen);
     return true;
   }
 
