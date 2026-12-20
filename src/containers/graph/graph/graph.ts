@@ -39,6 +39,7 @@ const E_PREV_V = 5;
 
 const EMPTY_I32 = new Int32Array(0);
 const EMPTY_BUFFER: readonly unknown[] = [];
+const GRAPH_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.Graph');
 
 /**
  * Array-backed undirected graph (`K`, `V`, `E`) with intrusive doubly-linked adjacency lists.
@@ -61,7 +62,6 @@ const EMPTY_BUFFER: readonly unknown[] = [];
 export class Graph<K, V = void, E = void>
   implements IUndirectedGraph<K, V, E>, IGraphView<K, V, E>
 {
-  private readonly _isGraph: true;
   private readonly _keyToId: Map<K, number>;
   /** @internal */
   _vTopo: Int32Array;
@@ -112,7 +112,6 @@ export class Graph<K, V = void, E = void>
       'initialEdgeCapacity'
     );
 
-    this._isGraph = true;
     this._keyToId = new Map<K, number>();
 
     if (initialV === 0) {
@@ -150,14 +149,14 @@ export class Graph<K, V = void, E = void>
   }
 
   /**
-   * Type guard verifying whether `value` is a `Graph` instance
+   * Cross-realm type guard verifying whether `value` is a `Graph` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isGraph(value: unknown): value is Graph<unknown, unknown, unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as Graph<unknown, unknown, unknown>)._isGraph === true
+      (value as { readonly [GRAPH_BRAND]?: unknown })[GRAPH_BRAND] === true
     );
   }
 
@@ -1281,3 +1280,10 @@ export class Graph<K, V = void, E = void>
     );
   }
 }
+/*#__PURE__*/ Object.defineProperty(Graph.prototype, GRAPH_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});
+

@@ -46,6 +46,9 @@ const E_PREV_IN = 5;
 
 const EMPTY_I32 = new Int32Array(0);
 const EMPTY_BUFFER: readonly unknown[] = [];
+const DIRECTED_GRAPH_BRAND: unique symbol = /*#__PURE__*/ Symbol.for(
+  'jsus-store.DirectedGraph'
+);
 
 /**
  * Array-backed directed graph (`K`, `V`, `E`) with intrusive doubly-linked adjacency lists.
@@ -67,7 +70,6 @@ const EMPTY_BUFFER: readonly unknown[] = [];
 export class DirectedGraph<K, V = void, E = void>
   implements IDirectedGraph<K, V, E>, IDirectedGraphView<K, V, E>
 {
-  private readonly _isDirectedGraph: true;
   private readonly _keyToId: Map<K, number>;
   /** @internal */
   _vTopo: Int32Array;
@@ -118,7 +120,6 @@ export class DirectedGraph<K, V = void, E = void>
       'initialEdgeCapacity'
     );
 
-    this._isDirectedGraph = true;
     this._keyToId = new Map<K, number>();
 
     if (initialV === 0) {
@@ -156,7 +157,7 @@ export class DirectedGraph<K, V = void, E = void>
   }
 
   /**
-   * Type guard verifying whether `value` is a `DirectedGraph` instance
+   * Cross-realm type guard verifying whether `value` is a `DirectedGraph` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isDirectedGraph(
@@ -165,8 +166,7 @@ export class DirectedGraph<K, V = void, E = void>
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as DirectedGraph<unknown, unknown, unknown>)._isDirectedGraph ===
-      true
+      (value as { readonly [DIRECTED_GRAPH_BRAND]?: unknown })[DIRECTED_GRAPH_BRAND] === true
     );
   }
 
@@ -1410,3 +1410,10 @@ export class DirectedGraph<K, V = void, E = void>
     );
   }
 }
+/*#__PURE__*/ Object.defineProperty(DirectedGraph.prototype, DIRECTED_GRAPH_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});
+

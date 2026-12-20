@@ -46,6 +46,10 @@ type IsHomogeneousNaturalKey<K> = [K] extends [number]
       ? true
       : false;
 
+const RED_BLACK_TREE_MAP_BRAND: unique symbol = /*#__PURE__*/ Symbol.for(
+  'jsus-store.RedBlackTreeMap'
+);
+
 type RedBlackTreeMapArgs<K> = IsHomogeneousNaturalKey<K> extends true
   ? [comparator?: Comparator<K>, initialCapacity?: number]
   : [comparator: Comparator<K>, initialCapacity?: number];
@@ -65,7 +69,6 @@ type RedBlackTreeMapArgs<K> = IsHomogeneousNaturalKey<K> extends true
 export class RedBlackTreeMap<K, V>
   implements IRedBlackTreeMap<K, V>, IRedBlackTreeMapView<K, V>
 {
-  private readonly _isRedBlackTreeMap: true;
   /** @internal */
   _comparator: Comparator<K>;
   private _isDefaultCmp: boolean;
@@ -107,7 +110,6 @@ export class RedBlackTreeMap<K, V>
         ? (defaultComparator as Comparator<K>)
         : rawComparator;
 
-    this._isRedBlackTreeMap = true;
     this._comparator = cmp;
     this._isDefaultCmp = cmp === (defaultComparator as Comparator<K>);
     this._size = 0;
@@ -132,7 +134,7 @@ export class RedBlackTreeMap<K, V>
   }
 
   /**
-   * Type guard verifying whether `value` is a `RedBlackTreeMap` instance
+   * Cross-realm type guard verifying whether `value` is a `RedBlackTreeMap` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isRedBlackTreeMap(
@@ -141,7 +143,9 @@ export class RedBlackTreeMap<K, V>
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as RedBlackTreeMap<unknown, unknown>)._isRedBlackTreeMap === true
+      (value as { readonly [RED_BLACK_TREE_MAP_BRAND]?: unknown })[
+        RED_BLACK_TREE_MAP_BRAND
+      ] === true
     );
   }
 
@@ -1624,3 +1628,13 @@ export class RedBlackTreeMap<K, V>
     );
   }
 }
+/*#__PURE__*/ Object.defineProperty(
+    RedBlackTreeMap.prototype,
+    RED_BLACK_TREE_MAP_BRAND,
+    {
+      value: true,
+      enumerable: false,
+      configurable: false,
+      writable: false,
+    }
+);

@@ -6,6 +6,12 @@ import type { IReadonlyDirectedGraph } from '../../containers/graph/directed-gra
 import type { GraphTraversalDirection } from './interfaces';
 import {StdError} from "../../errors";
 
+
+const DIRECTED_GRAPH_BRAND: unique symbol = /*#__PURE__*/ Symbol.for(
+    'jsus-store.DirectedGraph'
+);
+const GRAPH_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.Graph');
+
 /**
  * Sentinel index representing null / absent vertex or edge IDs.
  * @internal
@@ -71,7 +77,6 @@ const MAX_INIT_HEAP_CAP = 512;
  */
 export interface IDirectedGraphInternalView<K, V, E>
   extends IReadonlyDirectedGraph<K, V, E> {
-  readonly _isDirectedGraph?: true;
   readonly _vTopo: Int32Array;
   readonly _eTopo: Int32Array;
   readonly _keys: (K | undefined)[];
@@ -90,7 +95,6 @@ export interface IDirectedGraphInternalView<K, V, E>
  */
 export interface IUndirectedGraphInternalView<K, V, E>
   extends IReadonlyGraph<K, V, E> {
-  readonly _isGraph?: true;
   readonly isDirected: false;
   readonly _vTopo: Int32Array;
   readonly _eTopo: Int32Array;
@@ -335,13 +339,15 @@ export function sameValueZero<T>(a: T, b: T): boolean {
  * @internal
  */
 export function asDirectedView<K, V, E>(
-  graph: IReadonlyGraph<K, V, E>
+    graph: IReadonlyGraph<K, V, E>
 ): IDirectedGraphInternalView<K, V, E> | null {
   if (graph === null || typeof graph !== 'object') {
     return null;
   }
-  const candidate = graph as unknown as IDirectedGraphInternalView<K, V, E>;
-  return candidate._isDirectedGraph === true ? candidate : null;
+  if ((graph as { readonly [DIRECTED_GRAPH_BRAND]?: unknown })[DIRECTED_GRAPH_BRAND] !== true) {
+    return null;
+  }
+  return graph as unknown as IDirectedGraphInternalView<K, V, E>;
 }
 
 /**
@@ -349,13 +355,15 @@ export function asDirectedView<K, V, E>(
  * @internal
  */
 export function asUndirectedView<K, V, E>(
-  graph: IReadonlyGraph<K, V, E>
+    graph: IReadonlyGraph<K, V, E>
 ): IUndirectedGraphInternalView<K, V, E> | null {
   if (graph === null || typeof graph !== 'object') {
     return null;
   }
-  const candidate = graph as unknown as IUndirectedGraphInternalView<K, V, E>;
-  return candidate._isGraph === true ? candidate : null;
+  if ((graph as { readonly [GRAPH_BRAND]?: unknown })[GRAPH_BRAND] !== true) {
+    return null;
+  }
+  return graph as unknown as IUndirectedGraphInternalView<K, V, E>;
 }
 
 /**

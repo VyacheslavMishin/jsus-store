@@ -37,6 +37,8 @@ type IsHomogeneousNaturalKey<K> = [K] extends [number]
       ? true
       : false;
 
+const BTREE_MAP_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.BTreeMap');
+
 type BTreeMapArgs<K> = IsHomogeneousNaturalKey<K> extends true
   ? [comparator?: Comparator<K>]
   : [comparator: Comparator<K>];
@@ -74,7 +76,6 @@ class BTreeNode<K, V> implements IBTreeNodeView<K, V> {
  * @template V Type of associated values.
  */
 export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
-  private readonly _isBTreeMap: true;
   private _comparator: Comparator<K>;
   private _isDefaultCmp: boolean;
   private _root: BTreeNode<K, V> | undefined;
@@ -113,7 +114,6 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
         ? (defaultComparator as Comparator<K>)
         : rawComparator;
 
-    this._isBTreeMap = true;
     this._comparator = cmp;
     this._isDefaultCmp = cmp === (defaultComparator as Comparator<K>);
     this._root = undefined;
@@ -130,14 +130,14 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
   }
 
   /**
-   * Type guard verifying whether `value` is a `BTreeMap` instance
+   * Cross-realm type guard verifying whether `value` is a `BTreeMap` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isBTreeMap(value: unknown): value is BTreeMap<unknown, unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as BTreeMap<unknown, unknown>)._isBTreeMap === true
+      (value as { readonly [BTREE_MAP_BRAND]?: unknown })[BTREE_MAP_BRAND] === true
     );
   }
 
@@ -2039,3 +2039,9 @@ export class BTreeMap<K, V> implements IBTreeMap<K, V>, IBTreeMapView<K, V> {
     );
   }
 }
+/*#__PURE__*/ Object.defineProperty(BTreeMap.prototype, BTREE_MAP_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});
