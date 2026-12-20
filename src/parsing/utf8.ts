@@ -4,7 +4,7 @@ import { Utf8DecodeStatus } from './interfaces';
 import type { IUtf8DecoderState } from './interfaces';
 
 const UTF8_ACCEPT = 0;
-const UTF8_REJECT = 12;
+const UTF8_REJECT = 16;
 
 const ASCII_MAX = 0x7f;
 const BYTE_MASK = 0xff;
@@ -55,28 +55,29 @@ const UTF8_BYTE_CLASS: Uint8Array = /*#__PURE__*/ new Uint8Array([
 
 /**
  * State transition table for RFC 3629 UTF-8 DFA (9 states x 16-byte row stride).
- * State 0 = Accept, State 12 = Reject, States 24..96 = Multi-byte in progress.
+ * State 0 = Accept, State 16 = Reject, States 32..128 = Multi-byte in progress.
  */
 const UTF8_TRANSITION: Uint8Array = /*#__PURE__*/ new Uint8Array([
   // State 0 (Accept)
-  0,12,24,36,60,96,84,12,12,12,48,72, 12,12,12,12,
-  // State 12 (Reject)
-  12,12,12,12,12,12,12,12,12,12,12,12, 12,12,12,12,
-  // State 24 (2-byte: expecting 1 continuation)
-  12, 0,12,12,12,12,12, 0,12, 0,12,12, 12,12,12,12,
-  // State 36 (3-byte: expecting 2 continuations)
-  12,24,12,12,12,12,12,24,12,24,12,12, 12,12,12,12,
-  // State 48 (3-byte after 0xE0: continuation must be 0xA0..0xBF, class 7)
-  12,12,12,12,12,12,12,24,12,12,12,12, 12,12,12,12,
-  // State 60 (3-byte after 0xED: continuation must be 0x80..0x9F, classes 1 or 9, rejecting surrogates)
-  12,24,12,12,12,12,12,12,12,24,12,12, 12,12,12,12,
-  // State 72 (4-byte after 0xF0: continuation must be 0x90..0xBF, classes 7 or 9)
-  12,12,12,12,12,12,12,36,12,36,12,12, 12,12,12,12,
-  // State 84 (4-byte after 0xF1..0xF3: expecting 3 continuations)
-  12,36,12,12,12,12,12,36,12,36,12,12, 12,12,12,12,
-  // State 96 (4-byte after 0xF4: continuation must be 0x80..0x8F, class 1, capping at U+10FFFF)
-  12,36,12,12,12,12,12,12,12,12,12,12, 12,12,12,12,
+  0,16,32,48,80,128,112,16,16,16,64,96, 16,16,16,16,
+  // State 16 (Reject)
+  16,16,16,16,16,16,16,16,16,16,16,16, 16,16,16,16,
+  // State 32 (2-byte: expecting 1 continuation)
+  16, 0,16,16,16,16,16, 0,16, 0,16,16, 16,16,16,16,
+  // State 48 (3-byte: expecting 2 continuations)
+  16,32,16,16,16,16,16,32,16,32,16,16, 16,16,16,16,
+  // State 64 (3-byte after 0xE0: continuation must be 0xA0..0xBF, class 7)
+  16,16,16,16,16,16,16,32,16,16,16,16, 16,16,16,16,
+  // State 80 (3-byte after 0xED: continuation must be 0x80..0x9F, classes 1 or 9, rejecting surrogates)
+  16,32,16,16,16,16,16,16,16,32,16,16, 16,16,16,16,
+  // State 96 (4-byte after 0xF0: continuation must be 0x90..0xBF, classes 7 or 9)
+  16,16,16,16,16,16,16,48,16,48,16,16, 16,16,16,16,
+  // State 112 (4-byte after 0xF1..0xF3: expecting 3 continuations)
+  16,48,16,16,16,16,16,48,16,48,16,16, 16,16,16,16,
+  // State 128 (4-byte after 0xF4: continuation must be 0x80..0x8F, class 1, capping at U+10FFFF)
+  16,48,16,16,16,16,16,16,16,16,16,16, 16,16,16,16,
 ]);
+
 
 const SHARED_TEXT_DECODER =
   typeof TextDecoder !== 'undefined' ? /*#__PURE__*/ new TextDecoder('utf-8') : null;
