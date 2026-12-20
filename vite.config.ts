@@ -47,6 +47,7 @@ export default defineConfig({
         'network/event-source/index': resolve(__dirname, 'src/network/event-source/index.ts'),
         'network/web-socket/index': resolve(__dirname, 'src/network/web-socket/index.ts'),
         'errors/index': resolve(__dirname, 'src/errors/index.ts'),
+        'parsing/index': resolve(__dirname, 'src/parsing/index.ts'),
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {

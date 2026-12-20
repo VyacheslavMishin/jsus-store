@@ -218,6 +218,11 @@
       "types": "./dist/errors/index.d.ts",
       "import": "./dist/errors/index.js",
       "require": "./dist/errors/index.cjs"
+    },
+    "./parsing": {
+      "types": "./dist/parsing/index.d.ts",
+      "import": "./dist/parsing/index.js",
+      "require": "./dist/parsing/index.cjs"
     }
   },
   "typesVersions": {
