@@ -248,11 +248,11 @@ export class LineSplitter implements ILineSplitter {
   public flush(onLine: (line: string, lineNumber: number) => void): void {
     if (this._pendingCr) {
       this._pendingCr = false;
-      const lineNum = this._streamLineNumber + 1;
-      this._streamLineNumber = lineNum;
-      this._lineNumber = lineNum;
-
       if (this._keepNewline) {
+        const lineNum = this._streamLineNumber + 1;
+        this._streamLineNumber = lineNum;
+        this._lineNumber = lineNum;
+
         if (this._charCarryLen > 0) {
           this._pushCharCode(CODE_CR);
           const line = materializeCharBuffer(this._charCarry, this._charCarryLen);
@@ -266,8 +266,6 @@ export class LineSplitter implements ILineSplitter {
         } else {
           onLine('\r', lineNum);
         }
-      } else if (!this._skipEmpty) {
-        onLine('', lineNum);
       }
       return;
     }
@@ -492,16 +490,16 @@ export class LineSplitter implements ILineSplitter {
 
     if (this._pendingCr) {
       this._pendingCr = false;
-      const lineNum = this._streamLineNumber + 1;
-      this._streamLineNumber = lineNum;
-      this._lineNumber = lineNum;
-
       const startsWithLf = chunk.charCodeAt(0) === CODE_LF;
       if (startsWithLf) {
         pos = 1;
       }
 
       if (keepNewline) {
+        const lineNum = this._streamLineNumber + 1;
+        this._streamLineNumber = lineNum;
+        this._lineNumber = lineNum;
+
         if (this._charCarryLen === 0) {
           onLine(startsWithLf ? '\r\n' : '\r', lineNum);
         } else {
@@ -513,8 +511,6 @@ export class LineSplitter implements ILineSplitter {
           this._charCarryLen = 0;
           onLine(line, lineNum);
         }
-      } else if (!skipEmpty) {
-        onLine('', lineNum);
       }
     }
 
@@ -547,15 +543,13 @@ export class LineSplitter implements ILineSplitter {
             const lineContent = this._materializeWithCharCarry(chunk, pos, crHint);
             this._charCarryLen = 0;
 
-            if (lineContent.length === 0 && skipEmpty) {
-              this._pendingCr = true;
-            } else {
-              const lineNum = this._streamLineNumber + 1;
-              this._streamLineNumber = lineNum;
+            const lineNum = this._streamLineNumber + 1;
+            this._streamLineNumber = lineNum;
+            this._pendingCr = true;
+
+            if (lineContent.length > 0 || !skipEmpty) {
               this._lineNumber = lineNum;
               onLine(lineContent, lineNum);
-              this._pendingCr = true;
-              this._streamLineNumber--;
             }
           }
           this._streamOffset += len;
@@ -620,16 +614,16 @@ export class LineSplitter implements ILineSplitter {
 
     if (this._pendingCr) {
       this._pendingCr = false;
-      const lineNum = this._streamLineNumber + 1;
-      this._streamLineNumber = lineNum;
-      this._lineNumber = lineNum;
-
       const startsWithLf = chunk[0] === CODE_LF;
       if (startsWithLf) {
         pos = 1;
       }
 
       if (keepNewline) {
+        const lineNum = this._streamLineNumber + 1;
+        this._streamLineNumber = lineNum;
+        this._lineNumber = lineNum;
+
         if (this._byteCarryLen === 0) {
           onLine(startsWithLf ? '\r\n' : '\r', lineNum);
         } else {
@@ -641,8 +635,6 @@ export class LineSplitter implements ILineSplitter {
           this._byteCarryLen = 0;
           onLine(line, lineNum);
         }
-      } else if (!skipEmpty) {
-        onLine('', lineNum);
       }
     }
 
@@ -675,15 +667,13 @@ export class LineSplitter implements ILineSplitter {
             const lineContent = this._decodeWithByteCarry(chunk, pos, crHint);
             this._byteCarryLen = 0;
 
-            if (lineContent.length === 0 && skipEmpty) {
-              this._pendingCr = true;
-            } else {
-              const lineNum = this._streamLineNumber + 1;
-              this._streamLineNumber = lineNum;
+            const lineNum = this._streamLineNumber + 1;
+            this._streamLineNumber = lineNum;
+            this._pendingCr = true;
+
+            if (lineContent.length > 0 || !skipEmpty) {
               this._lineNumber = lineNum;
               onLine(lineContent, lineNum);
-              this._pendingCr = true;
-              this._streamLineNumber--;
             }
           }
           this._streamOffset += len;
