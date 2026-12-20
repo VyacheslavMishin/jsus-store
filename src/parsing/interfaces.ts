@@ -482,6 +482,12 @@ export interface IQueryEntryView {
 
   /** Parses the value directly as a float (`NaN` if invalid). */
   valueFloat(): number;
+
+  /**
+   * Parses the value as a boolean (`"true"` / `"1"` -> `true`, `"false"` / `"0"` -> `false`,
+   * `undefined` otherwise) without allocating strings.
+   */
+  valueBool(): boolean | undefined;
 }
 
 /**
@@ -507,6 +513,12 @@ export interface IQueryParserOptions {
   readonly plusAsSpace?: boolean;
 
   /**
+   * Stop scanning when `#` (`0x23`) fragment delimiter is encountered.
+   * @default false
+   */
+  readonly stopAtHash?: boolean;
+
+  /**
    * Maximum number of pairs allowed before throwing `ParseError`.
    * @default 1000
    */
@@ -522,4 +534,10 @@ export interface IQueryParser extends IForwardIterator<IQueryEntryView> {
 
   /** Resets the parser with an optional new `string | Uint8Array` source. */
   reset(source?: string | Uint8Array): this;
+
+  /**
+   * Materializes all remaining pairs into a plain object (`string` for unique keys,
+   * `string[]` when a key appears multiple times).
+   */
+  toRecord(): Record<string, string | string[]>;
 }
