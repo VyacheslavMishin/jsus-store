@@ -609,13 +609,13 @@ export interface IPatternCaptureDelimitedOptions {
 /**
  * Helper type making all properties in `T` optional (`| undefined`) when captured inside `.optional(...)`.
  */
-export type PartialPatternFields<T extends Record<string, unknown>> = {
+export type PartialPatternFields<T extends object> = {
   readonly [K in keyof T]?: T[K] | undefined;
 };
 /**
  * Fluent compile-time-typed builder for linear-time, ReDoS-safe pattern parsers.
  */
-export interface IPatternBuilder<TResult extends Record<string, unknown> = Record<never, never>> {
+export interface IPatternBuilder<TResult extends object = Record<never, never>> {
   /** Matches an exact string literal without capturing. */
   literal(text: string): IPatternBuilder<TResult>;
 
@@ -694,7 +694,7 @@ export interface IPatternBuilder<TResult extends Record<string, unknown> = Recor
    * Executes an optional sub-pattern. If the sub-pattern fails, the scanner cursor
    * rewinds cleanly and all fields declared inside the sub-pattern remain `undefined`.
    */
-  optional<TSub extends Record<string, unknown>>(
+  optional<TSub extends object>(
     buildSubPattern: (builder: IPatternBuilder<Record<never, never>>) => IPatternBuilder<TSub>
   ): IPatternBuilder<TResult & PartialPatternFields<TSub>>;
 
@@ -708,7 +708,7 @@ export interface IPatternBuilder<TResult extends Record<string, unknown> = Recor
 /**
  * Compiled linear-time pattern parser (O(N), zero-RegExp, zero-ReDoS).
  */
-export interface IPatternParser<TResult extends Record<string, unknown>> {
+export interface IPatternParser<TResult extends object> {
   /**
    * Allocates a monomorphic result template with all declared keys initialized to `undefined`.
    * Pass the returned object to `parse(source, out)` / `tryParse(source, out)` in hot loops

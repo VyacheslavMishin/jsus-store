@@ -199,7 +199,7 @@ function readBoolToken(scanner: IBaseScanner): boolean | undefined {
 /**
  * Fluent compile-time-typed builder for linear-time, ReDoS-safe pattern parsers.
  */
-class PatternBuilder<TResult extends Record<string, unknown> = Record<never, never>>
+class PatternBuilder<TResult extends object = Record<never, never>>
   implements IPatternBuilder<TResult>
 {
   private readonly _ops: IPatternInstruction[];
@@ -447,7 +447,7 @@ class PatternBuilder<TResult extends Record<string, unknown> = Record<never, nev
     return this as unknown as IPatternBuilder<TResult & { readonly [K in TKey]: TValue }>;
   }
 
-  public optional<TSub extends Record<string, unknown>>(
+  public optional<TSub extends object>(
     buildSubPattern: (builder: IPatternBuilder<Record<never, never>>) => IPatternBuilder<TSub>
   ): IPatternBuilder<TResult & PartialPatternFields<TSub>> {
     const subBuilder = new PatternBuilder<Record<never, never>>();
@@ -484,7 +484,7 @@ const EXEC_MISMATCH = 1;
  * Executes a flat instruction array over a reusable {@link CharScanner} or {@link ByteScanner}
  * without backtracking across committed steps.
  */
-class CompiledPatternParser<TResult extends Record<string, unknown>>
+class CompiledPatternParser<TResult extends object>
   implements IPatternParser<TResult>
 {
   private readonly _ops: readonly IPatternInstruction[];
@@ -515,7 +515,7 @@ class CompiledPatternParser<TResult extends Record<string, unknown>>
   }
 
   public parse(source: string | Uint8Array, out?: TResult): TResult {
-    const target = out ?? this.createResult();
+    const target = (out ?? this.createResult()) as Record<string, unknown>;
     this._resetTargetFields(target);
 
     const scanner: IBaseScanner = typeof source === 'string'
@@ -524,11 +524,11 @@ class CompiledPatternParser<TResult extends Record<string, unknown>>
 
     this._markDepth = 0;
     this._executeOps(scanner, this._ops, target, true);
-    return target;
+    return target as TResult;
   }
 
   public tryParse(source: string | Uint8Array, out?: TResult): TResult | null {
-    const target = out ?? this.createResult();
+    const target = (out ?? this.createResult()) as Record<string, unknown>;
     this._resetTargetFields(target);
 
     const scanner: IBaseScanner = typeof source === 'string'
@@ -537,7 +537,7 @@ class CompiledPatternParser<TResult extends Record<string, unknown>>
 
     this._markDepth = 0;
     const status = this._executeOps(scanner, this._ops, target, false);
-    return status === EXEC_OK ? target : null;
+    return status === EXEC_OK ? (target as TResult) : null;
   }
 
   private _resetTargetFields(target: Record<string, unknown>): void {
