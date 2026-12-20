@@ -9,6 +9,7 @@ import type { ILineSplitter, ILineSplitterOptions } from './interfaces';
 import { decodeUtf8Slice, utf8SequenceLength } from './utf8';
 
 const DEFAULT_MAX_RECORD_LENGTH = 1_048_576;
+const MAX_SMI = 0x3fffffff;
 const EMPTY_BYTES = new Uint8Array(0);
 const EMPTY_CHARS = new Uint16Array(0);
 const INITIAL_CARRY_CAPACITY = 256;
@@ -92,9 +93,9 @@ function resolveMaxRecordLength(value: number | undefined): number {
   if (value === undefined) {
     return DEFAULT_MAX_RECORD_LENGTH;
   }
-  if (typeof value !== 'number' || Number.isNaN(value) || value <= 0) {
+  if (typeof value !== 'number' || (value | 0) !== value || value <= 0 || value > MAX_SMI) {
     throw new StdError<'ERR_INVALID_ARGUMENT', { readonly maxRecordLength: number }>(
-      `Invalid maxRecordLength: expected positive number, got ${value}`,
+      `Invalid maxRecordLength: expected positive SMI integer in [1, ${MAX_SMI}], got ${value}`,
       {
         code: 'ERR_INVALID_ARGUMENT',
         context: { maxRecordLength: value },
@@ -114,12 +115,6 @@ function resolveMaxRecordLength(value: number | undefined): number {
  *   with safe boundary handling for split `\r\n`, UTF-16 surrogate pairs, and multi-byte UTF-8 sequences.
  */
 export class LineSplitter implements ILineSplitter {
-  /**
-   * Brand marker for cross-realm structural recognition without `instanceof`.
-   * @internal
-   */
-  readonly _isLineSplitter = true as const;
-
   public readonly kind = IteratorKind.Forward;
 
   private readonly _skipEmpty: boolean;
@@ -385,8 +380,7 @@ export class LineSplitter implements ILineSplitter {
         this._done = true;
       }
 
-      const nextIndex = this._index + 1;
-      this._index = nextIndex;
+      this._index = (this._index + 1) | 0;
       this._step.value = line;
       this._step.done = false;
       return this._step as IteratorStep<string>;
@@ -468,8 +462,7 @@ export class LineSplitter implements ILineSplitter {
         this._done = true;
       }
 
-      const nextIndex = this._index + 1;
-      this._index = nextIndex;
+      this._index = (this._index + 1) | 0;
       this._step.value = line;
       this._step.done = false;
       return this._step as IteratorStep<string>;
