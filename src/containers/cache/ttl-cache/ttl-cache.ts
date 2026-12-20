@@ -16,6 +16,7 @@ const PRUNE_BUDGET_ON_SET = 8;
 const EMPTY_BUFFER: readonly unknown[] = [];
 const EMPTY_F64 = new Float64Array(0);
 const DEFAULT_NOW: () => number = Date.now;
+const TTL_CACHE_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.TTLCache');
 
 /**
  * Zero-timer, array-backed 4-ary min-heap TTL cache (`O(1)` lookup/peek, `O(log4 N)` expiry maintenance).
@@ -28,7 +29,6 @@ const DEFAULT_NOW: () => number = Date.now;
  * @template V Type of cached values.
  */
 export class TTLCache<K, V> implements ITTLCache<K, V>, ITTLCacheView<K, V> {
-  private readonly _isTTLCache: true;
   private readonly _indexMap: Map<K, number>;
   /** @internal */
   _keys: (K | undefined)[];
@@ -71,7 +71,6 @@ export class TTLCache<K, V> implements ITTLCache<K, V>, ITTLCacheView<K, V> {
       options?.initialCapacity === undefined ? 0 : options.initialCapacity;
     TTLCache._assertValidInitialCapacity(initialCapacity, maxSize);
 
-    this._isTTLCache = true;
     this._indexMap = new Map<K, number>();
 
     if (initialCapacity === 0) {
@@ -100,14 +99,14 @@ export class TTLCache<K, V> implements ITTLCache<K, V>, ITTLCacheView<K, V> {
   }
 
   /**
-   * Type guard verifying whether `value` is a `TTLCache` instance
+   * Cross-realm type guard verifying whether `value` is a `TTLCache` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isTTLCache(value: unknown): value is TTLCache<unknown, unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as TTLCache<unknown, unknown>)._isTTLCache === true
+      (value as { readonly [TTL_CACHE_BRAND]?: unknown })[TTL_CACHE_BRAND] === true
     );
   }
 
@@ -1125,3 +1124,9 @@ export class TTLCache<K, V> implements ITTLCache<K, V>, ITTLCacheView<K, V> {
     );
   }
 }
+/*#__PURE__*/ Object.defineProperty(TTLCache.prototype, TTL_CACHE_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});

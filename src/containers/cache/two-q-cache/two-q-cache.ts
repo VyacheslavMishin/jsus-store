@@ -23,6 +23,7 @@ import {
 const MAX_CAPACITY = 0x3fffffff;
 const DEFAULT_IN_RATIO = 0.25;
 const DEFAULT_OUT_RATIO = 0.5;
+const TWO_Q_CACHE_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.TwoQCache');
 
 const enum TwoQSegment {
   Pooled = 0,
@@ -50,7 +51,6 @@ interface TwoQNode<K, V> {
  *   `peek()`, `get()`, and iterators.
  */
 export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
-  private readonly _isTwoQCache: true;
   private readonly _map: Map<K, TwoQNode<K, V>>;
   /** @internal */
   _inHead: TwoQNode<K, V> | null;
@@ -85,7 +85,6 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
     const outRatio = options?.outRatio ?? DEFAULT_OUT_RATIO;
     TwoQCache._assertValidRatios(inRatio, outRatio);
 
-    this._isTwoQCache = true;
     this._map = new Map<K, TwoQNode<K, V>>();
     this._inHead = null;
     this._inTail = null;
@@ -111,14 +110,14 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
   }
 
   /**
-   * Type guard verifying whether `value` is a `TwoQCache` instance
+   * Cross-realm type guard verifying whether `value` is a `TwoQCache` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isTwoQCache(value: unknown): value is TwoQCache<unknown, unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as TwoQCache<unknown, unknown>)._isTwoQCache === true
+      (value as { readonly [TWO_Q_CACHE_BRAND]?: unknown })[TWO_Q_CACHE_BRAND] === true
     );
   }
 
@@ -987,3 +986,10 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
     );
   }
 }
+
+/*#__PURE__*/ Object.defineProperty(TwoQCache.prototype, TWO_Q_CACHE_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});

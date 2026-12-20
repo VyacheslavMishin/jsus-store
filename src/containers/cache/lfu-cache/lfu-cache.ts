@@ -19,6 +19,7 @@ import {
 } from './iterators';
 
 const MAX_CAPACITY = 0x3fffffff;
+const LFU_CACHE_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.LFUCache');
 
 interface LFUNode<K, V> {
   key: K;
@@ -46,7 +47,6 @@ interface LFUBucket<K, V> {
  * - When full, inserting a new key reuses the evicted `back` node in place (`0 B/op`).
  */
 export class LFUCache<K, V> implements ILFUCache<K, V>, ILFUCacheView<K, V> {
-  private readonly _isLFUCache: true;
   private readonly _map: Map<K, LFUNode<K, V>>;
   /** @internal */
   _frontBucket: LFUBucket<K, V> | null;
@@ -61,7 +61,6 @@ export class LFUCache<K, V> implements ILFUCache<K, V>, ILFUCacheView<K, V> {
   constructor(capacity: number, entries?: Iterable<readonly [K, V]>) {
     LFUCache._assertValidCapacity(capacity);
 
-    this._isLFUCache = true;
     this._map = new Map<K, LFUNode<K, V>>();
     this._frontBucket = null;
     this._backBucket = null;
@@ -76,14 +75,14 @@ export class LFUCache<K, V> implements ILFUCache<K, V>, ILFUCacheView<K, V> {
   }
 
   /**
-   * Type guard verifying whether `value` is an `LFUCache` instance
+   * Cross-realm type guard verifying whether `value` is an `LFUCache` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isLFUCache(value: unknown): value is LFUCache<unknown, unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as LFUCache<unknown, unknown>)._isLFUCache === true
+      (value as { readonly [LFU_CACHE_BRAND]?: unknown })[LFU_CACHE_BRAND] === true
     );
   }
 
@@ -741,3 +740,10 @@ export class LFUCache<K, V> implements ILFUCache<K, V>, ILFUCacheView<K, V> {
     );
   }
 }
+
+/*#__PURE__*/ Object.defineProperty(LFUCache.prototype, LFU_CACHE_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});

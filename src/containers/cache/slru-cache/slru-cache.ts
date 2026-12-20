@@ -22,6 +22,7 @@ import {
 
 const MAX_CAPACITY = 0x3fffffff;
 const DEFAULT_PROTECTED_RATIO = 0.8;
+const SLRU_CACHE_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.SLRUCache');
 
 const enum SLRUSegment {
   Pooled = 0,
@@ -48,7 +49,6 @@ interface SLRUNode<K, V> {
  *   (or `protected` LRU if `probationary` is empty), which is evicted first when full.
  */
 export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
-  private readonly _isSLRUCache: true;
   private readonly _map: Map<K, SLRUNode<K, V>>;
   /** @internal */
   _protHead: SLRUNode<K, V> | null;
@@ -77,7 +77,6 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
     const protectedRatio = options?.protectedRatio ?? DEFAULT_PROTECTED_RATIO;
     SLRUCache._assertValidRatio(protectedRatio);
 
-    this._isSLRUCache = true;
     this._map = new Map<K, SLRUNode<K, V>>();
     this._protHead = null;
     this._protTail = null;
@@ -98,14 +97,14 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
   }
 
   /**
-   * Type guard verifying whether `value` is an `SLRUCache` instance
+   * Cross-realm type guard verifying whether `value` is an `SLRUCache` instance
    * without `instanceof` or `in` for clean tree-shaking.
    */
   static isSLRUCache(value: unknown): value is SLRUCache<unknown, unknown> {
     return (
       value !== null &&
       typeof value === 'object' &&
-      (value as SLRUCache<unknown, unknown>)._isSLRUCache === true
+      (value as { readonly [SLRU_CACHE_BRAND]?: unknown })[SLRU_CACHE_BRAND] === true
     );
   }
 
@@ -803,3 +802,10 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
     );
   }
 }
+
+/*#__PURE__*/ Object.defineProperty(SLRUCache.prototype, SLRU_CACHE_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});
