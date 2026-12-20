@@ -2,16 +2,16 @@
 
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { StdError } from '../../src';
-import { ByteScanner } from '../../src/parsing/byte-scanner';
-import { CharScanner } from '../../src/parsing/char-scanner';
-import { isParseError } from '../../src/parsing/errors';
-import { CharClass } from '../../src/parsing/interfaces';
+import { ByteScanner } from '../../src';
+import { CharScanner } from '../../src';
+import { isParseError } from '../../src';
+import { CharClass } from '../../src';
 import type {
   IBaseScanner,
   IByteScanner,
   ICharScanner,
   IScannerMark,
-} from '../../src/parsing/interfaces';
+} from '../../src';
 import {
   createTokenRange,
   resetTokenRange,
@@ -22,7 +22,7 @@ import {
   scanUntil,
   scanUntilClass,
   scanWhile,
-} from '../../src/parsing/combinators';
+} from '../../src';
 
 describe('parsing scanners: CharScanner and ByteScanner', () => {
   describe('CharScanner', () => {

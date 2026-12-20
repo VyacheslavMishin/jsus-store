@@ -3,14 +3,14 @@
 import { describe, it, expect, expectTypeOf } from 'vitest';
 import { isStdError, StdError } from '../../src';
 import { buildByteSnippet, buildStringSnippet } from '../../src/parsing/_diagnostics';
-import { isParseError, ParseError } from '../../src/parsing/errors';
-import { CharClass, Utf8DecodeStatus } from '../../src/parsing/interfaces';
-import type { IParseError } from '../../src/parsing/interfaces';
+import { isParseError, ParseError } from '../../src';
+import { CharClass, Utf8DecodeStatus } from '../../src';
+import type { IParseError } from '../../src';
 import {
   ASCII_TABLE,
   CharTable,
   createCharTable,
-} from '../../src/parsing/tables';
+} from '../../src';
 import {
   createUtf8DecoderState,
   decodeUtf8Slice,
@@ -18,7 +18,7 @@ import {
   resetUtf8DecoderState,
   stepUtf8Decoder,
   utf8SequenceLength,
-} from '../../src/parsing/utf8';
+} from '../../src';
 
 describe('parsing core: CharTable, Utf8Codec, and ParseError', () => {
   describe('CharTable and ASCII_TABLE', () => {
