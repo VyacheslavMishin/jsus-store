@@ -100,10 +100,10 @@ export interface KeyedBatcherOptions<K, V> extends RequestBatcherOptions {
 
   /**
    * Optional handler invoked when a requested key is absent from the array returned by {@link fetch}.
-   * Return an {@link Error} instance to reject that individual `load(key)` call,
+   * Return an {@link Error} (or {@link StdError}) instance to reject that individual `load(key)` call,
    * or return a fallback value `V` (e.g. `null` or `undefined` if permitted by `V`).
    *
-   * @default Creates `new Error("No item found for key ...")`
+   * @default Creates `new StdError("No item found for key ...", { code: "ERR_NOT_FOUND", context: { key } })`
    */
   readonly onMissing?: (key: K) => V | Error;
 }
