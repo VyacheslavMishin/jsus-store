@@ -1103,9 +1103,9 @@ export class QueryParser implements IQueryParser {
       this._paramCount = nextCount;
 
       const keyStart = pos;
-      let keyEnd = pos;
+      let keyEnd = -1;
       let valStart = 0;
-      let valEnd = 0;
+      let valEnd = -1;
       let flags = 0;
       let inValue = false;
 
@@ -1135,7 +1135,6 @@ export class QueryParser implements IQueryParser {
           flags |= FLAG_HAS_VALUE;
           pos++;
           valStart = pos;
-          valEnd = pos;
           continue;
         }
         if (code === CODE_PERCENT) {
@@ -1165,13 +1164,14 @@ export class QueryParser implements IQueryParser {
         pos++;
       }
 
-      if (pos === len) {
-        if (!inValue) {
+      if (!inValue) {
+        if (keyEnd === -1) {
           keyEnd = len;
-        } else if (valEnd < valStart) {
-          valEnd = len;
         }
+      } else if (valEnd === -1) {
+        valEnd = len;
       }
+
 
       this._offset = pos;
       if (pos >= len) {
@@ -1234,9 +1234,9 @@ export class QueryParser implements IQueryParser {
       this._paramCount = nextCount;
 
       const keyStart = pos;
-      let keyEnd = pos;
+      let keyEnd = -1;
       let valStart = 0;
-      let valEnd = 0;
+      let valEnd = -1;
       let flags = 0;
       let inValue = false;
 
@@ -1266,7 +1266,6 @@ export class QueryParser implements IQueryParser {
           flags |= FLAG_HAS_VALUE;
           pos++;
           valStart = pos;
-          valEnd = pos;
           continue;
         }
         if (b === CODE_PERCENT) {
@@ -1296,12 +1295,12 @@ export class QueryParser implements IQueryParser {
         pos++;
       }
 
-      if (pos === len) {
-        if (!inValue) {
+      if (!inValue) {
+        if (keyEnd === -1) {
           keyEnd = len;
-        } else if (valEnd < valStart) {
-          valEnd = len;
         }
+      } else if (valEnd === -1) {
+        valEnd = len;
       }
 
       this._offset = pos;
