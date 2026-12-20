@@ -50,12 +50,6 @@ const HEX_ALPHA_OFFSET = 10;
  * - RFC 3629 UTF-8 code point decoding (`nextUtf8CodePoint`) and zero-copy views (`subarray`).
  */
 export class ByteScanner implements IByteScanner {
-  /**
-   * Brand marker for cross-realm structural recognition without `instanceof`.
-   * @internal
-   */
-  readonly _isByteScanner = true as const;
-
   private _source: Uint8Array;
   private _length: number;
   private _offset: number;

@@ -42,11 +42,6 @@ const HEX_ALPHA_OFFSET = 10;
  * - Backtracking via reusable {@link IScannerMark} snapshots (`mark` / `restore`).
  */
 export class CharScanner implements ICharScanner {
-  /**
-   * Brand marker for cross-realm structural recognition without `instanceof`.
-   * @internal
-   */
-  readonly _isCharScanner = true as const;
 
   private _source: string;
   private _length: number;

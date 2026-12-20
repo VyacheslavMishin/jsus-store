@@ -44,12 +44,6 @@ export interface ICharTableRule {
  * 256-entry branchless character classification lookup table backed by a `Uint8Array(256)`.
  */
 export class CharTable implements ICharTable {
-  /**
-   * Brand marker for cross-realm structural recognition without `instanceof`.
-   * @internal
-   */
-  readonly _isCharTable = true as const;
-
   public readonly table: Uint8Array;
 
   constructor(table?: Uint8Array) {
