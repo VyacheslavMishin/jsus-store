@@ -47,7 +47,7 @@ export default defineConfig({
         },
 
         socialLinks: [
-            { icon: 'github', link: 'https://github.com' }, // добавь /VyacheslavMishin/jsus-store
+            { icon: 'github', link: 'https://github.com/VyacheslavMishin/jsus-store' },
         ],
 
         footer: {

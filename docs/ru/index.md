@@ -14,7 +14,7 @@ hero:
       link: /ru/guide/08-benchmarks
     - theme: alt
       text: GitHub
-      link: https://github.com
+      link: https://github.com/VyacheslavMishin/jsus-store
 
 features:
   - icon: ⚡

@@ -275,13 +275,7 @@ A dense Disjoint-Set (Union-Find) forest over non-negative 30-bit SMI indices `[
 import { DisjointSet } from 'jsus-store/disjoint-set';
 
 // Build a 6-node forest and apply edges atomically
-const dsu = DisjointSet.fromEdges(6, [,
- ,
- ,
-]);
-
-console.log(dsu.components);      // 3 ({0,1,2}, {3,4}, {5})
-console.log(dsu.connected(0, 2)); // true
+const dsu = DisjointSet.fromEdges(6, [[0, 1], [1, 2], [3, 4]]); // true
 console.log(dsu.setSize(0));      // 3
 
 // Zero-allocation traversal over component members

@@ -1,8 +1,8 @@
 # jsus-store — Zero-Allocation Standard Library for TypeScript & JavaScript
 
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.io)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)](https://github.io)
-[![Tree-Shakable](https://img.shields.io/badge/tree--shakable-yes-success)](https://github.io)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://vyacheslavmishin.github.io/jsus-store/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)](https://vyacheslavmishin.github.io/jsus-store/)
+[![Tree-Shakable](https://img.shields.io/badge/tree--shakable-yes-success)](https://vyacheslavmishin.github.io/jsus-store/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](./LICENSE)
 
 A runtime-agnostic standard library of data structures, lazy evaluation pipelines, backpressure-aware async primitives, resilient streaming clients, and single-pass ReDoS-free parsers—engineered for **predictable latency**, **`0 B/op` steady-state traversal**, and **strict tree-shaking**.
@@ -62,7 +62,7 @@ console.log(parseLog.parse('ERROR 503', out)); // { level: 'ERROR', status: 503 
 
 ## Performance Highlights
 
-Measured on Node.js `v23.11.1` with `--expose-gc` ([full tables & methodology](https://github.io)):
+Measured on Node.js `v23.11.1` with `--expose-gc` ([full tables & methodology](https://vyacheslavmishin.github.io/jsus-store/)):
 
 | Benchmark | Baseline | `jsus-store` | Speedup |
 | :--- | :--- | :--- | :--- |

@@ -274,13 +274,7 @@ console.log(permissions.countRange(0, 10));        // 5
 import { DisjointSet } from 'jsus-store/disjoint-set';
 
 // Создаём лес из 6 вершин и атомарно применяем список рёбер
-const dsu = DisjointSet.fromEdges(6, [,
- ,
- ,
-]);
-
-console.log(dsu.components);      // 3 ({0,1,2}, {3,4}, {5})
-console.log(dsu.connected(0, 2)); // true
+const dsu = DisjointSet.fromEdges(6, [[0, 1], [1, 2], [3, 4]]); // true
 console.log(dsu.setSize(0));      // 3
 
 // Обход участников компоненты без аллокаций
