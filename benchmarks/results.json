@@ -1,0 +1,5782 @@
+{
+  "generatedAt": "2026-12-21T10:50:29.968Z",
+  "environment": {
+    "node": "v23.11.1",
+    "platform": "win32/x64",
+    "cpu": "Intel(R) Core(TM) 5 210H",
+    "threads": 12,
+    "exposeGc": true
+  },
+  "suites": [
+    {
+      "name": "StdArray vs Array — Sequential Iteration (N = 10000)",
+      "results": [
+        {
+          "name": "Array: index for",
+          "baseline": true,
+          "opsPerSec": 202762.43421716196,
+          "nsPerOp": 4931.880029261156,
+          "spreadPercent": 1.766924509836879,
+          "bytesPerOp": 0.7056,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Array: for..of",
+          "baseline": false,
+          "opsPerSec": 146316.35655049075,
+          "nsPerOp": 6834.5058855735015,
+          "spreadPercent": 1.686022995284823,
+          "bytesPerOp": 0.5176,
+          "gcTriggered": false,
+          "vsBaseline": 0.7216147168256201
+        },
+        {
+          "name": "StdArray: randomAccess() + reset()",
+          "baseline": false,
+          "opsPerSec": 39158.90419510781,
+          "nsPerOp": 25536.976086397528,
+          "spreadPercent": 1.0863380304906112,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.19312701756760312
+        },
+        {
+          "name": "StdArray: for..of",
+          "baseline": false,
+          "opsPerSec": 40781.693949072185,
+          "nsPerOp": 24520.805860805856,
+          "spreadPercent": 1.5685724593901795,
+          "bytesPerOp": 118.472,
+          "gcTriggered": false,
+          "vsBaseline": 0.20113042194686964
+        },
+        {
+          "name": "StdArray: unsafeAt index for",
+          "baseline": false,
+          "opsPerSec": 239024.98047541003,
+          "nsPerOp": 4183.663138518177,
+          "spreadPercent": 1.5795548604199063,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.1788425277012125
+        }
+      ]
+    },
+    {
+      "name": "StdArray vs Array — Reverse Traversal (N = 10000)",
+      "results": [
+        {
+          "name": "Array: reverse index for",
+          "baseline": true,
+          "opsPerSec": 166450.59263154093,
+          "nsPerOp": 6007.788762961177,
+          "spreadPercent": 2.3720820381871586,
+          "bytesPerOp": 0.5128,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "StdArray: reverseIter() + reset()",
+          "baseline": false,
+          "opsPerSec": 42113.50277911178,
+          "nsPerOp": 23745.353247984825,
+          "spreadPercent": 0.9194541989555668,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.25300902876528203
+        },
+        {
+          "name": "Array: slice().reverse()",
+          "baseline": false,
+          "opsPerSec": 67086.24731929954,
+          "nsPerOp": 14906.184798807752,
+          "spreadPercent": 1.2919144782554854,
+          "bytesPerOp": 15782.933333333332,
+          "gcTriggered": true,
+          "vsBaseline": 0.4030400027941221
+        }
+      ]
+    },
+    {
+      "name": "StdArray vs Array — Random Access at() (10000 reads, +/- indices)",
+      "results": [
+        {
+          "name": "Array: arr.at(idx)",
+          "baseline": true,
+          "opsPerSec": 41209.56720043529,
+          "nsPerOp": 24266.209716209716,
+          "spreadPercent": 1.4968606947188303,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "StdArray: std.at(idx)",
+          "baseline": false,
+          "opsPerSec": 32187.08314862451,
+          "nsPerOp": 31068.36352279825,
+          "spreadPercent": 1.182893141364474,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.781058509837602
+        },
+        {
+          "name": "Array: manual arr[idx < 0 ? len + idx : idx]",
+          "baseline": false,
+          "opsPerSec": 64639.59785272709,
+          "nsPerOp": 15470.393276244846,
+          "spreadPercent": 0.9678733525322206,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.5685580374657349
+        },
+        {
+          "name": "Array: arr[idx] (unsafe baseline)",
+          "baseline": false,
+          "opsPerSec": 95333.8414277385,
+          "nsPerOp": 10489.454584267263,
+          "spreadPercent": 0.7293158693863776,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.3133909891373845
+        },
+        {
+          "name": "StdArray: std.unsafeAt(idx)",
+          "baseline": false,
+          "opsPerSec": 97956.19969609857,
+          "nsPerOp": 10208.64430329496,
+          "spreadPercent": 1.1140527301245002,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.377025684828446
+        }
+      ]
+    },
+    {
+      "name": "StdArray vs Array — Push/Pop Churn (10000 push + 10000 pop)",
+      "results": [
+        {
+          "name": "Array: push(x) / pop()",
+          "baseline": true,
+          "opsPerSec": 45793.488386906705,
+          "nsPerOp": 21837.165833514453,
+          "spreadPercent": 2.3581678420951424,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "StdArray: push(x) / pop()",
+          "baseline": false,
+          "opsPerSec": 44557.19907884443,
+          "nsPerOp": 22443.06241580602,
+          "spreadPercent": 2.1960908578265905,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.9730029453616432
+        }
+      ]
+    },
+    {
+      "name": "StdRingDeque vs Array — FIFO Queue Drain (5000 push + 5000 popFront/shift)",
+      "results": [
+        {
+          "name": "Array: push() / shift()",
+          "baseline": true,
+          "opsPerSec": 3789.22223940003,
+          "nsPerOp": 263906.39999999997,
+          "spreadPercent": 0.8864696808711773,
+          "bytesPerOp": 142389.2,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "StdRingDeque: pushBack() / popFront() (dynamic)",
+          "baseline": false,
+          "opsPerSec": 35430.140365417516,
+          "nsPerOp": 28224.556541019952,
+          "spreadPercent": 1.32272415771434,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 9.35024079533202
+        },
+        {
+          "name": "StdRingDeque: pushBack() / popFront() (pre-sized)",
+          "baseline": false,
+          "opsPerSec": 31170.66615165855,
+          "nsPerOp": 32081.44462279294,
+          "spreadPercent": 0.7589388744849783,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 8.22613828968606
+        }
+      ]
+    },
+    {
+      "name": "StdRingDeque vs Array — Sliding Window (window = 4096, 10000 events)",
+      "results": [
+        {
+          "name": "Array: push() + shift()",
+          "baseline": true,
+          "opsPerSec": 1882.899585662467,
+          "nsPerOp": 531095.7671957671,
+          "spreadPercent": 1.4894289674447294,
+          "bytesPerOp": 254288,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "StdRingDeque: pushBackOverwrite()",
+          "baseline": false,
+          "opsPerSec": 36625.41422190868,
+          "nsPerOp": 27303.44546934346,
+          "spreadPercent": 0.6718997035765304,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 19.45160246504735
+        }
+      ]
+    },
+    {
+      "name": "StdRingDeque vs Array — Deque Front Ops (5000 unshift/pushFront + 5000 shift/popFront)",
+      "results": [
+        {
+          "name": "Array: unshift() / shift()",
+          "baseline": true,
+          "opsPerSec": 864.9325455582624,
+          "nsPerOp": 1156159.5238095238,
+          "spreadPercent": 1.5048230249690628,
+          "bytesPerOp": 142389.2,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "StdRingDeque: pushFront() / popFront()",
+          "baseline": false,
+          "opsPerSec": 34256.07004340221,
+          "nsPerOp": 29191.906682027646,
+          "spreadPercent": 0.7343972447040805,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 39.60548162896559
+        }
+      ]
+    },
+    {
+      "name": "StdRingDeque — Wrapped Ring Traversal (N = 10000, _head !== 0)",
+      "results": [
+        {
+          "name": "StdRingDeque: toArray() + index for",
+          "baseline": true,
+          "opsPerSec": 63042.71203819411,
+          "nsPerOp": 15862.261753494282,
+          "spreadPercent": 1.5193467377740164,
+          "bytesPerOp": 85686.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "StdRingDeque: for..of",
+          "baseline": false,
+          "opsPerSec": 27685.509356566043,
+          "nsPerOp": 36119.97840172786,
+          "spreadPercent": 1.7116605279113655,
+          "bytesPerOp": 118.416,
+          "gcTriggered": false,
+          "vsBaseline": 0.4391547961926656
+        },
+        {
+          "name": "StdRingDeque: randomAccess() + reset()",
+          "baseline": false,
+          "opsPerSec": 28639.503261052683,
+          "nsPerOp": 34916.80672268908,
+          "spreadPercent": 2.264345144295836,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.4542872972168707
+        },
+        {
+          "name": "StdRingDeque: at(i) index loop",
+          "baseline": false,
+          "opsPerSec": 46931.76417518507,
+          "nsPerOp": 21307.53057283845,
+          "spreadPercent": 3.230357839318828,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.7444439279000512
+        },
+        {
+          "name": "StdRingDeque: unsafeAt(i) index loop",
+          "baseline": false,
+          "opsPerSec": 87951.99353528903,
+          "nsPerOp": 11369.838929219603,
+          "spreadPercent": 1.3309084568504956,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.3951175431983915
+        }
+      ]
+    },
+    {
+      "name": "StdLazyPipeline vs Array & ES2025 Iterators — 4-Stage Full Scan (N = 20000)",
+      "results": [
+        {
+          "name": "Array: eager 4-stage chain",
+          "baseline": true,
+          "opsPerSec": 3020.1904215109325,
+          "nsPerOp": 331104.9504950495,
+          "spreadPercent": 1.2920037690791422,
+          "bytesPerOp": 693580,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "ES2025 Iterator: arr.values().filter()...",
+          "baseline": false,
+          "opsPerSec": 1594.340681078719,
+          "nsPerOp": 627218.5185185185,
+          "spreadPercent": 1.926225477987717,
+          "bytesPerOp": 16687.552,
+          "gcTriggered": true,
+          "vsBaseline": 0.5278940922808127
+        },
+        {
+          "name": "StdLazyPipeline: fresh chain per op",
+          "baseline": false,
+          "opsPerSec": 2797.534187659788,
+          "nsPerOp": 357457.6512455516,
+          "spreadPercent": 1.2200144992976807,
+          "bytesPerOp": 1754.08,
+          "gcTriggered": false,
+          "vsBaseline": 0.9262774187133027
+        },
+        {
+          "name": "StdLazyPipeline: blueprint reuse (reduce)",
+          "baseline": false,
+          "opsPerSec": 2830.2336482009646,
+          "nsPerOp": 353327.7192982456,
+          "spreadPercent": 0.6827699268785563,
+          "bytesPerOp": 500.6,
+          "gcTriggered": false,
+          "vsBaseline": 0.9371043719770037
+        },
+        {
+          "name": "StdLazyPipeline: iterator().reset()",
+          "baseline": false,
+          "opsPerSec": 2977.9273625556616,
+          "nsPerOp": 335804.02684563753,
+          "spreadPercent": 0.47600857398192853,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.9860064919568456
+        },
+        {
+          "name": "Array: imperative index for (ceiling)",
+          "baseline": false,
+          "opsPerSec": 54570.927705771,
+          "nsPerOp": 18324.77551768371,
+          "spreadPercent": 1.695502329503261,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 18.068704316488233
+        }
+      ]
+    },
+    {
+      "name": "StdLazyPipeline vs Array & ES2025 Iterators — Early Exit take(10) (N = 20000)",
+      "results": [
+        {
+          "name": "Array: eager .filter().map().slice(0, 10)",
+          "baseline": true,
+          "opsPerSec": 7076.916052688782,
+          "nsPerOp": 141304.48807854136,
+          "spreadPercent": 2.077861013480634,
+          "bytesPerOp": 93612.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "ES2025 Iterator: .filter().map().take(10)",
+          "baseline": false,
+          "opsPerSec": 953791.4396530144,
+          "nsPerOp": 1048.4472374419674,
+          "spreadPercent": 1.056753179790263,
+          "bytesPerOp": 1989.748,
+          "gcTriggered": true,
+          "vsBaseline": 134.7750111138642
+        },
+        {
+          "name": "StdLazyPipeline: fresh chain + take(10)",
+          "baseline": false,
+          "opsPerSec": 1363525.1580714183,
+          "nsPerOp": 733.3931420923752,
+          "spreadPercent": 1.8689656782592512,
+          "bytesPerOp": 1464.088,
+          "gcTriggered": false,
+          "vsBaseline": 192.67222444349397
+        },
+        {
+          "name": "StdLazyPipeline: iterator().reset() + take(10)",
+          "baseline": false,
+          "opsPerSec": 1564125.555212465,
+          "nsPerOp": 639.3348645621762,
+          "spreadPercent": 1.65654013518017,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 221.01796086986167
+        }
+      ]
+    },
+    {
+      "name": "StdLazyPipeline — O(1) Random-Access Slice [80k..80.1k) (N = 100000)",
+      "results": [
+        {
+          "name": "ES2025 Iterator: .drop(80000).take(100).map()",
+          "baseline": true,
+          "opsPerSec": 2061.7693859907877,
+          "nsPerOp": 485020.2970297029,
+          "spreadPercent": 0.8303361484086277,
+          "bytesPerOp": 12235.744,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Array: .slice(80000, 80100).map()",
+          "baseline": false,
+          "opsPerSec": 4126898.1121907146,
+          "nsPerOp": 242.31274260104325,
+          "spreadPercent": 1.8804095168313817,
+          "bytesPerOp": 1683.92,
+          "gcTriggered": false,
+          "vsBaseline": 2001.6293481860605
+        },
+        {
+          "name": "StdLazyPipeline: std.slice().map().reduce()",
+          "baseline": false,
+          "opsPerSec": 1539934.4338391018,
+          "nsPerOp": 649.378296910324,
+          "spreadPercent": 0.529199037144729,
+          "bytesPerOp": 470.432,
+          "gcTriggered": false,
+          "vsBaseline": 746.8994565069086
+        },
+        {
+          "name": "StdLazyPipeline: slice().map().iterator().reset()",
+          "baseline": false,
+          "opsPerSec": 1602471.3302051015,
+          "nsPerOp": 624.0361254213573,
+          "spreadPercent": 1.2045724961986926,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 777.2311205576615
+        }
+      ]
+    },
+    {
+      "name": "Sorting — partialSort Top-100 vs Full Array.sort (N = 100000)",
+      "results": [
+        {
+          "name": "Array: arr.sort(numCmp).slice(0, 100)",
+          "baseline": true,
+          "opsPerSec": 57.32853608143404,
+          "nsPerOp": 17443320,
+          "spreadPercent": 0.9295852567395824,
+          "bytesPerOp": 1604348,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "partialSort(arr, 100, numCmp)",
+          "baseline": false,
+          "opsPerSec": 4282.650990772924,
+          "nsPerOp": 233500.23201856148,
+          "spreadPercent": 1.2360623714939483,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 74.70365168036916
+        },
+        {
+          "name": "partialSort(arr, 100) [defaultComparator]",
+          "baseline": false,
+          "opsPerSec": 2255.1817251151083,
+          "nsPerOp": 443423.24561403506,
+          "spreadPercent": 0.8480039195581285,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 39.33785648933487
+        }
+      ]
+    },
+    {
+      "name": "Sorting — nthElement Median vs Full Array.sort (N = 100000, nth = 50000)",
+      "results": [
+        {
+          "name": "Array: arr.sort(numCmp)[50000]",
+          "baseline": true,
+          "opsPerSec": 56.046146154898096,
+          "nsPerOp": 17842440,
+          "spreadPercent": 1.2091212965383953,
+          "bytesPerOp": 798572,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "nthElement(arr, 50000, numCmp)",
+          "baseline": false,
+          "opsPerSec": 1133.546165213323,
+          "nsPerOp": 882187.2727272727,
+          "spreadPercent": 1.632394412446612,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 20.225229440048803
+        },
+        {
+          "name": "nthElement(arr, 50000) [defaultComparator]",
+          "baseline": false,
+          "opsPerSec": 566.3544974615182,
+          "nsPerOp": 1765678.5714285714,
+          "spreadPercent": 1.2344891745177273,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 10.105146139687292
+        }
+      ]
+    },
+    {
+      "name": "Sorting — Full sort() across T[], StdArray, Wrapped StdRingDeque (N = 50000)",
+      "results": [
+        {
+          "name": "Array: arr.sort(numCmp)",
+          "baseline": true,
+          "opsPerSec": 120.44032984591668,
+          "nsPerOp": 8302866.666666666,
+          "spreadPercent": 1.1343032312647505,
+          "bytesPerOp": 803924,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "sort(StdArray, numCmp)",
+          "baseline": false,
+          "opsPerSec": 121.85945339942178,
+          "nsPerOp": 8206175,
+          "spreadPercent": 2.195676160544356,
+          "bytesPerOp": 2055804,
+          "gcTriggered": false,
+          "vsBaseline": 1.011782793648279
+        },
+        {
+          "name": "StdRingDeque: toArray() -> sort -> refill",
+          "baseline": false,
+          "opsPerSec": 115.39446022667669,
+          "nsPerOp": 8665927.272727272,
+          "spreadPercent": 1.372603055901238,
+          "bytesPerOp": 1211328,
+          "gcTriggered": false,
+          "vsBaseline": 0.9581048173340663
+        },
+        {
+          "name": "sort(StdRingDeque, numCmp) [in-place Ring Introsort]",
+          "baseline": false,
+          "opsPerSec": 232.91681730308656,
+          "nsPerOp": 4293378.260869565,
+          "spreadPercent": 0.5739854604961753,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.9338772784918872
+        }
+      ]
+    },
+    {
+      "name": "Sorting — partition() In-Place vs Array.filter (N = 50000)",
+      "results": [
+        {
+          "name": "Array: filter(pred) + filter(!pred)",
+          "baseline": true,
+          "opsPerSec": 769.1015477156672,
+          "nsPerOp": 1300218.4210526317,
+          "spreadPercent": 4.173278684764383,
+          "bytesPerOp": 1684200,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Array: single-pass push into 2 arrays",
+          "baseline": false,
+          "opsPerSec": 1772.4334814676147,
+          "nsPerOp": 564196.0674157303,
+          "spreadPercent": 2.013176852875614,
+          "bytesPerOp": 1677628,
+          "gcTriggered": false,
+          "vsBaseline": 2.304550662694641
+        },
+        {
+          "name": "partition(arr, isEven)",
+          "baseline": false,
+          "opsPerSec": 4525.415904871525,
+          "nsPerOp": 220974.16481069042,
+          "spreadPercent": 1.6148193802232917,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 5.88402912243852
+        },
+        {
+          "name": "partition(StdRingDeque, isEven)",
+          "baseline": false,
+          "opsPerSec": 3730.7782182725896,
+          "nsPerOp": 268040.59139784944,
+          "spreadPercent": 0.9949424827067926,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 4.850826564259937
+        }
+      ]
+    },
+    {
+      "name": "Cache — 80% Hit / 20% Miss+Eviction (capacity = 1024, 5000 ops)",
+      "results": [
+        {
+          "name": "Map (manual LRU): get/delete/set + keys().next()",
+          "baseline": true,
+          "opsPerSec": 2421.57512911718,
+          "nsPerOp": 412954.35684647306,
+          "spreadPercent": 1.3757023701066378,
+          "bytesPerOp": 286308.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "LRUCache: get() / set()",
+          "baseline": false,
+          "opsPerSec": 4592.717026567419,
+          "nsPerOp": 217736.03603603606,
+          "spreadPercent": 1.4615428898943408,
+          "bytesPerOp": 42433.6,
+          "gcTriggered": false,
+          "vsBaseline": 1.8965825058839947
+        }
+      ]
+    },
+    {
+      "name": "Cache — 100% Cache Hit (capacity = 1024, 5000 reads)",
+      "results": [
+        {
+          "name": "Map (manual LRU): get + delete + set",
+          "baseline": true,
+          "opsPerSec": 2947.229452915486,
+          "nsPerOp": 339301.7123287671,
+          "spreadPercent": 0.7346192926944963,
+          "bytesPerOp": 279972.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "LRUCache: get()",
+          "baseline": false,
+          "opsPerSec": 7493.481177691705,
+          "nsPerOp": 133449.32432432432,
+          "spreadPercent": 1.4246867113388606,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.542550994894182
+        },
+        {
+          "name": "MRUCache: get()",
+          "baseline": false,
+          "opsPerSec": 7243.186720085589,
+          "nsPerOp": 138060.7788595271,
+          "spreadPercent": 1.001236301524187,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.4576256568420267
+        },
+        {
+          "name": "Map: raw get() [no recency update]",
+          "baseline": false,
+          "opsPerSec": 11201.89116625241,
+          "nsPerOp": 89270.64056939502,
+          "spreadPercent": 1.037867886396556,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.800820854029933
+        },
+        {
+          "name": "LRUCache: peek() [no recency update]",
+          "baseline": false,
+          "opsPerSec": 10454.72095993347,
+          "nsPerOp": 95650.56818181819,
+          "spreadPercent": 1.610860465926828,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.5473047236248783
+        }
+      ]
+    },
+    {
+      "name": "Cache — 100% Miss / Constant Eviction (capacity = 1024, 5000 sets)",
+      "results": [
+        {
+          "name": "Map (manual LRU): keys().next() + delete + set",
+          "baseline": true,
+          "opsPerSec": 738.0611134549539,
+          "nsPerOp": 1354901.3513513512,
+          "spreadPercent": 1.2880108894792113,
+          "bytesPerOp": 285901.3333333333,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "LRUCache: set() [evict tail + reuse node]",
+          "baseline": false,
+          "opsPerSec": 3115.7469852635218,
+          "nsPerOp": 320950.32258064515,
+          "spreadPercent": 1.2522262997243307,
+          "bytesPerOp": 285901.3333333333,
+          "gcTriggered": false,
+          "vsBaseline": 4.221529800802444
+        },
+        {
+          "name": "MRUCache: set() [overwrite head in-place]",
+          "baseline": false,
+          "opsPerSec": 5279.52421242993,
+          "nsPerOp": 189411.00746268657,
+          "spreadPercent": 1.4472418810657548,
+          "bytesPerOp": 285392,
+          "gcTriggered": false,
+          "vsBaseline": 7.1532344899134905
+        }
+      ]
+    },
+    {
+      "name": "Cache — Values Traversal (capacity = 1024)",
+      "results": [
+        {
+          "name": "Map: for (const v of map.values())",
+          "baseline": true,
+          "opsPerSec": 607805.5472147936,
+          "nsPerOp": 1645.2630361509484,
+          "spreadPercent": 0.8099952408966531,
+          "bytesPerOp": 1.1184,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "LRUCache: values() + reset()",
+          "baseline": false,
+          "opsPerSec": 322492.35419418564,
+          "nsPerOp": 3100.848708487085,
+          "spreadPercent": 3.6323657762789447,
+          "bytesPerOp": 2.6,
+          "gcTriggered": false,
+          "vsBaseline": 0.5305847497969929
+        },
+        {
+          "name": "LRUCache: for (const entry of cache)",
+          "baseline": false,
+          "opsPerSec": 346962.60901367513,
+          "nsPerOp": 2882.1549470207788,
+          "spreadPercent": 5.2748246897137765,
+          "bytesPerOp": 168.16,
+          "gcTriggered": false,
+          "vsBaseline": 0.5708447555366936
+        }
+      ]
+    },
+    {
+      "name": "Cache — Cyclic Scan > Capacity (1200 keys / capacity 1024, 4800 ops)",
+      "results": [
+        {
+          "name": "Map (manual LRU): get/set [0% hit thrashing]",
+          "baseline": true,
+          "opsPerSec": 710.1892602915688,
+          "nsPerOp": 1408075.3623188406,
+          "spreadPercent": 1.2007743852724297,
+          "bytesPerOp": 266736,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "LRUCache: get/set [0% hit thrashing]",
+          "baseline": false,
+          "opsPerSec": 2581.655433644049,
+          "nsPerOp": 387348.3606557377,
+          "spreadPercent": 1.997676228273048,
+          "bytesPerOp": 268493.76,
+          "gcTriggered": false,
+          "vsBaseline": 3.635165410110748
+        },
+        {
+          "name": "MRUCache: get/set [~85% hit on cyclic scan]",
+          "baseline": false,
+          "opsPerSec": 7450.475091302904,
+          "nsPerOp": 134219.62864721485,
+          "spreadPercent": 1.4672657578248667,
+          "bytesPerOp": 40105.44,
+          "gcTriggered": false,
+          "vsBaseline": 10.490830413633832
+        }
+      ]
+    },
+    {
+      "name": "LFUCache — 80% Hit / 20% Miss+Eviction (capacity = 1024, 5000 ops)",
+      "results": [
+        {
+          "name": "Textbook Map+Set LFU: get() / set()",
+          "baseline": true,
+          "opsPerSec": 1416.7047447636796,
+          "nsPerOp": 705863.3802816902,
+          "spreadPercent": 1.6821125602560374,
+          "bytesPerOp": 386774.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Binary-Heap O(log N) LFU: get() / set()",
+          "baseline": false,
+          "opsPerSec": 4114.98322431344,
+          "nsPerOp": 243014.35643564357,
+          "spreadPercent": 1.9589548987205345,
+          "bytesPerOp": 25664.4,
+          "gcTriggered": false,
+          "vsBaseline": 2.904615968516333
+        },
+        {
+          "name": "LFUCache (jsus-store): get() / set()",
+          "baseline": false,
+          "opsPerSec": 4593.859704112338,
+          "nsPerOp": 217681.87633262257,
+          "spreadPercent": 1.5186462959156926,
+          "bytesPerOp": 24643.44,
+          "gcTriggered": false,
+          "vsBaseline": 3.2426373392845798
+        }
+      ]
+    },
+    {
+      "name": "LFUCache — 100% Cache Hit / Frequency Climb (capacity = 1024, 5000 reads)",
+      "results": [
+        {
+          "name": "Textbook Map+Set LFU: get()",
+          "baseline": true,
+          "opsPerSec": 1595.960174655334,
+          "nsPerOp": 626582.0512820513,
+          "spreadPercent": 0.7125983216964878,
+          "bytesPerOp": 393476,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Binary-Heap O(log N) LFU: get()",
+          "baseline": false,
+          "opsPerSec": 5844.708243996679,
+          "nsPerOp": 171094.93891797555,
+          "spreadPercent": 1.0590202890772595,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.662189280668555
+        },
+        {
+          "name": "LFUCache (jsus-store): get()",
+          "baseline": false,
+          "opsPerSec": 5871.3994066796395,
+          "nsPerOp": 170317.1477079796,
+          "spreadPercent": 2.081154186747439,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.6789134841335476
+        },
+        {
+          "name": "LFUCache (jsus-store): peek() [no freq update]",
+          "baseline": false,
+          "opsPerSec": 10671.719233260834,
+          "nsPerOp": 93705.61370123693,
+          "spreadPercent": 1.0501681262752385,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 6.686707727882693
+        }
+      ]
+    },
+    {
+      "name": "LFUCache — 100% Miss / Constant Eviction (capacity = 1024, 5000 sets)",
+      "results": [
+        {
+          "name": "Textbook Map+Set LFU: set()",
+          "baseline": true,
+          "opsPerSec": 796.7980974913119,
+          "nsPerOp": 1255023.076923077,
+          "spreadPercent": 0.33493185206707204,
+          "bytesPerOp": 671617.6,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "LFUCache (jsus-store): set() [in-place reuse, 0 B/op]",
+          "baseline": false,
+          "opsPerSec": 3043.3741686516228,
+          "nsPerOp": 328582.6666666667,
+          "spreadPercent": 2.1338361669507178,
+          "bytesPerOp": 280864.8,
+          "gcTriggered": false,
+          "vsBaseline": 3.8195048133693708
+        }
+      ]
+    },
+    {
+      "name": "LFUCache — Ordered Priority Traversal (maxFreq -> minFreq, capacity = 1024)",
+      "results": [
+        {
+          "name": "Textbook Map+Set LFU: sort freq keys + iterate",
+          "baseline": true,
+          "opsPerSec": 89341.3608140441,
+          "nsPerOp": 11193.024047186933,
+          "spreadPercent": 1.2328388023705668,
+          "bytesPerOp": 2012.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "LFUCache: values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 315476.8525059293,
+          "nsPerOp": 3169.8046688899476,
+          "spreadPercent": 1.0844383934066624,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.5311399964297117
+        },
+        {
+          "name": "LFUCache: for (const entry of cache)",
+          "baseline": false,
+          "opsPerSec": 294807.9544168771,
+          "nsPerOp": 3392.0387323943664,
+          "spreadPercent": 0.9295041681607777,
+          "bytesPerOp": 208.16,
+          "gcTriggered": false,
+          "vsBaseline": 3.299792523090095
+        }
+      ]
+    },
+    {
+      "name": "LFUCache vs LRUCache — Hot Set (256) + Scan Burst (768), cap = 512",
+      "results": [
+        {
+          "name": "LRUCache(512): hot set washed out by scan bursts",
+          "baseline": true,
+          "opsPerSec": 3394.749254206635,
+          "nsPerOp": 294572.5663716814,
+          "spreadPercent": 1.9142832601307331,
+          "bytesPerOp": 229058.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "LFUCache(512): hot set protected across scan bursts",
+          "baseline": false,
+          "opsPerSec": 3846.083959709999,
+          "nsPerOp": 260004.72440944883,
+          "spreadPercent": 1.588262687940544,
+          "bytesPerOp": 172208.64,
+          "gcTriggered": false,
+          "vsBaseline": 1.132950822492733
+        }
+      ]
+    },
+    {
+      "name": "TwoQCache — 80% Hit / 20% Miss+Eviction (capacity = 1024, 5000 ops)",
+      "results": [
+        {
+          "name": "Naive Map+Set 2Q: get() / set()",
+          "baseline": true,
+          "opsPerSec": 2156.6116817507937,
+          "nsPerOp": 463690.3381642512,
+          "spreadPercent": 2.79325485033421,
+          "bytesPerOp": 218784,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TwoQCache (jsus-store): get() / set()",
+          "baseline": false,
+          "opsPerSec": 5503.964260389736,
+          "nsPerOp": 181687.22627737228,
+          "spreadPercent": 2.373049202910478,
+          "bytesPerOp": 17177.52,
+          "gcTriggered": false,
+          "vsBaseline": 2.5521350491440695
+        }
+      ]
+    },
+    {
+      "name": "TwoQCache — 100% Cache Hit / Steady Am (75%) + A1in (25%) (capacity = 1024, 5000 reads)",
+      "results": [
+        {
+          "name": "Naive Map+Set 2Q: get()",
+          "baseline": true,
+          "opsPerSec": 3597.115153394107,
+          "nsPerOp": 278000.55248618784,
+          "spreadPercent": 1.260626254155479,
+          "bytesPerOp": 166255.2,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TwoQCache (jsus-store): get()",
+          "baseline": false,
+          "opsPerSec": 8878.88837513353,
+          "nsPerOp": 112626.71156004492,
+          "spreadPercent": 1.9663881596124893,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.468335873750312
+        },
+        {
+          "name": "TwoQCache (jsus-store): peek() [no LRU update]",
+          "baseline": false,
+          "opsPerSec": 13281.390152812433,
+          "nsPerOp": 75293.32310053722,
+          "spreadPercent": 1.5342097550198972,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.692233800266471
+        }
+      ]
+    },
+    {
+      "name": "TwoQCache — 100% Miss / Constant Scan + Ghost Churn (capacity = 1024, 5000 sets)",
+      "results": [
+        {
+          "name": "Naive Map+Set 2Q: set()",
+          "baseline": true,
+          "opsPerSec": 699.728135039298,
+          "nsPerOp": 1429126.4705882352,
+          "spreadPercent": 0.7634516529782029,
+          "bytesPerOp": 475252.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TwoQCache (jsus-store): set() [in-place node reuse, 0 B/op]",
+          "baseline": false,
+          "opsPerSec": 3063.3152780313635,
+          "nsPerOp": 326443.7086092715,
+          "spreadPercent": 2.7383263900632544,
+          "bytesPerOp": 229139.2,
+          "gcTriggered": false,
+          "vsBaseline": 4.377864951591981
+        }
+      ]
+    },
+    {
+      "name": "TwoQCache — Ordered Traversal (Am MRU -> A1in oldest, capacity = 1024)",
+      "results": [
+        {
+          "name": "Naive Map+Set 2Q: iterate Map values()",
+          "baseline": true,
+          "opsPerSec": 532540.5012554718,
+          "nsPerOp": 1877.7914499319502,
+          "spreadPercent": 1.3965183087965267,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TwoQCache: values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 382789.67217081285,
+          "nsPerOp": 2612.4006803239154,
+          "spreadPercent": 1.069708403854645,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.7187991735246065
+        },
+        {
+          "name": "TwoQCache: for (const entry of cache)",
+          "baseline": false,
+          "opsPerSec": 351334.71713991195,
+          "nsPerOp": 2846.2885994889316,
+          "spreadPercent": 2.796333832208608,
+          "bytesPerOp": 208.16,
+          "gcTriggered": false,
+          "vsBaseline": 0.6597333279095868
+        }
+      ]
+    },
+    {
+      "name": "TwoQCache vs LRUCache — Hot Set (256) + Scan Burst (768), cap = 512",
+      "results": [
+        {
+          "name": "LRUCache(512): hot set washed out by scan bursts",
+          "baseline": true,
+          "opsPerSec": 3394.046821731971,
+          "nsPerOp": 294633.5311572701,
+          "spreadPercent": 1.72268483633152,
+          "bytesPerOp": 229058.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TwoQCache(512): hot set protected in Am across scan bursts",
+          "baseline": false,
+          "opsPerSec": 3782.554816622148,
+          "nsPerOp": 264371.581769437,
+          "spreadPercent": 1.1953170397673247,
+          "bytesPerOp": 137658.24,
+          "gcTriggered": false,
+          "vsBaseline": 1.1144674824173235
+        }
+      ]
+    },
+    {
+      "name": "SLRUCache — 80% Hit / 20% Miss+Eviction (capacity = 1024, 5000 ops)",
+      "results": [
+        {
+          "name": "Naive Dual-Map SLRU: get() / set()",
+          "baseline": true,
+          "opsPerSec": 2419.8787085385025,
+          "nsPerOp": 413243.8524590164,
+          "spreadPercent": 0.9240989314830584,
+          "bytesPerOp": 242352,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "SLRUCache (jsus-store): get() / set()",
+          "baseline": false,
+          "opsPerSec": 5075.738763347405,
+          "nsPerOp": 197015.6555772994,
+          "spreadPercent": 2.214402172916586,
+          "bytesPerOp": 26938.8,
+          "gcTriggered": false,
+          "vsBaseline": 2.0975178406412454
+        }
+      ]
+    },
+    {
+      "name": "SLRUCache — 100% Cache Hit / Promotion & LRU Churn (capacity = 1024, 5000 reads)",
+      "results": [
+        {
+          "name": "Naive Dual-Map SLRU: get()",
+          "baseline": true,
+          "opsPerSec": 2026.1422755089802,
+          "nsPerOp": 493548.75621890544,
+          "spreadPercent": 0.7745176965825835,
+          "bytesPerOp": 281838,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "SLRUCache (jsus-store): get()",
+          "baseline": false,
+          "opsPerSec": 6464.474500458737,
+          "nsPerOp": 154691.6149068323,
+          "spreadPercent": 1.1649485896035576,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.1905333493102397
+        },
+        {
+          "name": "SLRUCache (jsus-store): peek() [no LRU update]",
+          "baseline": false,
+          "opsPerSec": 10174.567807305159,
+          "nsPerOp": 98284.27299703265,
+          "spreadPercent": 1.0557886263818161,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 5.021645286360377
+        }
+      ]
+    },
+    {
+      "name": "SLRUCache — 100% Miss / Probationary Scan Eviction (capacity = 1024, 5000 sets)",
+      "results": [
+        {
+          "name": "Naive Dual-Map SLRU: set()",
+          "baseline": true,
+          "opsPerSec": 1405.151264020743,
+          "nsPerOp": 711667.1532846715,
+          "spreadPercent": 1.0653721500409166,
+          "bytesPerOp": 235132.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "SLRUCache (jsus-store): set() [in-place reuse, 0 B/op]",
+          "baseline": false,
+          "opsPerSec": 3942.0538302612267,
+          "nsPerOp": 253674.8717948718,
+          "spreadPercent": 1.4711223687268247,
+          "bytesPerOp": 275126.4,
+          "gcTriggered": false,
+          "vsBaseline": 2.805430227476943
+        }
+      ]
+    },
+    {
+      "name": "SLRUCache — Ordered Traversal (protected MRU -> probationary LRU, capacity = 1024)",
+      "results": [
+        {
+          "name": "Naive Dual-Map SLRU: iterate Map values()",
+          "baseline": true,
+          "opsPerSec": 569199.1340182057,
+          "nsPerOp": 1756.8543945957854,
+          "spreadPercent": 1.639204080194018,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "SLRUCache: values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 370082.66129447136,
+          "nsPerOp": 2702.0990297200365,
+          "spreadPercent": 3.3965734419185774,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.6501813498588955
+        },
+        {
+          "name": "SLRUCache: for (const entry of cache)",
+          "baseline": false,
+          "opsPerSec": 347037.0794419274,
+          "nsPerOp": 2881.5364675385886,
+          "spreadPercent": 4.575048697945031,
+          "bytesPerOp": 208.16,
+          "gcTriggered": false,
+          "vsBaseline": 0.6096936181052367
+        }
+      ]
+    },
+    {
+      "name": "SLRUCache vs LRUCache — Hot Set (256) + Scan Burst (768), cap = 512",
+      "results": [
+        {
+          "name": "LRUCache(512): hot set washed out by scan bursts",
+          "baseline": true,
+          "opsPerSec": 3327.9748975607727,
+          "nsPerOp": 300483.03571428574,
+          "spreadPercent": 2.0442570210330278,
+          "bytesPerOp": 229632.64,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "SLRUCache(512): hot set protected across scan bursts",
+          "baseline": false,
+          "opsPerSec": 4030.8230154095413,
+          "nsPerOp": 248088.29268292684,
+          "spreadPercent": 1.6860626123559648,
+          "bytesPerOp": 172208.64,
+          "gcTriggered": false,
+          "vsBaseline": 1.21119393609727
+        }
+      ]
+    },
+    {
+      "name": "TTLCache — 80% Hit / 20% Miss+Expiry/Eviction (maxSize = 1024, 5000 ops)",
+      "results": [
+        {
+          "name": "Naive Map<K, Entry>: get() / set() [O(N) eviction]",
+          "baseline": true,
+          "opsPerSec": 149.1170777824501,
+          "nsPerOp": 6706140,
+          "spreadPercent": 2.31517679443527,
+          "bytesPerOp": 563141.6,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TTLCache (jsus-store): get() / set() [fixed TTL]",
+          "baseline": false,
+          "opsPerSec": 2421.250076590564,
+          "nsPerOp": 413009.79591836734,
+          "spreadPercent": 1.3927377261207023,
+          "bytesPerOp": 52187.76,
+          "gcTriggered": false,
+          "vsBaseline": 16.237241988627044
+        },
+        {
+          "name": "TTLCache (jsus-store): get() / set() [updateAgeOnGet: true]",
+          "baseline": false,
+          "opsPerSec": 2280.7410159683996,
+          "nsPerOp": 438453.9906103286,
+          "spreadPercent": 1.2454997641563659,
+          "bytesPerOp": 30381.84,
+          "gcTriggered": false,
+          "vsBaseline": 15.294968556826323
+        }
+      ]
+    },
+    {
+      "name": "TTLCache — 100% Cache Hit (maxSize = 1024, 5000 reads)",
+      "results": [
+        {
+          "name": "Naive Map<K, Entry>: get() [injected clock]",
+          "baseline": true,
+          "opsPerSec": 9092.755679250118,
+          "nsPerOp": 109977.66081871346,
+          "spreadPercent": 3.273282282480129,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TTLCache (jsus-store): get() [fixed TTL, injected clock]",
+          "baseline": false,
+          "opsPerSec": 8222.705046074625,
+          "nsPerOp": 121614.48019801981,
+          "spreadPercent": 2.638866879551963,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.9043138665695187
+        },
+        {
+          "name": "TTLCache (jsus-store): get() [updateAgeOnGet, injected clock]",
+          "baseline": false,
+          "opsPerSec": 3663.7496533253648,
+          "nsPerOp": 272944.4134078212,
+          "spreadPercent": 2.030309498929925,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.402930616698096
+        },
+        {
+          "name": "TTLCache (jsus-store): get() [default Date.now]",
+          "baseline": false,
+          "opsPerSec": 2598.2989261717717,
+          "nsPerOp": 384867.18750000006,
+          "spreadPercent": 1.3451158320642251,
+          "bytesPerOp": 79968.4,
+          "gcTriggered": false,
+          "vsBaseline": 0.2857548380081465
+        },
+        {
+          "name": "TTLCache (jsus-store): peek() [read-only]",
+          "baseline": false,
+          "opsPerSec": 9653.495031026967,
+          "nsPerOp": 103589.4250513347,
+          "spreadPercent": 1.9325060712197037,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.0616688022374194
+        }
+      ]
+    },
+    {
+      "name": "TTLCache — 100% Miss / Scan Eviction + Head Prune (maxSize = 1024, 5000 sets)",
+      "results": [
+        {
+          "name": "Naive Map<K, Entry>: set()",
+          "baseline": true,
+          "opsPerSec": 29.971212650249434,
+          "nsPerOp": 33365350,
+          "spreadPercent": 2.2308081258103365,
+          "bytesPerOp": 2958401.6,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TTLCache (jsus-store): set() [SoA 4-ary heap, 0 B/op]",
+          "baseline": false,
+          "opsPerSec": 846.7901551972511,
+          "nsPerOp": 1180930.1204819276,
+          "spreadPercent": 2.122678289618922,
+          "bytesPerOp": 280876,
+          "gcTriggered": false,
+          "vsBaseline": 28.253449904710603
+        }
+      ]
+    },
+    {
+      "name": "TTLCache — Honest size Check (0 expired, capacity = 1024, 1,000 checks)",
+      "results": [
+        {
+          "name": "Naive Map<K, Entry>: honestSize [O(N) scan]",
+          "baseline": true,
+          "opsPerSec": 162.40550706247416,
+          "nsPerOp": 6157426.666666666,
+          "spreadPercent": 3.2805144089459444,
+          "bytesPerOp": 120720.4,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TTLCache (jsus-store): size [O(1) root check]",
+          "baseline": false,
+          "opsPerSec": 621336.2852819135,
+          "nsPerOp": 1609.4344136787033,
+          "spreadPercent": 2.371291143826071,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3825.832611962461
+        }
+      ]
+    },
+    {
+      "name": "TTLCache — Read-Only Heap Traversal (capacity = 1024)",
+      "results": [
+        {
+          "name": "Naive Map<K, Entry>: iterate Map values()",
+          "baseline": true,
+          "opsPerSec": 443817.0649447868,
+          "nsPerOp": 2253.1805984621283,
+          "spreadPercent": 2.1231021769182963,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TTLCache: values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 259915.9851419644,
+          "nsPerOp": 3847.3970712259447,
+          "spreadPercent": 2.0415601094328144,
+          "bytesPerOp": 1.688,
+          "gcTriggered": false,
+          "vsBaseline": 0.585637654952045
+        },
+        {
+          "name": "TTLCache: for (const entry of cache)",
+          "baseline": false,
+          "opsPerSec": 221647.4707363028,
+          "nsPerOp": 4511.668897813476,
+          "spreadPercent": 1.207577683779998,
+          "bytesPerOp": 168.16,
+          "gcTriggered": false,
+          "vsBaseline": 0.4994117807612399
+        }
+      ]
+    },
+    {
+      "name": "Combinators — slidingWindow(size=32) vs Array.slice (N = 2000)",
+      "results": [
+        {
+          "name": "Array: loop arr.slice(i, i + 32)",
+          "baseline": true,
+          "opsPerSec": 18905.488296696163,
+          "nsPerOp": 52894.69302809573,
+          "spreadPercent": 6.871367429586724,
+          "bytesPerOp": 595608,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "slidingWindow: fresh pipeline",
+          "baseline": false,
+          "opsPerSec": 29029.070246232397,
+          "nsPerOp": 34448.22695035461,
+          "spreadPercent": 2.825785511028793,
+          "bytesPerOp": 1623.88,
+          "gcTriggered": false,
+          "vsBaseline": 1.53548375956549
+        },
+        {
+          "name": "slidingWindow: iterator().reset()",
+          "baseline": false,
+          "opsPerSec": 28967.647380165185,
+          "nsPerOp": 34521.270812096496,
+          "spreadPercent": 0.6996962327688189,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.532234815919959
+        }
+      ]
+    },
+    {
+      "name": "Combinators — chunk(size=64) vs Array.slice (N = 10000)",
+      "results": [
+        {
+          "name": "Array: loop arr.slice(i, i + 64)",
+          "baseline": true,
+          "opsPerSec": 134855.8398126928,
+          "nsPerOp": 7415.3258871765875,
+          "spreadPercent": 3.900314447045475,
+          "bytesPerOp": 86907.2,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "chunk: fresh pipeline",
+          "baseline": false,
+          "opsPerSec": 14676.146681311006,
+          "nsPerOp": 68137.77633289987,
+          "spreadPercent": 2.911252931197777,
+          "bytesPerOp": 2497.76,
+          "gcTriggered": false,
+          "vsBaseline": 0.10882841040992626
+        },
+        {
+          "name": "chunk: iterator().reset()",
+          "baseline": false,
+          "opsPerSec": 15310.282349388493,
+          "nsPerOp": 65315.5818540434,
+          "spreadPercent": 2.442520601467654,
+          "bytesPerOp": 986.912,
+          "gcTriggered": false,
+          "vsBaseline": 0.11353073304540327
+        }
+      ]
+    },
+    {
+      "name": "Combinators — zip(a, b) vs Array.map tuples (N = 10000)",
+      "results": [
+        {
+          "name": "Array: a.map((v, i) => [v, b[i]]).reduce()",
+          "baseline": true,
+          "opsPerSec": 6924.515783499469,
+          "nsPerOp": 144414.43001443,
+          "spreadPercent": 1.9396853037347332,
+          "bytesPerOp": 877032,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "zip: fresh pipeline",
+          "baseline": false,
+          "opsPerSec": 4944.606856340883,
+          "nsPerOp": 202240.54794520547,
+          "spreadPercent": 5.729522898698361,
+          "bytesPerOp": 2099.92,
+          "gcTriggered": false,
+          "vsBaseline": 0.7140725808039111
+        },
+        {
+          "name": "zip: iterator().reset()",
+          "baseline": false,
+          "opsPerSec": 4812.807392472155,
+          "nsPerOp": 207778.93617021278,
+          "spreadPercent": 3.490688230047436,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.6950388363531014
+        }
+      ]
+    },
+    {
+      "name": "Combinators — distinct().take(10) vs Set (N = 20000, 100 unique)",
+      "results": [
+        {
+          "name": "Array: [...new Set(arr)].slice(0, 10)",
+          "baseline": true,
+          "opsPerSec": 11978.291588688187,
+          "nsPerOp": 83484.35940099834,
+          "spreadPercent": 2.0968303829504094,
+          "bytesPerOp": 5956.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "distinct().take(10): fresh pipeline",
+          "baseline": false,
+          "opsPerSec": 1356713.4248413139,
+          "nsPerOp": 737.07533344189,
+          "spreadPercent": 1.921672448761488,
+          "bytesPerOp": 3214.624,
+          "gcTriggered": false,
+          "vsBaseline": 113.2643511636116
+        },
+        {
+          "name": "distinct().take(10): iterator().reset()",
+          "baseline": false,
+          "opsPerSec": 1163781.2571732078,
+          "nsPerOp": 859.2680057667985,
+          "spreadPercent": 6.025726951697227,
+          "bytesPerOp": 1462.492,
+          "gcTriggered": false,
+          "vsBaseline": 97.15753273799376
+        }
+      ]
+    },
+    {
+      "name": "Combinators — innerJoin().take(10) (2000 x 2000)",
+      "results": [
+        {
+          "name": "Array: flatMap + filter + slice(0, 10) [O(L*R)]",
+          "baseline": true,
+          "opsPerSec": 140.87440744702366,
+          "nsPerOp": 7098521.428571429,
+          "spreadPercent": 1.2136841709749389,
+          "bytesPerOp": 1549320,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Array: manual Map<id, Row[]> + break at 10",
+          "baseline": false,
+          "opsPerSec": 51095.91324740302,
+          "nsPerOp": 19571.03682946357,
+          "spreadPercent": 3.146435463823237,
+          "bytesPerOp": 49752,
+          "gcTriggered": false,
+          "vsBaseline": 362.7054350991171
+        },
+        {
+          "name": "innerJoin().take(10): fresh pipeline",
+          "baseline": false,
+          "opsPerSec": 30065.72299750706,
+          "nsPerOp": 33260.46741277156,
+          "spreadPercent": 3.19807704851501,
+          "bytesPerOp": 71568,
+          "gcTriggered": false,
+          "vsBaseline": 213.4221789632967
+        },
+        {
+          "name": "innerJoin().take(10): iterator().reset()",
+          "baseline": false,
+          "opsPerSec": 18958.902473614282,
+          "nsPerOp": 52745.669291338585,
+          "spreadPercent": 2.9178420888694547,
+          "bytesPerOp": 34047.432,
+          "gcTriggered": true,
+          "vsBaseline": 134.58017547114687
+        }
+      ]
+    },
+    {
+      "name": "BiMap — Bidirectional Lookup (size = 1024, 5000 forward + 5000 reverse reads)",
+      "results": [
+        {
+          "name": "Dual Map: fwd.get() + rev.get()",
+          "baseline": true,
+          "opsPerSec": 5400.019617662091,
+          "nsPerOp": 185184.51242829827,
+          "spreadPercent": 0.4678851035145397,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BiMap: get() + getKey()",
+          "baseline": false,
+          "opsPerSec": 5213.476530155362,
+          "nsPerOp": 191810.58823529413,
+          "spreadPercent": 0.911282858457776,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.9654551092931969
+        },
+        {
+          "name": "BiMap: get() + inverse.get()",
+          "baseline": false,
+          "opsPerSec": 5138.740988384639,
+          "nsPerOp": 194600.19531249997,
+          "spreadPercent": 2.8496457905475405,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.951615244429321
+        }
+      ]
+    },
+    {
+      "name": "BiMap — Cold Insert Build (2048 unique pairs)",
+      "results": [
+        {
+          "name": "Dual Map: fwd.set() + rev.set()",
+          "baseline": true,
+          "opsPerSec": 7807.569180710549,
+          "nsPerOp": 128080.83756345177,
+          "spreadPercent": 0.9357342500469921,
+          "bytesPerOp": 254588.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BiMap: set() [dual index + linked list]",
+          "baseline": false,
+          "opsPerSec": 5766.552767025133,
+          "nsPerOp": 173413.82978723405,
+          "spreadPercent": 9.261921631198229,
+          "bytesPerOp": 369540.8,
+          "gcTriggered": false,
+          "vsBaseline": 0.7385849082544195
+        }
+      ]
+    },
+    {
+      "name": "BiMap — 1:1 Collision Rebind (size = 1024, 5000 swaps)",
+      "results": [
+        {
+          "name": "Dual Map: strict 1:1 rebind (get/delete/set)",
+          "baseline": true,
+          "opsPerSec": 553.7868282367992,
+          "nsPerOp": 1805748.9795918367,
+          "spreadPercent": 8.165010291024391,
+          "bytesPerOp": 562204.8,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BiMap: set() [evict conflicting + reuse freeList]",
+          "baseline": false,
+          "opsPerSec": 469.35397894835654,
+          "nsPerOp": 2130588.095238095,
+          "spreadPercent": 8.236090790142555,
+          "bytesPerOp": 837648,
+          "gcTriggered": false,
+          "vsBaseline": 0.8475354685533633
+        }
+      ]
+    },
+    {
+      "name": "BiMap — Steady-State Churn (window = 1024, 5000 delete + set)",
+      "results": [
+        {
+          "name": "Dual Map: delete() + set()",
+          "baseline": true,
+          "opsPerSec": 1483.530762289262,
+          "nsPerOp": 674067.5862068966,
+          "spreadPercent": 5.198584470707752,
+          "bytesPerOp": 556466.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BiMap: delete() + set() [freeList node pool]",
+          "baseline": false,
+          "opsPerSec": 1159.5268255437197,
+          "nsPerOp": 862420.7547169811,
+          "spreadPercent": 4.342671713503065,
+          "bytesPerOp": 562204.8,
+          "gcTriggered": false,
+          "vsBaseline": 0.7815994484364004
+        }
+      ]
+    },
+    {
+      "name": "BiMap — Reorder to Front (size = 1024, 5000 moves)",
+      "results": [
+        {
+          "name": "Dual Map: delete + re-insert to update order",
+          "baseline": true,
+          "opsPerSec": 1387.1961792653806,
+          "nsPerOp": 720878.5714285714,
+          "spreadPercent": 6.2145141856147195,
+          "bytesPerOp": 557709.12,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BiMap: moveToFront() [O(1) pointer relink]",
+          "baseline": false,
+          "opsPerSec": 7520.7611785859335,
+          "nsPerOp": 132965.2645861601,
+          "spreadPercent": 1.532822171523983,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 5.421555574474486
+        }
+      ]
+    },
+    {
+      "name": "BiMap — Entries Traversal (size = 1024)",
+      "results": [
+        {
+          "name": "Map: for (const [k, v] of fwd.entries())",
+          "baseline": true,
+          "opsPerSec": 158039.08194793022,
+          "nsPerOp": 6327.548778912004,
+          "spreadPercent": 1.8126641540541868,
+          "bytesPerOp": 15216.296,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BiMap: bidirIter() + reset() [shared tuple]",
+          "baseline": false,
+          "opsPerSec": 220012.25600956642,
+          "nsPerOp": 4545.201336222463,
+          "spreadPercent": 0.9482783596175894,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.3921382818590073
+        },
+        {
+          "name": "BiMap: reverseIter() + reset() [shared tuple]",
+          "baseline": false,
+          "opsPerSec": 218412.4997476634,
+          "nsPerOp": 4578.4925366236885,
+          "spreadPercent": 0.8130971388408436,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.3820157460774458
+        }
+      ]
+    },
+    {
+      "name": "MultiMap — Sparse Cold Insert (2048 keys × 1 value)",
+      "results": [
+        {
+          "name": "Vanilla Map<K, Set<V>>: new Set() per key",
+          "baseline": true,
+          "opsPerSec": 9054.293924270283,
+          "nsPerOp": 110444.83516483517,
+          "spreadPercent": 4.412429118535518,
+          "bytesPerOp": 438091.2,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "MultiMap: set() [lazy internal Map skipped]",
+          "baseline": false,
+          "opsPerSec": 12274.383361923665,
+          "nsPerOp": 81470.48780487805,
+          "spreadPercent": 2.5887603752020265,
+          "bytesPerOp": 389586.8,
+          "gcTriggered": false,
+          "vsBaseline": 1.3556422471576546
+        }
+      ]
+    },
+    {
+      "name": "MultiMap — Dense Cold Insert (64 keys × 64 values = 4096 pairs)",
+      "results": [
+        {
+          "name": "Vanilla Map<K, Set<V>>: set.add()",
+          "baseline": true,
+          "opsPerSec": 12451.187376976317,
+          "nsPerOp": 80313.62549800797,
+          "spreadPercent": 1.3949678185093162,
+          "bytesPerOp": 177365.6,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "MultiMap: set() [Map<V, Node> + linked list]",
+          "baseline": false,
+          "opsPerSec": 7460.1217071346255,
+          "nsPerOp": 134046.07046070462,
+          "spreadPercent": 1.3401694113902451,
+          "bytesPerOp": 443132.4,
+          "gcTriggered": false,
+          "vsBaseline": 0.5991494209563701
+        }
+      ]
+    },
+    {
+      "name": "MultiMap — Sparse Lookup: hasEntry (size = 1024×1, 5000 reads, 50% hit)",
+      "results": [
+        {
+          "name": "Vanilla Map<K, Set<V>>: map.get(k)?.has(v)",
+          "baseline": true,
+          "opsPerSec": 5991.968972928821,
+          "nsPerOp": 166890.04975124376,
+          "spreadPercent": 2.1932201741014494,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "MultiMap: hasEntry(k, v) [SameValueZero fast-path]",
+          "baseline": false,
+          "opsPerSec": 5858.564746640825,
+          "nsPerOp": 170690.27027027027,
+          "spreadPercent": 1.1789158146231342,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.9777361620377703
+        }
+      ]
+    },
+    {
+      "name": "MultiMap — Dense Lookup: hasEntry (64×32, 5000 reads, 50% hit)",
+      "results": [
+        {
+          "name": "Vanilla Map<K, Set<V>>: map.get(k)?.has(v)",
+          "baseline": true,
+          "opsPerSec": 5572.726662917116,
+          "nsPerOp": 179445.37037037036,
+          "spreadPercent": 1.0550910262514646,
+          "bytesPerOp": 35.72,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "MultiMap: hasEntry(k, v) [bucket.map.has]",
+          "baseline": false,
+          "opsPerSec": 5074.353510677244,
+          "nsPerOp": 197069.43907156674,
+          "spreadPercent": 1.955910100554026,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.9105692451136672
+        }
+      ]
+    },
+    {
+      "name": "MultiMap — Steady-State Churn (window = 1024, 5000 delete + set)",
+      "results": [
+        {
+          "name": "Vanilla Map<K, Set<V>>: delete + new Set()",
+          "baseline": true,
+          "opsPerSec": 1498.4934609365887,
+          "nsPerOp": 667336.9127516778,
+          "spreadPercent": 1.5578785472575978,
+          "bytesPerOp": 1111013.6,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "MultiMap: delete() + set() [freeBuckets + freeNodes]",
+          "baseline": false,
+          "opsPerSec": 2211.0863289208164,
+          "nsPerOp": 452266.3755458515,
+          "spreadPercent": 1.5925956770716956,
+          "bytesPerOp": 278154,
+          "gcTriggered": false,
+          "vsBaseline": 1.4755395245694585
+        }
+      ]
+    },
+    {
+      "name": "MultiMap — Bulk Key Replace (64 keys × 32 values, 500 replaces)",
+      "results": [
+        {
+          "name": "Vanilla Map<K, Set<V>>: new Set(arr)",
+          "baseline": true,
+          "opsPerSec": 3902.6863155523056,
+          "nsPerOp": 256233.76288659795,
+          "spreadPercent": 1.8151335367988632,
+          "bytesPerOp": 301577.92,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Vanilla Map<K, Set<V>>: set.clear() + add loop",
+          "baseline": false,
+          "opsPerSec": 3414.934094867075,
+          "nsPerOp": 292831.41993957706,
+          "spreadPercent": 1.2794104635993808,
+          "bytesPerOp": 679936.64,
+          "gcTriggered": true,
+          "vsBaseline": 0.8750214131375291
+        },
+        {
+          "name": "MultiMap: replace() [pooled nodes & maps]",
+          "baseline": false,
+          "opsPerSec": 1652.9950203525013,
+          "nsPerOp": 604962.5,
+          "spreadPercent": 1.5945105516849896,
+          "bytesPerOp": 919936.64,
+          "gcTriggered": true,
+          "vsBaseline": 0.42355313409772993
+        }
+      ]
+    },
+    {
+      "name": "MultiMap — Entries Traversal (64 keys × 32 values = 2048 pairs)",
+      "results": [
+        {
+          "name": "Vanilla Map<K, Set<V>>: nested for..of entries",
+          "baseline": true,
+          "opsPerSec": 198975.03255760996,
+          "nsPerOp": 5025.756182301247,
+          "spreadPercent": 2.125648426311096,
+          "bytesPerOp": 4093.552,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "MultiMap: bidirIter() + reset() [shared tuple]",
+          "baseline": false,
+          "opsPerSec": 101674.51601236634,
+          "nsPerOp": 9835.30622243998,
+          "spreadPercent": 2.726608249045557,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.5109913274316372
+        },
+        {
+          "name": "MultiMap: reverseIter() + reset() [shared tuple]",
+          "baseline": false,
+          "opsPerSec": 102683.75090150826,
+          "nsPerOp": 9738.639183128162,
+          "spreadPercent": 0.7793749963611406,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.5160634959151363
+        },
+        {
+          "name": "MultiMap: allValues() + reset() [no tuple]",
+          "baseline": false,
+          "opsPerSec": 146285.01007635015,
+          "nsPerOp": 6835.97040789123,
+          "spreadPercent": 3.0588252201581723,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.7351927937692169
+        }
+      ]
+    },
+    {
+      "name": "MultiMap — Short-Circuit Take(10) on Thick Bucket (1 key × 4096 values)",
+      "results": [
+        {
+          "name": "Vanilla Set: forward for..of + break at 10",
+          "baseline": true,
+          "opsPerSec": 39765110.21239199,
+          "nsPerOp": 25.147673290953694,
+          "spreadPercent": 2.084172047857041,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Vanilla Set: Array.from(set) reverse take 10",
+          "baseline": false,
+          "opsPerSec": 184396.8502547588,
+          "nsPerOp": 5423.086124401913,
+          "spreadPercent": 1.7836201298678462,
+          "bytesPerOp": 37337.44,
+          "gcTriggered": false,
+          "vsBaseline": 0.004637151746087587
+        },
+        {
+          "name": "MultiMap: values(k) + reset() take 10",
+          "baseline": false,
+          "opsPerSec": 24090032.317988653,
+          "nsPerOp": 41.51094472601741,
+          "spreadPercent": 0.9589622399918531,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.6058082623012946
+        },
+        {
+          "name": "MultiMap: reverseValues(k) + reset() take 10",
+          "baseline": false,
+          "opsPerSec": 23413364.22671771,
+          "nsPerOp": 42.71064979456772,
+          "spreadPercent": 1.303960974527798,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.5887916342155997
+        }
+      ]
+    },
+    {
+      "name": "BitSet vs Set vs boolean[] — Dense Lookup (10000 queries in [0, 65536))",
+      "results": [
+        {
+          "name": "Set<number>: has(idx)",
+          "baseline": true,
+          "opsPerSec": 5300.868808441832,
+          "nsPerOp": 188648.32089552237,
+          "spreadPercent": 1.6486237867946794,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "boolean[]: arr[idx]",
+          "baseline": false,
+          "opsPerSec": 61911.60512655072,
+          "nsPerOp": 16152.060634770252,
+          "spreadPercent": 1.9043057435167334,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 11.679520351070408
+        },
+        {
+          "name": "BitSet: has(idx)",
+          "baseline": false,
+          "opsPerSec": 38516.07976914152,
+          "nsPerOp": 25963.18228630278,
+          "spreadPercent": 0.6768458562819151,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 7.265993775926547
+        },
+        {
+          "name": "BitSet: unsafeHas(idx)",
+          "baseline": false,
+          "opsPerSec": 63838.52573183653,
+          "nsPerOp": 15664.522144522143,
+          "spreadPercent": 1.7634818666333587,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 12.043030687756561
+        }
+      ]
+    },
+    {
+      "name": "BitSet vs Set vs boolean[] — Mark/Reset Churn (clear + 10000 adds)",
+      "results": [
+        {
+          "name": "Set<number>: clear() + add(idx)",
+          "baseline": true,
+          "opsPerSec": 2306.9282609392185,
+          "nsPerOp": 433476.8518518519,
+          "spreadPercent": 3.461703433737014,
+          "bytesPerOp": 72121.32,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "boolean[]: fill(false) + arr[idx] = true",
+          "baseline": false,
+          "opsPerSec": 8548.860187374024,
+          "nsPerOp": 116974.65838509316,
+          "spreadPercent": 2.800623826389266,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.705733000944525
+        },
+        {
+          "name": "BitSet: clear() + add(idx)",
+          "baseline": false,
+          "opsPerSec": 29580.81841675922,
+          "nsPerOp": 33805.690765926985,
+          "spreadPercent": 1.4616165726942427,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 12.822600042498069
+        },
+        {
+          "name": "BitSet: clearChain() + addChain(idx)",
+          "baseline": false,
+          "opsPerSec": 27397.371972325396,
+          "nsPerOp": 36499.85119047618,
+          "spreadPercent": 2.7833270435973176,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 11.876126551577777
+        },
+        {
+          "name": "BitSet: clear() + unsafeAdd(idx)",
+          "baseline": false,
+          "opsPerSec": 44730.77308733581,
+          "nsPerOp": 22355.97399686169,
+          "spreadPercent": 1.368535838435103,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 19.38975469879787
+        }
+      ]
+    },
+    {
+      "name": "BitSet vs Set — Intersection Algebra (universe = 100000, 50% density)",
+      "results": [
+        {
+          "name": "Set<number>: manual intersection count",
+          "baseline": true,
+          "opsPerSec": 1682.0991801508317,
+          "nsPerOp": 594495.2662721893,
+          "spreadPercent": 1.2067857874431365,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Set<number>: new Set intersection",
+          "baseline": false,
+          "opsPerSec": 692.5742986681495,
+          "nsPerOp": 1443888.4057971016,
+          "spreadPercent": 1.0837532664353067,
+          "bytesPerOp": 197551.52,
+          "gcTriggered": true,
+          "vsBaseline": 0.4117321420999963
+        },
+        {
+          "name": "BitSet: intersectCount(other)",
+          "baseline": false,
+          "opsPerSec": 213669.9150279874,
+          "nsPerOp": 4680.116055968927,
+          "spreadPercent": 1.5531134261272002,
+          "bytesPerOp": 7.788,
+          "gcTriggered": false,
+          "vsBaseline": 127.02575302891942
+        },
+        {
+          "name": "BitSet: copyFrom(a).intersectInPlace(b)",
+          "baseline": false,
+          "opsPerSec": 131527.88557489743,
+          "nsPerOp": 7602.950474183352,
+          "spreadPercent": 1.3753882454110864,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 78.1927053570667
+        },
+        {
+          "name": "BitSet: intersection(other) (alloc)",
+          "baseline": false,
+          "opsPerSec": 109176.01481163592,
+          "nsPerOp": 9159.520996670604,
+          "spreadPercent": 5.847969241227154,
+          "bytesPerOp": 232.16,
+          "gcTriggered": false,
+          "vsBaseline": 64.90462399597997
+        }
+      ]
+    },
+    {
+      "name": "BitSet vs Set vs boolean[] — Range Mark & Count [1_000, 51_000)",
+      "results": [
+        {
+          "name": "Set<number>: loop add + range count",
+          "baseline": true,
+          "opsPerSec": 413.47609351820756,
+          "nsPerOp": 2418519.512195122,
+          "spreadPercent": 3.3801089240560755,
+          "bytesPerOp": 222798.08,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "boolean[]: fill(true) + range count",
+          "baseline": false,
+          "opsPerSec": 4690.108688598415,
+          "nsPerOp": 213214.6750524109,
+          "spreadPercent": 0.9850660853817149,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 11.343119377691142
+        },
+        {
+          "name": "BitSet: clear().setRange() + countRange()",
+          "baseline": false,
+          "opsPerSec": 679713.586520487,
+          "nsPerOp": 1471.2079026095198,
+          "spreadPercent": 0.7909867507604414,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1643.900571703925
+        }
+      ]
+    },
+    {
+      "name": "BitSet vs Set — Set-Bit Traversal (10_000 set bits in [0, 100_000))",
+      "results": [
+        {
+          "name": "Set<number>: for..of",
+          "baseline": true,
+          "opsPerSec": 62470.96910761921,
+          "nsPerOp": 16007.435362132648,
+          "spreadPercent": 2.2142334866458833,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BitSet: iterator() + reset()",
+          "baseline": false,
+          "opsPerSec": 30392.599572974927,
+          "nsPerOp": 32902.746525479815,
+          "spreadPercent": 1.0813265486250239,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.48650757315157644
+        },
+        {
+          "name": "BitSet: for..of",
+          "baseline": false,
+          "opsPerSec": 29636.46909346638,
+          "nsPerOp": 33742.21122112211,
+          "spreadPercent": 1.415302462521414,
+          "bytesPerOp": 121.888,
+          "gcTriggered": false,
+          "vsBaseline": 0.47440386337550505
+        },
+        {
+          "name": "BitSet: rangeIterator(25k, 75k) + reset()",
+          "baseline": false,
+          "opsPerSec": 53912.50454059445,
+          "nsPerOp": 18548.572516178152,
+          "spreadPercent": 1.9464426175601033,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.8630009316442485
+        }
+      ]
+    },
+    {
+      "name": "BitSet vs boolean[] — Full Bit Vector Traversal (N = 10000)",
+      "results": [
+        {
+          "name": "boolean[]: index for",
+          "baseline": true,
+          "opsPerSec": 153625.8702968002,
+          "nsPerOp": 6509.320325203252,
+          "spreadPercent": 1.8120127194174065,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BitSet: bitsIterator() + reset()",
+          "baseline": false,
+          "opsPerSec": 28180.8405930849,
+          "nsPerOp": 35485.10189739986,
+          "spreadPercent": 2.4418852921334335,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.18343811845388042
+        }
+      ]
+    },
+    {
+      "name": "DisjointSet vs Set/Map vs number[] — Union Churn (reset + 10000 unions on N=5000)",
+      "results": [
+        {
+          "name": "Map + Set<number>: small-to-large merge",
+          "baseline": true,
+          "opsPerSec": 1664.0792473814008,
+          "nsPerOp": 600932.9192546584,
+          "spreadPercent": 1.4178925644414624,
+          "bytesPerOp": 328944,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "number[] (parent + rank, recursive find)",
+          "baseline": false,
+          "opsPerSec": 5422.356938591289,
+          "nsPerOp": 184421.64750957853,
+          "spreadPercent": 1.7169717337845158,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.2584727843484154
+        },
+        {
+          "name": "DisjointSet: reset() + union(a, b)",
+          "baseline": false,
+          "opsPerSec": 10337.022937394031,
+          "nsPerOp": 96739.65183752417,
+          "spreadPercent": 1.4969864658760232,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 6.211857370170558
+        },
+        {
+          "name": "DisjointSet: resetChain() + unionChain(a, b)",
+          "baseline": false,
+          "opsPerSec": 10454.720125536907,
+          "nsPerOp": 95650.57581573896,
+          "spreadPercent": 1.4165675656352539,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 6.282585485029322
+        },
+        {
+          "name": "DisjointSet: reset() + unsafeUnion(a, b)",
+          "baseline": false,
+          "opsPerSec": 11475.460725778914,
+          "nsPerOp": 87142.4706943192,
+          "spreadPercent": 1.451554693447885,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 6.895982113734504
+        }
+      ]
+    },
+    {
+      "name": "DisjointSet vs Dual Int32Array vs number[] — Connectivity Queries (50000 checks, N=50000)",
+      "results": [
+        {
+          "name": "number[] (recursive find)",
+          "baseline": true,
+          "opsPerSec": 1430.740569454898,
+          "nsPerOp": 698938.7323943662,
+          "spreadPercent": 1.543258923237833,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Dual Int32Array (parent + rank, 2-pass find)",
+          "baseline": false,
+          "opsPerSec": 2094.126897930818,
+          "nsPerOp": 477525.98039215687,
+          "spreadPercent": 0.7484112148663018,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.4636663995127122
+        },
+        {
+          "name": "DisjointSet: connected(a, b)",
+          "baseline": false,
+          "opsPerSec": 2713.417851274553,
+          "nsPerOp": 368538.8888888889,
+          "spreadPercent": 0.8124796954194288,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.896512833426081
+        },
+        {
+          "name": "DisjointSet: unsafeConnected(a, b)",
+          "baseline": false,
+          "opsPerSec": 2972.6134407556165,
+          "nsPerOp": 336404.31893687707,
+          "spreadPercent": 0.8537122762960747,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.077674670180186
+        }
+      ]
+    },
+    {
+      "name": "DisjointSet vs number[] — Dynamic Streaming Growth (20000 makeSet + unions)",
+      "results": [
+        {
+          "name": "number[] push() + recursive union",
+          "baseline": true,
+          "opsPerSec": 1314.5066765984948,
+          "nsPerOp": 760741.6666666667,
+          "spreadPercent": 2.4622134695584843,
+          "bytesPerOp": 180816.08,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "DisjointSet: clear() + makeSet() + unsafeUnion() (reused)",
+          "baseline": false,
+          "opsPerSec": 3083.2188805112537,
+          "nsPerOp": 324336.36363636365,
+          "spreadPercent": 1.6524559606323086,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.3455330698582655
+        },
+        {
+          "name": "DisjointSet: fresh makeSet() + unsafeUnion() (geometric alloc)",
+          "baseline": false,
+          "opsPerSec": 2355.906847443252,
+          "nsPerOp": 424465,
+          "spreadPercent": 2.425647440529087,
+          "bytesPerOp": 3649.68,
+          "gcTriggered": true,
+          "vsBaseline": 1.792236501635392
+        }
+      ]
+    },
+    {
+      "name": "DisjointSet vs Map<number, number[]> — Group Materialization (N=20000)",
+      "results": [
+        {
+          "name": "Map<number, number[]>: manual grouping via find()",
+          "baseline": true,
+          "opsPerSec": 1827.1678897708553,
+          "nsPerOp": 547295.0819672131,
+          "spreadPercent": 1.3416947102215622,
+          "bytesPerOp": 731890.4,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "DisjointSet: toGroups()",
+          "baseline": false,
+          "opsPerSec": 5211.631291991152,
+          "nsPerOp": 191878.5009861933,
+          "spreadPercent": 1.5071608606016142,
+          "bytesPerOp": 64503.84,
+          "gcTriggered": true,
+          "vsBaseline": 2.85230017513319
+        }
+      ]
+    },
+    {
+      "name": "DisjointSet vs Set — Component Root Traversal (N=50000)",
+      "results": [
+        {
+          "name": "Set<number>: collect roots via find() + for..of",
+          "baseline": true,
+          "opsPerSec": 941.7337318002443,
+          "nsPerOp": 1061871.2765957445,
+          "spreadPercent": 2.2793172155751886,
+          "bytesPerOp": 212167.12,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "DisjointSet: roots() + reset() (0-alloc)",
+          "baseline": false,
+          "opsPerSec": 4747.400823355188,
+          "nsPerOp": 210641.5778251599,
+          "spreadPercent": 0.8481677419153213,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 5.041128572807862
+        },
+        {
+          "name": "DisjointSet: for..of",
+          "baseline": false,
+          "opsPerSec": 4340.588124513446,
+          "nsPerOp": 230383.52668213457,
+          "spreadPercent": 1.230225188266764,
+          "bytesPerOp": 142.448,
+          "gcTriggered": false,
+          "vsBaseline": 4.6091458529534215
+        }
+      ]
+    },
+    {
+      "name": "BinaryHeap vs Array.sort vs push-loop — Heapify Build (N=20000)",
+      "results": [
+        {
+          "name": "Array.slice().sort(asc)",
+          "baseline": true,
+          "opsPerSec": 329.26925890750516,
+          "nsPerOp": 3037028.125,
+          "spreadPercent": 1.040037826940699,
+          "bytesPerOp": 578437.44,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BinaryHeap: fresh loop push() (O(N log N))",
+          "baseline": false,
+          "opsPerSec": 2375.4748485511577,
+          "nsPerOp": 420968.4647302904,
+          "spreadPercent": 2.991942994614228,
+          "bytesPerOp": 85823.92,
+          "gcTriggered": true,
+          "vsBaseline": 7.214383925279982
+        },
+        {
+          "name": "BinaryHeap.from(arr) (O(N) Floyd heapify)",
+          "baseline": false,
+          "opsPerSec": 3912.277600919882,
+          "nsPerOp": 255605.58375634515,
+          "spreadPercent": 1.8044962042840857,
+          "bytesPerOp": 1584.2,
+          "gcTriggered": true,
+          "vsBaseline": 11.881697106801209
+        },
+        {
+          "name": "BinaryHeap: clear() + extend(arr) (reused, 0 B/op)",
+          "baseline": false,
+          "opsPerSec": 5007.233790465904,
+          "nsPerOp": 199711.06639839034,
+          "spreadPercent": 1.7517422555507125,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 15.207109850095309
+        }
+      ]
+    },
+    {
+      "name": "BinaryHeap vs Sorted Array vs NaiveSwapHeap — Steady-State Churn (10000 ops, N=2000)",
+      "results": [
+        {
+          "name": "Sorted number[] (desc pop + binarySearch + splice)",
+          "baseline": true,
+          "opsPerSec": 3523.8300275000915,
+          "nsPerOp": 283782.1325648415,
+          "spreadPercent": 1.9113846746650538,
+          "bytesPerOp": 26374.24,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveSwapMinHeap: pop() + push()",
+          "baseline": false,
+          "opsPerSec": 6004.569527869276,
+          "nsPerOp": 166539.83193277312,
+          "spreadPercent": 1.6705083454320588,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.7039895457526064
+        },
+        {
+          "name": "BinaryHeap: pop() + push()",
+          "baseline": false,
+          "opsPerSec": 1824.9198411606083,
+          "nsPerOp": 547969.2737430168,
+          "spreadPercent": 3.205969873405759,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.5178796442844492
+        },
+        {
+          "name": "BinaryHeap: unsafePop() + push()",
+          "baseline": false,
+          "opsPerSec": 2015.9992231542262,
+          "nsPerOp": 496031.9371727748,
+          "spreadPercent": 3.5104315791669736,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.57210455879577
+        },
+        {
+          "name": "BinaryHeap: unsafeReplace(val) (single-pass)",
+          "baseline": false,
+          "opsPerSec": 2136.355906639538,
+          "nsPerOp": 468086.8,
+          "spreadPercent": 1.4716905799270412,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.6062596351036634
+        }
+      ]
+    },
+    {
+      "name": "BinaryHeap vs Array.sort — Streaming Top-100 Smallest (N=100000)",
+      "results": [
+        {
+          "name": "Array.slice().sort(asc).slice(0, 100)",
+          "baseline": true,
+          "opsPerSec": 56.554176639053146,
+          "nsPerOp": 17682160,
+          "spreadPercent": 1.6531690555311684,
+          "bytesPerOp": 762134.4,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BinaryHeap.max: unsafePeek() + unsafeReplace()",
+          "baseline": false,
+          "opsPerSec": 4906.136282232262,
+          "nsPerOp": 203826.38036809818,
+          "spreadPercent": 1.3506719267795317,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 86.751086724236
+        },
+        {
+          "name": "BinaryHeap.max: pushPop() (0-alloc O(1) skip)",
+          "baseline": false,
+          "opsPerSec": 3721.298733257907,
+          "nsPerOp": 268723.3870967742,
+          "spreadPercent": 0.8701475940365926,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 65.80059960926363
+        }
+      ]
+    },
+    {
+      "name": "BinaryHeap vs Array.sort — Full Sorted Drain (N=20000)",
+      "results": [
+        {
+          "name": "Array.slice().sort(asc)",
+          "baseline": true,
+          "opsPerSec": 329.3875450334534,
+          "nsPerOp": 3035937.5,
+          "spreadPercent": 1.2004877102372673,
+          "bytesPerOp": 578442.72,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BinaryHeap: copyFrom() + drain()",
+          "baseline": false,
+          "opsPerSec": 378.5820771059139,
+          "nsPerOp": 2641435.1351351356,
+          "spreadPercent": 1.834180622140606,
+          "bytesPerOp": 160032.48,
+          "gcTriggered": false,
+          "vsBaseline": 1.1493515247137356
+        },
+        {
+          "name": "BinaryHeap: copyFrom() + drainIterator().reset() (0-alloc step)",
+          "baseline": false,
+          "opsPerSec": 383.3672492467352,
+          "nsPerOp": 2608464.864864865,
+          "spreadPercent": 2.395691093426226,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.1638790082600101
+        }
+      ]
+    },
+    {
+      "name": "BinaryHeap vs toArray() — Non-Destructive Traversal (N=50000)",
+      "results": [
+        {
+          "name": "toArray() + for..of (allocates snapshot)",
+          "baseline": true,
+          "opsPerSec": 6626.093056253039,
+          "nsPerOp": 150918.4962406015,
+          "spreadPercent": 1.9888008330505857,
+          "bytesPerOp": 2656.1866666666665,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BinaryHeap: for..of",
+          "baseline": false,
+          "opsPerSec": 9503.089475765664,
+          "nsPerOp": 105228.93660531698,
+          "spreadPercent": 1.568931386560228,
+          "bytesPerOp": 105.696,
+          "gcTriggered": false,
+          "vsBaseline": 1.43419197332244
+        },
+        {
+          "name": "BinaryHeap: iterator() + reset() (0-alloc)",
+          "baseline": false,
+          "opsPerSec": 7140.7676768472675,
+          "nsPerOp": 140040.9655172414,
+          "spreadPercent": 2.00317630583734,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.077673919793283
+        }
+      ]
+    },
+    {
+      "name": "QuadHeap vs BinaryHeap vs Array.sort — Heapify Build (N=50000)",
+      "results": [
+        {
+          "name": "Array.slice().sort(asc)",
+          "baseline": true,
+          "opsPerSec": 120.89401121291954,
+          "nsPerOp": 8271708.333333334,
+          "spreadPercent": 1.050314448980077,
+          "bytesPerOp": 249062.4,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BinaryHeap.from(arr) (O(N) 2-ary)",
+          "baseline": false,
+          "opsPerSec": 1169.3837042821815,
+          "nsPerOp": 855151.304347826,
+          "spreadPercent": 1.841072734383825,
+          "bytesPerOp": 7969.68,
+          "gcTriggered": true,
+          "vsBaseline": 9.672800931575123
+        },
+        {
+          "name": "QuadHeap.from(arr) (O(N) 4-ary)",
+          "baseline": false,
+          "opsPerSec": 2498.458064583573,
+          "nsPerOp": 400246.8619246862,
+          "spreadPercent": 1.8234542446255462,
+          "bytesPerOp": 7969.84,
+          "gcTriggered": true,
+          "vsBaseline": 20.666516393299812
+        },
+        {
+          "name": "BinaryHeap: clear() + extend(arr) (reused, 0 B/op)",
+          "baseline": false,
+          "opsPerSec": 1260.0127830329118,
+          "nsPerOp": 793642.7419354839,
+          "spreadPercent": 2.5782226162878743,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 10.422458237519862
+        },
+        {
+          "name": "QuadHeap: clear() + extend(arr) (reused, 0 B/op)",
+          "baseline": false,
+          "opsPerSec": 2762.2225800993583,
+          "nsPerOp": 362027.3062730628,
+          "spreadPercent": 2.091450155242619,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 22.848299534329364
+        }
+      ]
+    },
+    {
+      "name": "QuadHeap vs BinaryHeap vs Array.sort — Push-Heavy Ingestion (50000 pushes, preallocated)",
+      "results": [
+        {
+          "name": "Array: push-all + sort(asc)",
+          "baseline": true,
+          "opsPerSec": 115.46580480190792,
+          "nsPerOp": 8660572.727272727,
+          "spreadPercent": 1.4669180128158554,
+          "bytesPerOp": 919065.2,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BinaryHeap: clear() + loop push() (log2 N siftUp)",
+          "baseline": false,
+          "opsPerSec": 907.4346117742666,
+          "nsPerOp": 1102007.7777777778,
+          "spreadPercent": 1.4893992035661185,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 7.858903450515529
+        },
+        {
+          "name": "QuadHeap: clear() + loop push() (log4 N siftUp)",
+          "baseline": false,
+          "opsPerSec": 1787.4548322014432,
+          "nsPerOp": 559454.6961325967,
+          "spreadPercent": 1.1241340258015482,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 15.480382570995667
+        }
+      ]
+    },
+    {
+      "name": "QuadHeap vs BinaryHeap vs Sorted Array — DES Object Churn (20000 ops, N=5000 Task objects)",
+      "results": [
+        {
+          "name": "Sorted Task[] (desc pop + binarySearch + splice)",
+          "baseline": true,
+          "opsPerSec": 25.30851074599366,
+          "nsPerOp": 39512400,
+          "spreadPercent": 1.1147701426770527,
+          "bytesPerOp": 642164.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BinaryHeap: unsafePop() + push() (Task)",
+          "baseline": false,
+          "opsPerSec": 265.8242084061794,
+          "nsPerOp": 3761884.615384615,
+          "spreadPercent": 0.9683556050657137,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 10.503352452228324
+        },
+        {
+          "name": "QuadHeap: unsafePop() + push() (Task)",
+          "baseline": false,
+          "opsPerSec": 416.501166711195,
+          "nsPerOp": 2400953.6585365855,
+          "spreadPercent": 1.5638868430067658,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 16.456960699559424
+        },
+        {
+          "name": "BinaryHeap: unsafeReplace() (Task, single-pass)",
+          "baseline": false,
+          "opsPerSec": 253.98787419557277,
+          "nsPerOp": 3937195.8333333335,
+          "spreadPercent": 1.939944676640353,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 10.03567048036515
+        },
+        {
+          "name": "QuadHeap: unsafeReplace() (Task, single-pass)",
+          "baseline": false,
+          "opsPerSec": 423.7070126537073,
+          "nsPerOp": 2360121.4285714286,
+          "spreadPercent": 1.6048318728741517,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 16.741680966778343
+        }
+      ]
+    },
+    {
+      "name": "QuadHeap vs BinaryHeap vs Array.sort — Streaming Top-100 Smallest (N=100000)",
+      "results": [
+        {
+          "name": "Array.slice().sort(asc).slice(0, 100)",
+          "baseline": true,
+          "opsPerSec": 56.428631887819876,
+          "nsPerOp": 17721500,
+          "spreadPercent": 1.6871418711175203,
+          "bytesPerOp": 762134.4,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BinaryHeap.max: pushPop() (0-alloc)",
+          "baseline": false,
+          "opsPerSec": 3401.511156554048,
+          "nsPerOp": 293986.9822485207,
+          "spreadPercent": 1.745471316644161,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 60.27987996087256
+        },
+        {
+          "name": "QuadHeap.max: pushPop() (0-alloc)",
+          "baseline": false,
+          "opsPerSec": 3668.459027898232,
+          "nsPerOp": 272594.02173913043,
+          "spreadPercent": 1.3792298023577478,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 65.01059666289852
+        }
+      ]
+    },
+    {
+      "name": "QuadHeap vs BinaryHeap vs Array.sort — Full Sorted Drain (N=50000)",
+      "results": [
+        {
+          "name": "Array.slice().sort(asc)",
+          "baseline": true,
+          "opsPerSec": 119.0140014562986,
+          "nsPerOp": 8402372.727272727,
+          "spreadPercent": 1.4479672135109354,
+          "bytesPerOp": 249052,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "BinaryHeap: copyFrom() + drainIterator().reset() (0 B/op)",
+          "baseline": false,
+          "opsPerSec": 128.13476360203904,
+          "nsPerOp": 7804283.333333334,
+          "spreadPercent": 1.8667727050221274,
+          "bytesPerOp": 216.8,
+          "gcTriggered": false,
+          "vsBaseline": 1.076636043105311
+        },
+        {
+          "name": "QuadHeap: copyFrom() + drainIterator().reset() (0 B/op)",
+          "baseline": false,
+          "opsPerSec": 122.13355100246201,
+          "nsPerOp": 8187758.333333333,
+          "spreadPercent": 1.7271204686565103,
+          "bytesPerOp": 569.28,
+          "gcTriggered": false,
+          "vsBaseline": 1.0262116180280594
+        },
+        {
+          "name": "QuadHeap: copyFrom() + drain()",
+          "baseline": false,
+          "opsPerSec": 122.9047303982318,
+          "nsPerOp": 8136383.333333334,
+          "spreadPercent": 0.9929029820987852,
+          "bytesPerOp": 16260.32,
+          "gcTriggered": true,
+          "vsBaseline": 1.0326913547509102
+        }
+      ]
+    },
+    {
+      "name": "IPQ — Dijkstra Shortest Path (V = 2000, E = 12000)",
+      "results": [
+        {
+          "name": "Map + linear min scan (baseline)",
+          "baseline": true,
+          "opsPerSec": 108.11406899191198,
+          "nsPerOp": 9249490,
+          "spreadPercent": 1.5413909120760234,
+          "bytesPerOp": 219049.6,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "QuadHeap + lazy deletion (duplicate entries)",
+          "baseline": false,
+          "opsPerSec": 1354.086113529542,
+          "nsPerOp": 738505.4687499999,
+          "spreadPercent": 2.3693904858924455,
+          "bytesPerOp": 176689.6,
+          "gcTriggered": false,
+          "vsBaseline": 12.524605966230364
+        },
+        {
+          "name": "IndexedPriorityQueue: get() + set() + pop() [tuple + 2 lookups]",
+          "baseline": false,
+          "opsPerSec": 1590.1987748468557,
+          "nsPerOp": 628852.2012578617,
+          "spreadPercent": 2.6373227095250193,
+          "bytesPerOp": 300585.2,
+          "gcTriggered": false,
+          "vsBaseline": 14.708527665958245
+        },
+        {
+          "name": "IndexedPriorityQueue: pushOrPromote() + unsafePopKey() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 1634.803328050875,
+          "nsPerOp": 611694.375,
+          "spreadPercent": 1.256934181648498,
+          "bytesPerOp": 172656.96,
+          "gcTriggered": false,
+          "vsBaseline": 15.121097034773289
+        }
+      ]
+    },
+    {
+      "name": "IPQ — TTL / Timer Reschedule Churn (N = 4096, 10000 ops)",
+      "results": [
+        {
+          "name": "Map linear min scan + set/delete (baseline)",
+          "baseline": true,
+          "opsPerSec": 13.289354429740511,
+          "nsPerOp": 75248200,
+          "spreadPercent": 27.815644120613857,
+          "bytesPerOp": 1779773.3333333333,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "QuadHeap + Map lazy deletion (stale tombstones)",
+          "baseline": false,
+          "opsPerSec": 308.364383913658,
+          "nsPerOp": 3242916.6666666665,
+          "spreadPercent": 1.4897299694346968,
+          "bytesPerOp": 719971.6,
+          "gcTriggered": true,
+          "vsBaseline": 23.20386483361172
+        },
+        {
+          "name": "IndexedPriorityQueue: set() / delete()+push() / unsafePopKey()",
+          "baseline": false,
+          "opsPerSec": 708.3962124415841,
+          "nsPerOp": 1411639.393939394,
+          "spreadPercent": 3.128692859324613,
+          "bytesPerOp": 284412.8,
+          "gcTriggered": false,
+          "vsBaseline": 53.30553987304681
+        }
+      ]
+    },
+    {
+      "name": "IPQ — Top Reschedule / Load Balancer (N = 1024, 20000 ops)",
+      "results": [
+        {
+          "name": "Map linear min scan + set (baseline)",
+          "baseline": true,
+          "opsPerSec": 7.601273669416047,
+          "nsPerOp": 131556900,
+          "spreadPercent": 3.6000761315722754,
+          "bytesPerOp": 835123.2,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "IndexedPriorityQueue: unsafePopKey() + push()",
+          "baseline": false,
+          "opsPerSec": 152.67284347064052,
+          "nsPerOp": 6549953.333333333,
+          "spreadPercent": 1.9797152308440886,
+          "bytesPerOp": 93723.36,
+          "gcTriggered": true,
+          "vsBaseline": 20.085166001182706
+        },
+        {
+          "name": "IndexedPriorityQueue: unsafeUpdateTopValue() [0 map lookups]",
+          "baseline": false,
+          "opsPerSec": 198.64025517954468,
+          "nsPerOp": 5034226.315789473,
+          "spreadPercent": 1.8332856319571427,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 26.132496186629844
+        }
+      ]
+    },
+    {
+      "name": "IPQ — Non-Destructive Sorted Snapshot (N = 20000)",
+      "results": [
+        {
+          "name": "Map: Array.from(map).sort() (baseline)",
+          "baseline": true,
+          "opsPerSec": 192.694728728643,
+          "nsPerOp": 5189555.555555555,
+          "spreadPercent": 2.1786959598655646,
+          "bytesPerOp": 1202022.4,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "IndexedPriorityQueue: toSortedArray() [raw 4-ary bounce, no Map]",
+          "baseline": false,
+          "opsPerSec": 382.72885674861766,
+          "nsPerOp": 2612815.789473684,
+          "spreadPercent": 0.948942702068709,
+          "bytesPerOp": 1760029.6,
+          "gcTriggered": false,
+          "vsBaseline": 1.986192664811215
+        }
+      ]
+    },
+    {
+      "name": "IPQ — Build (Dedup) + Full Sorted Drain (N = 20000)",
+      "results": [
+        {
+          "name": "Map: clear() + fill + Array.from(map).sort() (baseline)",
+          "baseline": true,
+          "opsPerSec": 166.21995054956471,
+          "nsPerOp": 6016125,
+          "spreadPercent": 3.0833515840306336,
+          "bytesPerOp": 2985105.6,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "IndexedPriorityQueue: clear() + extend() + drainKeysIterator().reset()",
+          "baseline": false,
+          "opsPerSec": 142.72839601828554,
+          "nsPerOp": 7006314.285714286,
+          "spreadPercent": 4.601201136796395,
+          "bytesPerOp": 2753556,
+          "gcTriggered": true,
+          "vsBaseline": 0.858671871495508
+        }
+      ]
+    },
+    {
+      "name": "IPQ — Non-Destructive Traversal (N = 4096)",
+      "results": [
+        {
+          "name": "Map: for (const [k, v] of map) (baseline)",
+          "baseline": true,
+          "opsPerSec": 42663.965450574826,
+          "nsPerOp": 23438.983916262445,
+          "spreadPercent": 2.7940837697113228,
+          "bytesPerOp": 2159.628,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "IndexedPriorityQueue: iterator() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 35985.5177059758,
+          "nsPerOp": 27788.956884561892,
+          "spreadPercent": 1.3968992651217513,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.8434639707287442
+        },
+        {
+          "name": "IndexedPriorityQueue: keys() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 85506.8074406418,
+          "nsPerOp": 11694.975288303129,
+          "spreadPercent": 1.6634692382594622,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.0041926843321534
+        },
+        {
+          "name": "IndexedPriorityQueue: values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 85987.24524193589,
+          "nsPerOp": 11629.63178069462,
+          "spreadPercent": 1.3592703368688352,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.01545365822945
+        }
+      ]
+    },
+    {
+      "name": "Trie — Bulk Build / Insert (4096 hierarchical keys)",
+      "results": [
+        {
+          "name": "NaiveObjectTrie (Map per node): set()",
+          "baseline": true,
+          "opsPerSec": 482.91759494159913,
+          "nsPerOp": 2070746.6666666667,
+          "spreadPercent": 4.732366071791319,
+          "bytesPerOp": 3002299.2,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Trie (jsus-store SoA LCRS): set()",
+          "baseline": false,
+          "opsPerSec": 703.3101141937886,
+          "nsPerOp": 1421847.8873239437,
+          "spreadPercent": 9.835841087359256,
+          "bytesPerOp": 287835.2,
+          "gcTriggered": false,
+          "vsBaseline": 1.4563770745997406
+        }
+      ]
+    },
+    {
+      "name": "Trie — Exact Lookup get() (4096 keys, 5000 hits)",
+      "results": [
+        {
+          "name": "NaiveObjectTrie (Map per node): get()",
+          "baseline": true,
+          "opsPerSec": 452.7118402447341,
+          "nsPerOp": 2208910.638297872,
+          "spreadPercent": 3.400212662634516,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Trie (jsus-store SoA LCRS): get()",
+          "baseline": false,
+          "opsPerSec": 1059.9449847785784,
+          "nsPerOp": 943445.1923076925,
+          "spreadPercent": 0.7988396519390913,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.341323752887878
+        },
+        {
+          "name": "Native Map<string, number>: get() [reference]",
+          "baseline": false,
+          "opsPerSec": 6879.076819749871,
+          "nsPerOp": 145368.34319526626,
+          "spreadPercent": 1.5666044642794366,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 15.195265968813786
+        }
+      ]
+    },
+    {
+      "name": "Trie — Longest Prefix Match (4096 routes, 2000 lookups)",
+      "results": [
+        {
+          "name": "Native Map: slice() + get() loop",
+          "baseline": true,
+          "opsPerSec": 355.3151594705195,
+          "nsPerOp": 2814402.857142857,
+          "spreadPercent": 0.7131494136338827,
+          "bytesPerOp": 1067588,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectTrie: longestPrefixValueOf()",
+          "baseline": false,
+          "opsPerSec": 741.1162396354894,
+          "nsPerOp": 1349316,
+          "spreadPercent": 1.1265785962462425,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.0857996623050914
+        },
+        {
+          "name": "Trie (jsus-store): longestPrefixValueOf() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 2641.4139428345597,
+          "nsPerOp": 378585.1145038168,
+          "spreadPercent": 0.8040432841132629,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 7.434002947610564
+        }
+      ]
+    },
+    {
+      "name": "Trie — Prefix Count & Top-5 Autocomplete (4096 keys, 200 queries)",
+      "results": [
+        {
+          "name": "Native Map: full startsWith() scan (count)",
+          "baseline": true,
+          "opsPerSec": 88.9370136951884,
+          "nsPerOp": 11243912.5,
+          "spreadPercent": 1.1188357569498417,
+          "bytesPerOp": 3084286.4,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectTrie: eager keysWithPrefixEager()",
+          "baseline": false,
+          "opsPerSec": 755.3668816944389,
+          "nsPerOp": 1323860.0000000002,
+          "spreadPercent": 3.0706608393431134,
+          "bytesPerOp": 624058.4,
+          "gcTriggered": true,
+          "vsBaseline": 8.493279123170122
+        },
+        {
+          "name": "Trie (jsus-store): countWithPrefix() [O(|p|), 0 B/op]",
+          "baseline": false,
+          "opsPerSec": 124910.13390422193,
+          "nsPerOp": 8005.755567973179,
+          "spreadPercent": 2.3860867926968705,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1404.4786159823548
+        },
+        {
+          "name": "Trie (jsus-store): keysWithPrefix() [lazy take 5]",
+          "baseline": false,
+          "opsPerSec": 6260.020760577594,
+          "nsPerOp": 159743.87917329094,
+          "spreadPercent": 1.4998664231887802,
+          "bytesPerOp": 40212.8,
+          "gcTriggered": true,
+          "vsBaseline": 70.38712568011792
+        }
+      ]
+    },
+    {
+      "name": "Trie — Read-Only Traversal (4096 keys)",
+      "results": [
+        {
+          "name": "NaiveObjectTrie: recursive sumAllValues()",
+          "baseline": true,
+          "opsPerSec": 4993.432879183135,
+          "nsPerOp": 200263.0303030303,
+          "spreadPercent": 1.8405607009846718,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Trie (jsus-store): values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 16113.969164947179,
+          "nsPerOp": 62057.956656346745,
+          "spreadPercent": 1.6639375913890977,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.2270322951819126
+        },
+        {
+          "name": "Trie (jsus-store): valuesWithPrefix(\"svc_0/\") + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 266168.74771770334,
+          "nsPerOp": 3757.015083756538,
+          "spreadPercent": 0.9675990085392662,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 53.303759989910056
+        },
+        {
+          "name": "Trie (jsus-store): for (const entry of trie)",
+          "baseline": false,
+          "opsPerSec": 2804.7355114450174,
+          "nsPerOp": 356539.8576512456,
+          "spreadPercent": 1.6591521837903795,
+          "bytesPerOp": 256687.2,
+          "gcTriggered": true,
+          "vsBaseline": 0.5616848327204987
+        }
+      ]
+    },
+    {
+      "name": "RadixTree — Bulk Build / Insert (4096 hierarchical routes)",
+      "results": [
+        {
+          "name": "NaiveObjectRadixTree (Map + slice): set()",
+          "baseline": true,
+          "opsPerSec": 654.3759860372523,
+          "nsPerOp": 1528173.4375000002,
+          "spreadPercent": 2.7660028862233457,
+          "bytesPerOp": 1380697.6,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Trie (jsus-store SoA LCRS): set()",
+          "baseline": false,
+          "opsPerSec": 339.0839858050967,
+          "nsPerOp": 2949121.8749999995,
+          "spreadPercent": 4.285406503173834,
+          "bytesPerOp": 549958.4,
+          "gcTriggered": false,
+          "vsBaseline": 0.5181791401889758
+        },
+        {
+          "name": "RadixTree (jsus-store 5-buf AoSoA, dynamic): set()",
+          "baseline": false,
+          "opsPerSec": 729.5578879199205,
+          "nsPerOp": 1370693.1506849315,
+          "spreadPercent": 4.1709945019088055,
+          "bytesPerOp": 151596.8,
+          "gcTriggered": false,
+          "vsBaseline": 1.1148909854378248
+        },
+        {
+          "name": "RadixTree (jsus-store 5-buf AoSoA, prealloc): set()",
+          "baseline": false,
+          "opsPerSec": 757.2762445392515,
+          "nsPerOp": 1320522.0779220778,
+          "spreadPercent": 3.647333914967208,
+          "bytesPerOp": 94879.2,
+          "gcTriggered": false,
+          "vsBaseline": 1.1572494417546386
+        }
+      ]
+    },
+    {
+      "name": "RadixTree — Exact Lookup get() (4096 routes, 5000 hits)",
+      "results": [
+        {
+          "name": "NaiveObjectRadixTree (Map + startsWith): get()",
+          "baseline": true,
+          "opsPerSec": 526.442604595034,
+          "nsPerOp": 1899542.3076923077,
+          "spreadPercent": 1.7071355061264482,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Trie (jsus-store SoA LCRS): get()",
+          "baseline": false,
+          "opsPerSec": 550.9586680824635,
+          "nsPerOp": 1815018.1818181816,
+          "spreadPercent": 1.0981519442247056,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.046569299812443
+        },
+        {
+          "name": "RadixTree (jsus-store 5-buf AoSoA): get() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 689.1557738910764,
+          "nsPerOp": 1451050.7462686568,
+          "spreadPercent": 1.0659246891197476,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.3090805490965334
+        },
+        {
+          "name": "Native Map<string, number>: get() [reference]",
+          "baseline": false,
+          "opsPerSec": 6948.329336973217,
+          "nsPerOp": 143919.48790896157,
+          "spreadPercent": 0.638926578781967,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 13.198645543360268
+        }
+      ]
+    },
+    {
+      "name": "RadixTree — Longest Prefix Match (4096 routes, 2000 lookups)",
+      "results": [
+        {
+          "name": "Native Map: slice() + get() loop",
+          "baseline": true,
+          "opsPerSec": 184.2184175433246,
+          "nsPerOp": 5428338.888888889,
+          "spreadPercent": 1.2102776931932695,
+          "bytesPerOp": 228500.8,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectRadixTree: longestPrefixValueOf()",
+          "baseline": false,
+          "opsPerSec": 1320.0071713822447,
+          "nsPerOp": 757571.6417910447,
+          "spreadPercent": 1.1603904972454184,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 7.165446262026459
+        },
+        {
+          "name": "Trie (jsus-store): longestPrefixValueOf() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 1302.6242236821188,
+          "nsPerOp": 767681.1023622047,
+          "spreadPercent": 0.9783779422676376,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 7.071085731022344
+        },
+        {
+          "name": "RadixTree (jsus-store): longestPrefixValueOf() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 1761.7878459173128,
+          "nsPerOp": 567605.2325581395,
+          "spreadPercent": 2.3275685760536655,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 9.563581477964734
+        }
+      ]
+    },
+    {
+      "name": "RadixTree — Prefix Count & Top-5 Autocomplete (4096 routes, 200 queries)",
+      "results": [
+        {
+          "name": "Native Map: full startsWith() scan (count)",
+          "baseline": true,
+          "opsPerSec": 10.836936614757741,
+          "nsPerOp": 92276999.99999999,
+          "spreadPercent": 0.8215606169553038,
+          "bytesPerOp": 324811.2,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectRadixTree: eager keysWithPrefixEager()",
+          "baseline": false,
+          "opsPerSec": 2613.8218901551404,
+          "nsPerOp": 382581.53846153844,
+          "spreadPercent": 1.0782285478122267,
+          "bytesPerOp": 332147.2,
+          "gcTriggered": true,
+          "vsBaseline": 241.19564255784587
+        },
+        {
+          "name": "Trie (jsus-store): countWithPrefix() [O(|p|), 0 B/op]",
+          "baseline": false,
+          "opsPerSec": 27589.64391617453,
+          "nsPerOp": 36245.48410404624,
+          "spreadPercent": 0.6172203447239326,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2545.889571652837
+        },
+        {
+          "name": "RadixTree (jsus-store): countWithPrefix() [O(|p|), 0 B/op]",
+          "baseline": false,
+          "opsPerSec": 33490.21711740272,
+          "nsPerOp": 29859.46601941748,
+          "spreadPercent": 0.9205893353690254,
+          "bytesPerOp": 26.832,
+          "gcTriggered": false,
+          "vsBaseline": 3090.3767649425704
+        },
+        {
+          "name": "RadixTree (jsus-store): keysWithPrefix() [lazy take 5]",
+          "baseline": false,
+          "opsPerSec": 2920.1595811249836,
+          "nsPerOp": 342447.0383275262,
+          "spreadPercent": 1.1590578064824923,
+          "bytesPerOp": 8542.8,
+          "gcTriggered": true,
+          "vsBaseline": 269.4635656674701
+        }
+      ]
+    },
+    {
+      "name": "RadixTree — Read-Only Traversal (4096 routes)",
+      "results": [
+        {
+          "name": "NaiveObjectRadixTree: recursive sumAllValues()",
+          "baseline": true,
+          "opsPerSec": 13387.982962174538,
+          "nsPerOp": 74693.85065885798,
+          "spreadPercent": 0.9141082832885881,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Trie (jsus-store): values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 10591.44108807297,
+          "nsPerOp": 94415.85820895522,
+          "spreadPercent": 1.8136077409733138,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.7911155188946147
+        },
+        {
+          "name": "RadixTree (jsus-store): values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 32475.86441500673,
+          "nsPerOp": 30792.098009188365,
+          "spreadPercent": 0.931428779321253,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.4257473666318328
+        },
+        {
+          "name": "RadixTree (jsus-store): valuesWithPrefix(\".../svc_0/\") + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 487129.5534743042,
+          "nsPerOp": 2052.8419860133768,
+          "spreadPercent": 2.2493997698303163,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 36.38558211872585
+        },
+        {
+          "name": "RadixTree (jsus-store): for (const entry of tree)",
+          "baseline": false,
+          "opsPerSec": 1362.8090421875206,
+          "nsPerOp": 733778.5185185184,
+          "spreadPercent": 2.0265165524221644,
+          "bytesPerOp": 80854.56,
+          "gcTriggered": true,
+          "vsBaseline": 0.10179345507369596
+        }
+      ]
+    },
+    {
+      "name": "RadixTree — Sliding-Window Churn (set + delete/coalesce, 1000 pairs over 2048 active)",
+      "results": [
+        {
+          "name": "NaiveObjectRadixTree: set() + delete()",
+          "baseline": true,
+          "opsPerSec": 1177.4076254458564,
+          "nsPerOp": 849323.5294117648,
+          "spreadPercent": 3.9228222486868956,
+          "bytesPerOp": 744152,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RadixTree (jsus-store): set() + delete()",
+          "baseline": false,
+          "opsPerSec": 1617.2852189285436,
+          "nsPerOp": 618320.1257861635,
+          "spreadPercent": 1.4252669344532196,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.3735983902058695
+        }
+      ]
+    },
+    {
+      "name": "RadixTree — Out-of-L2 Scale (65536 routes, 10000 get() hits)",
+      "results": [
+        {
+          "name": "NaiveObjectRadixTree (Map + startsWith): get()",
+          "baseline": true,
+          "opsPerSec": 158.1491801447658,
+          "nsPerOp": 6323143.75,
+          "spreadPercent": 2.3518963252025835,
+          "bytesPerOp": 2151.2,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "Trie (jsus-store SoA LCRS): get()",
+          "baseline": false,
+          "opsPerSec": 183.792559464551,
+          "nsPerOp": 5440916.666666667,
+          "spreadPercent": 2.909927150342465,
+          "bytesPerOp": 3240.4,
+          "gcTriggered": false,
+          "vsBaseline": 1.162146773674779
+        },
+        {
+          "name": "RadixTree (jsus-store 5-buf AoSoA): get() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 240.71397691264104,
+          "nsPerOp": 4154308,
+          "spreadPercent": 2.6252370629604473,
+          "bytesPerOp": 3098.8,
+          "gcTriggered": false,
+          "vsBaseline": 1.5220690786528106
+        }
+      ]
+    },
+    {
+      "name": "RedBlackTreeMap — Bulk Build / Insert (4096 shuffled keys)",
+      "results": [
+        {
+          "name": "NaiveObjectRbtMap (heap node objects): set()",
+          "baseline": true,
+          "opsPerSec": 3044.7136531109136,
+          "nsPerOp": 328438.1107491857,
+          "spreadPercent": 1.8756401946141705,
+          "bytesPerOp": 298420.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA dynamic grow): set()",
+          "baseline": false,
+          "opsPerSec": 2305.1662551481218,
+          "nsPerOp": 433808.1896551724,
+          "spreadPercent": 2.4755220272097183,
+          "bytesPerOp": 141982.4,
+          "gcTriggered": false,
+          "vsBaseline": 0.7571044498036245
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA preallocated): set()",
+          "baseline": false,
+          "opsPerSec": 2407.9617611429226,
+          "nsPerOp": 415288.986784141,
+          "spreadPercent": 1.4768986590198478,
+          "bytesPerOp": 77223.2,
+          "gcTriggered": false,
+          "vsBaseline": 0.7908664115860634
+        }
+      ]
+    },
+    {
+      "name": "RedBlackTreeMap — Exact Lookup get() (4096 keys, 5000 hits)",
+      "results": [
+        {
+          "name": "NaiveObjectRbtMap: get()",
+          "baseline": true,
+          "opsPerSec": 3414.821545084791,
+          "nsPerOp": 292841.0714285714,
+          "spreadPercent": 1.1341288662498867,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA): get() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 2750.972335277833,
+          "nsPerOp": 363507.8358208955,
+          "spreadPercent": 0.8836080674823381,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.8055976861331199
+        },
+        {
+          "name": "Native Map<number, number>: get() [O(1) reference]",
+          "baseline": false,
+          "opsPerSec": 12427.2784260247,
+          "nsPerOp": 80468.14159292035,
+          "spreadPercent": 3.0518942789385024,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.6392175292182443
+        }
+      ]
+    },
+    {
+      "name": "RedBlackTreeMap — Neighbor Queries floorKey() + ceilingKey() (4096 keys, 2000 probes)",
+      "results": [
+        {
+          "name": "Native Map: linear scan for floor/ceiling",
+          "baseline": true,
+          "opsPerSec": 20.998389423531215,
+          "nsPerOp": 47622700,
+          "spreadPercent": 2.7046173593941467,
+          "bytesPerOp": 126317.33333333333,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectRbtMap: floorKey() + ceilingKey()",
+          "baseline": false,
+          "opsPerSec": 3604.1028544695396,
+          "nsPerOp": 277461.55988857936,
+          "spreadPercent": 2.0433731451138177,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 171.63710900754654
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA): floorKey() + ceilingKey() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 3168.8123859938496,
+          "nsPerOp": 315575.641025641,
+          "spreadPercent": 1.6336871979585097,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 150.9074016144693
+        }
+      ]
+    },
+    {
+      "name": "RedBlackTreeMap — Bounded Range Queries (4096 keys, 200 ranges)",
+      "results": [
+        {
+          "name": "Native Map: filter + sort() per range query",
+          "baseline": true,
+          "opsPerSec": 74.15857823173815,
+          "nsPerOp": 13484616.666666666,
+          "spreadPercent": 5.322514930300415,
+          "bytesPerOp": 1470483.2,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectRbtMap: eager valuesRangeEager()",
+          "baseline": false,
+          "opsPerSec": 5800.135104347713,
+          "nsPerOp": 172409.7770154374,
+          "spreadPercent": 1.626468963915406,
+          "bytesPerOp": 75467.04,
+          "gcTriggered": true,
+          "vsBaseline": 78.21259849700557
+        },
+        {
+          "name": "RedBlackTreeMap: valuesRange() [lazy full range]",
+          "baseline": false,
+          "opsPerSec": 7386.066210878635,
+          "nsPerOp": 135390.06711409395,
+          "spreadPercent": 2.5440770282482967,
+          "bytesPerOp": 41024.4,
+          "gcTriggered": false,
+          "vsBaseline": 99.59827152831754
+        },
+        {
+          "name": "RedBlackTreeMap: valuesRange() [lazy take 5]",
+          "baseline": false,
+          "opsPerSec": 36541.54913382604,
+          "nsPerOp": 27366.10854503464,
+          "spreadPercent": 3.0457875364007965,
+          "bytesPerOp": 40702.6,
+          "gcTriggered": true,
+          "vsBaseline": 492.7487824758095
+        }
+      ]
+    },
+    {
+      "name": "RedBlackTreeMap — Mixed Online Churn (4096 base, 2000 insert/delete/pollFirst/floor ops)",
+      "results": [
+        {
+          "name": "SortedArrayMapBaseline (binary search + splice)",
+          "baseline": true,
+          "opsPerSec": 2848.077107528123,
+          "nsPerOp": 351114.0893470791,
+          "spreadPercent": 1.3792686975962476,
+          "bytesPerOp": 55633.6,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectRbtMap: mixed churn",
+          "baseline": false,
+          "opsPerSec": 11110.775032011536,
+          "nsPerOp": 90002.72232304899,
+          "spreadPercent": 2.0338346148094915,
+          "bytesPerOp": 77082.4,
+          "gcTriggered": false,
+          "vsBaseline": 3.9011496573049937
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA freeList): mixed churn",
+          "baseline": false,
+          "opsPerSec": 8271.421348775957,
+          "nsPerOp": 120898.2057416268,
+          "spreadPercent": 1.841965372773861,
+          "bytesPerOp": 31898.4,
+          "gcTriggered": false,
+          "vsBaseline": 2.9042125744814586
+        }
+      ]
+    },
+    {
+      "name": "RedBlackTreeMap — Read-Only Traversal (4096 keys)",
+      "results": [
+        {
+          "name": "NaiveObjectRbtMap: recursive sumAllValues()",
+          "baseline": true,
+          "opsPerSec": 46835.28948824384,
+          "nsPerOp": 21351.421351863548,
+          "spreadPercent": 2.982783223380665,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RedBlackTreeMap: values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 32417.964485915956,
+          "nsPerOp": 30847.094068304377,
+          "spreadPercent": 2.368410992223313,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.6921696191085402
+        },
+        {
+          "name": "RedBlackTreeMap: reverseValues() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 33111.4531720524,
+          "nsPerOp": 30201.03028410865,
+          "spreadPercent": 1.5315483060069057,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.7069765882489897
+        },
+        {
+          "name": "RedBlackTreeMap: for (const entry of map)",
+          "baseline": false,
+          "opsPerSec": 25678.55176143157,
+          "nsPerOp": 38943.00618238022,
+          "spreadPercent": 1.0961772660216436,
+          "bytesPerOp": 441.44,
+          "gcTriggered": false,
+          "vsBaseline": 0.5482735783639634
+        }
+      ]
+    },
+    {
+      "name": "BTreeMap — Bulk Build / Insert (4096 shuffled keys)",
+      "results": [
+        {
+          "name": "NaiveObjectRbtMap (heap node objects): set()",
+          "baseline": true,
+          "opsPerSec": 2456.7541918368397,
+          "nsPerOp": 407041.12903225806,
+          "spreadPercent": 1.1645942238523934,
+          "bytesPerOp": 365104,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA dynamic grow): set()",
+          "baseline": false,
+          "opsPerSec": 2064.279082630425,
+          "nsPerOp": 484430.6220095694,
+          "spreadPercent": 2.4482829586572183,
+          "bytesPerOp": 141995.2,
+          "gcTriggered": false,
+          "vsBaseline": 0.8402464884315621
+        },
+        {
+          "name": "BTreeMap (t=16): set()",
+          "baseline": false,
+          "opsPerSec": 2388.1847700848434,
+          "nsPerOp": 418728.0701754386,
+          "spreadPercent": 1.2073475265836944,
+          "bytesPerOp": 208028.8,
+          "gcTriggered": false,
+          "vsBaseline": 0.9720894251529784
+        }
+      ]
+    },
+    {
+      "name": "BTreeMap — Sorted Bulk Load via .from() (4096 ascending pairs)",
+      "results": [
+        {
+          "name": "NaiveObjectRbtMap: sorted set()",
+          "baseline": true,
+          "opsPerSec": 5826.412805337952,
+          "nsPerOp": 171632.19178082192,
+          "spreadPercent": 1.6930746000344599,
+          "bytesPerOp": 366256,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RedBlackTreeMap.from(sorted)",
+          "baseline": false,
+          "opsPerSec": 2477.0648564937246,
+          "nsPerOp": 403703.6,
+          "spreadPercent": 5.158998938686587,
+          "bytesPerOp": 257555.2,
+          "gcTriggered": false,
+          "vsBaseline": 0.4251440705032651
+        },
+        {
+          "name": "BTreeMap.from(sorted) [monotonic fast-path]",
+          "baseline": false,
+          "opsPerSec": 13492.855246065183,
+          "nsPerOp": 74113.29787234042,
+          "spreadPercent": 3.528925511461091,
+          "bytesPerOp": 304087.6,
+          "gcTriggered": false,
+          "vsBaseline": 2.3158083192635286
+        }
+      ]
+    },
+    {
+      "name": "BTreeMap — Exact Lookup get() (4096 keys, 5000 hits)",
+      "results": [
+        {
+          "name": "NaiveObjectRbtMap: get()",
+          "baseline": true,
+          "opsPerSec": 2438.4534352931996,
+          "nsPerOp": 410096,
+          "spreadPercent": 2.328148801465343,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA): get() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 2528.589957914845,
+          "nsPerOp": 395477.32793522265,
+          "spreadPercent": 3.0439823211003487,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.0369646273810462
+        },
+        {
+          "name": "BTreeMap (t=16): get() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 2925.464002718369,
+          "nsPerOp": 341826.116838488,
+          "spreadPercent": 1.925908954090638,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.1997210856587923
+        },
+        {
+          "name": "Native Map<number, number>: get() [O(1) reference]",
+          "baseline": false,
+          "opsPerSec": 12391.803869008005,
+          "nsPerOp": 80698.5012489592,
+          "spreadPercent": 2.6718798317753905,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 5.081829199464707
+        }
+      ]
+    },
+    {
+      "name": "BTreeMap — Neighbor Queries floorKey() + ceilingKey() (4096 keys, 2000 probes)",
+      "results": [
+        {
+          "name": "Native Map: linear scan for floor/ceiling",
+          "baseline": true,
+          "opsPerSec": 22.253723604302092,
+          "nsPerOp": 44936299.99999999,
+          "spreadPercent": 0.8136774711408357,
+          "bytesPerOp": 311856,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectRbtMap: floorKey() + ceilingKey()",
+          "baseline": false,
+          "opsPerSec": 3494.074376787904,
+          "nsPerOp": 286198.8304093567,
+          "spreadPercent": 3.5395059583781476,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 157.01077441765426
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA): floorKey() + ceilingKey() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 3041.1569912820164,
+          "nsPerOp": 328822.22222222225,
+          "spreadPercent": 3.151461719172995,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 136.65834290734605
+        },
+        {
+          "name": "BTreeMap (t=16): floorKey() + ceilingKey() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 3025.493765890477,
+          "nsPerOp": 330524.5614035088,
+          "spreadPercent": 1.9320314704266264,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 135.95449551218422
+        }
+      ]
+    },
+    {
+      "name": "BTreeMap — Bounded Range Queries (4096 keys, 200 ranges)",
+      "results": [
+        {
+          "name": "Native Map: filter + sort() per range query",
+          "baseline": true,
+          "opsPerSec": 76.49370347543677,
+          "nsPerOp": 13072971.42857143,
+          "spreadPercent": 3.145675579544827,
+          "bytesPerOp": 190776,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectRbtMap: eager valuesRangeEager()",
+          "baseline": false,
+          "opsPerSec": 5678.166184515071,
+          "nsPerOp": 176113.1970260223,
+          "spreadPercent": 0.6363324666494854,
+          "bytesPerOp": 75467.04,
+          "gcTriggered": true,
+          "vsBaseline": 74.23050429684596
+        },
+        {
+          "name": "RedBlackTreeMap: valuesRange() [lazy full range]",
+          "baseline": false,
+          "opsPerSec": 7212.927042730693,
+          "nsPerOp": 138639.97155049787,
+          "spreadPercent": 3.211588688259442,
+          "bytesPerOp": 41514,
+          "gcTriggered": false,
+          "vsBaseline": 94.29438914598856
+        },
+        {
+          "name": "BTreeMap: valuesRange() [lazy full range]",
+          "baseline": false,
+          "opsPerSec": 9250.28069817291,
+          "nsPerOp": 108104.8275862069,
+          "spreadPercent": 1.6102594062861786,
+          "bytesPerOp": 4414.64,
+          "gcTriggered": true,
+          "vsBaseline": 120.92865527348023
+        },
+        {
+          "name": "RedBlackTreeMap: valuesRange() [lazy take 5]",
+          "baseline": false,
+          "opsPerSec": 38302.845286078846,
+          "nsPerOp": 26107.72104607721,
+          "spreadPercent": 5.637491964390865,
+          "bytesPerOp": 40066.44,
+          "gcTriggered": true,
+          "vsBaseline": 500.7320020579006
+        },
+        {
+          "name": "BTreeMap: valuesRange() [lazy take 5]",
+          "baseline": false,
+          "opsPerSec": 33170.67876795196,
+          "nsPerOp": 30147.106937291726,
+          "spreadPercent": 4.311292299722096,
+          "bytesPerOp": 41239.44,
+          "gcTriggered": true,
+          "vsBaseline": 433.63933579975696
+        }
+      ]
+    },
+    {
+      "name": "BTreeMap — Mixed Online Churn (4096 base, 2000 insert/delete/pollFirst/floor ops)",
+      "results": [
+        {
+          "name": "SortedArrayMapBaseline (binary search + splice)",
+          "baseline": true,
+          "opsPerSec": 2859.633020771239,
+          "nsPerOp": 349695.2205882353,
+          "spreadPercent": 2.904257481026089,
+          "bytesPerOp": 55678.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveObjectRbtMap: mixed churn",
+          "baseline": false,
+          "opsPerSec": 10959.658756961324,
+          "nsPerOp": 91243.71681415928,
+          "spreadPercent": 4.141593758183974,
+          "bytesPerOp": 77082.4,
+          "gcTriggered": false,
+          "vsBaseline": 3.8325402865873746
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA): mixed churn",
+          "baseline": false,
+          "opsPerSec": 8379.591360765144,
+          "nsPerOp": 119337.56157635468,
+          "spreadPercent": 2.851626611772381,
+          "bytesPerOp": 31898.4,
+          "gcTriggered": false,
+          "vsBaseline": 2.9303030493420374
+        },
+        {
+          "name": "BTreeMap (t=16): mixed churn",
+          "baseline": false,
+          "opsPerSec": 7043.75300847975,
+          "nsPerOp": 141969.77077363897,
+          "spreadPercent": 2.833121923638994,
+          "bytesPerOp": 31898.4,
+          "gcTriggered": false,
+          "vsBaseline": 2.463166762069372
+        }
+      ]
+    },
+    {
+      "name": "BTreeMap — Read-Only Traversal (4096 keys)",
+      "results": [
+        {
+          "name": "NaiveObjectRbtMap: recursive sumAllValues()",
+          "baseline": true,
+          "opsPerSec": 44247.550639399065,
+          "nsPerOp": 22600.121036068747,
+          "spreadPercent": 4.143218499456656,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RedBlackTreeMap: values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 31837.429135532857,
+          "nsPerOp": 31409.571286141574,
+          "spreadPercent": 1.3073538288715374,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.7195297519403042
+        },
+        {
+          "name": "BTreeMap: values() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 42131.136677182716,
+          "nsPerOp": 23735.414680648235,
+          "spreadPercent": 0.4500840835172048,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.9521687882914847
+        },
+        {
+          "name": "RedBlackTreeMap: reverseValues() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 25348.870551502216,
+          "nsPerOp": 39449.48939512961,
+          "spreadPercent": 0.841360989435491,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.5728875425915888
+        },
+        {
+          "name": "BTreeMap: reverseValues() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 43519.777076247694,
+          "nsPerOp": 22978.058877644893,
+          "spreadPercent": 1.1647200972736893,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.983552229385928
+        },
+        {
+          "name": "BTreeMap: for (const entry of map)",
+          "baseline": false,
+          "opsPerSec": 33377.49391968046,
+          "nsPerOp": 29960.308056872036,
+          "spreadPercent": 0.4110582460243902,
+          "bytesPerOp": 480.96,
+          "gcTriggered": false,
+          "vsBaseline": 0.7543354024654272
+        }
+      ]
+    },
+    {
+      "name": "BTreeMap — Large Scale Lookup get() (65536 keys, 10000 hits, out-of-L2)",
+      "results": [
+        {
+          "name": "NaiveObjectRbtMap: get()",
+          "baseline": true,
+          "opsPerSec": 441.2863394169273,
+          "nsPerOp": 2266102.3255813955,
+          "spreadPercent": 3.1889794689734687,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RedBlackTreeMap (AoSoA): get() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 657.7216521967903,
+          "nsPerOp": 1520400,
+          "spreadPercent": 1.848427150674535,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.4904645656283841
+        },
+        {
+          "name": "BTreeMap (t=16): get() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 791.3431121698425,
+          "nsPerOp": 1263674.358974359,
+          "spreadPercent": 0.6348550194502873,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.793264466820899
+        }
+      ]
+    },
+    {
+      "name": "BTreeMap — Large Scale Bounded Range (65536 keys, 200 ranges)",
+      "results": [
+        {
+          "name": "NaiveObjectRbtMap: eager valuesRangeEager()",
+          "baseline": true,
+          "opsPerSec": 3650.355169692186,
+          "nsPerOp": 273945.945945946,
+          "spreadPercent": 2.212503047456263,
+          "bytesPerOp": 243080,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RedBlackTreeMap: valuesRange() [lazy full range]",
+          "baseline": false,
+          "opsPerSec": 4131.607592623491,
+          "nsPerOp": 242036.5384615385,
+          "spreadPercent": 1.7623802172800778,
+          "bytesPerOp": 40891.2,
+          "gcTriggered": false,
+          "vsBaseline": 1.1318371502386948
+        },
+        {
+          "name": "BTreeMap (t=16): valuesRange() [lazy full range]",
+          "baseline": false,
+          "opsPerSec": 7833.819633261921,
+          "nsPerOp": 127651.6497461929,
+          "spreadPercent": 0.9065507303399397,
+          "bytesPerOp": 93984.8,
+          "gcTriggered": false,
+          "vsBaseline": 2.1460431298038607
+        }
+      ]
+    },
+    {
+      "name": "DirectedGraph — Bulk Build & Memory (4096 vertices, 16384 edges)",
+      "results": [
+        {
+          "name": "NaiveObjectDirectedGraph (Node wrapper + Map/Set): addEdge()",
+          "baseline": true,
+          "opsPerSec": 761.1902579826022,
+          "nsPerOp": 1313732,
+          "spreadPercent": 1.2495668647239435,
+          "bytesPerOp": 1891546.6666666667,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapDirectedGraph (Map<K, Map> + Set): addEdge()",
+          "baseline": false,
+          "opsPerSec": 635.1547933698034,
+          "nsPerOp": 1574419.3548387098,
+          "spreadPercent": 0.9227697825042629,
+          "bytesPerOp": 2108589.3333333335,
+          "gcTriggered": false,
+          "vsBaseline": 0.8344231770032986
+        },
+        {
+          "name": "DirectedGraph (jsus-store AoSoA+SoA, dynamic): addEdge()",
+          "baseline": false,
+          "opsPerSec": 907.6131406066119,
+          "nsPerOp": 1101791.0112359552,
+          "spreadPercent": 3.441891705427819,
+          "bytesPerOp": 626195.2,
+          "gcTriggered": false,
+          "vsBaseline": 1.1923604264354053
+        },
+        {
+          "name": "DirectedGraph (jsus-store AoSoA+SoA, prealloc): addEdge()",
+          "baseline": false,
+          "opsPerSec": 1079.8976002981365,
+          "nsPerOp": 926013.725490196,
+          "spreadPercent": 1.8469744436471445,
+          "bytesPerOp": 439352,
+          "gcTriggered": false,
+          "vsBaseline": 1.4186960342348713
+        }
+      ]
+    },
+    {
+      "name": "DirectedGraph — Point Lookup getEdge() (4096 vertices, 10000 mixed hit/miss)",
+      "results": [
+        {
+          "name": "NaiveObjectDirectedGraph: getEdge()",
+          "baseline": true,
+          "opsPerSec": 1563.1175932369777,
+          "nsPerOp": 639747.1337579618,
+          "spreadPercent": 1.237628517330852,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapDirectedGraph: getEdge()",
+          "baseline": false,
+          "opsPerSec": 2141.48484440583,
+          "nsPerOp": 466965.71428571426,
+          "spreadPercent": 1.0341908434899936,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.3700087911947443
+        },
+        {
+          "name": "DirectedGraph (jsus-store): getEdge() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 1767.1901676334628,
+          "nsPerOp": 565870.0564971751,
+          "spreadPercent": 0.44462194397856886,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.1305548445487599
+        }
+      ]
+    },
+    {
+      "name": "DirectedGraph — Full Edge Traversal (4096 vertices, 16384 edges)",
+      "results": [
+        {
+          "name": "NaiveObjectDirectedGraph: nested out.values() scan",
+          "baseline": true,
+          "opsPerSec": 16485.478748506637,
+          "nsPerOp": 60659.44551901998,
+          "spreadPercent": 3.6046992343395448,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapDirectedGraph: nested Map.values() scan",
+          "baseline": false,
+          "opsPerSec": 19846.797308389127,
+          "nsPerOp": 50385.963259538396,
+          "spreadPercent": 2.7178245215638577,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.2038957200552625
+        },
+        {
+          "name": "DirectedGraph (jsus-store): edges() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 6883.510432078741,
+          "nsPerOp": 145274.71264367815,
+          "spreadPercent": 1.4385916172869033,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 0.4175499260342861
+        }
+      ]
+    },
+    {
+      "name": "DirectedGraph — Outgoing Neighbor Scan (4096 vertices, 1000 queries)",
+      "results": [
+        {
+          "name": "NaiveObjectDirectedGraph: out.keys()",
+          "baseline": true,
+          "opsPerSec": 26202.509849996455,
+          "nsPerOp": 38164.282953227674,
+          "spreadPercent": 0.7187801533966995,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapDirectedGraph: out.keys()",
+          "baseline": false,
+          "opsPerSec": 35291.215968640856,
+          "nsPerOp": 28335.662927811332,
+          "spreadPercent": 1.2025008370643768,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.3468639519906767
+        },
+        {
+          "name": "DirectedGraph (jsus-store): outNeighbors()",
+          "baseline": false,
+          "opsPerSec": 24696.258507059356,
+          "nsPerOp": 40491.963578780684,
+          "spreadPercent": 1.283225956572417,
+          "bytesPerOp": 112497.28,
+          "gcTriggered": false,
+          "vsBaseline": 0.9425149975494693
+        }
+      ]
+    },
+    {
+      "name": "DirectedGraph — Sliding-Window Vertex Churn (removeVertex + addEdge x4, 1000 ops over 2048 active)",
+      "results": [
+        {
+          "name": "NaiveObjectDirectedGraph: removeVertex() + addEdge()",
+          "baseline": true,
+          "opsPerSec": 1839.490987985638,
+          "nsPerOp": 543628.6486486486,
+          "spreadPercent": 0.9937524677098807,
+          "bytesPerOp": 873142.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapDirectedGraph: removeVertex() + addEdge()",
+          "baseline": false,
+          "opsPerSec": 1262.8516024125686,
+          "nsPerOp": 791858.6776859503,
+          "spreadPercent": 1.654197144037404,
+          "bytesPerOp": 659898.4,
+          "gcTriggered": false,
+          "vsBaseline": 0.6865223100633252
+        },
+        {
+          "name": "DirectedGraph (jsus-store): removeVertex() + addEdge() [freeList reuse]",
+          "baseline": false,
+          "opsPerSec": 3946.9546184645715,
+          "nsPerOp": 253359.89304812835,
+          "spreadPercent": 1.6262886184618088,
+          "bytesPerOp": 57048.8,
+          "gcTriggered": false,
+          "vsBaseline": 2.1456776055134377
+        }
+      ]
+    },
+    {
+      "name": "DirectedGraph — Out-of-L2 Bulk Build & Memory (65536 vertices, 262144 edges)",
+      "results": [
+        {
+          "name": "NaiveObjectDirectedGraph: addEdge()",
+          "baseline": true,
+          "opsPerSec": 31.201637461934,
+          "nsPerOp": 32049600.000000004,
+          "spreadPercent": 5.757331379305375,
+          "bytesPerOp": 28032980,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapDirectedGraph: addEdge()",
+          "baseline": false,
+          "opsPerSec": 25.11177880540757,
+          "nsPerOp": 39821950,
+          "spreadPercent": 6.0321711801788185,
+          "bytesPerOp": 28944800,
+          "gcTriggered": true,
+          "vsBaseline": 0.8048224660017906
+        },
+        {
+          "name": "DirectedGraph (jsus-store, dynamic): addEdge()",
+          "baseline": false,
+          "opsPerSec": 57.46274402990821,
+          "nsPerOp": 17402580,
+          "spreadPercent": 3.817047758250557,
+          "bytesPerOp": 2796280,
+          "gcTriggered": true,
+          "vsBaseline": 1.8416579610609463
+        },
+        {
+          "name": "DirectedGraph (jsus-store, prealloc): addEdge()",
+          "baseline": false,
+          "opsPerSec": 70.2963694937858,
+          "nsPerOp": 14225485.714285715,
+          "spreadPercent": 2.9323560558574866,
+          "bytesPerOp": 6328244,
+          "gcTriggered": false,
+          "vsBaseline": 2.2529705237280377
+        }
+      ]
+    },
+    {
+      "name": "DirectedGraph — Out-of-L2 Full Edge Traversal (65536 vertices, 262144 edges)",
+      "results": [
+        {
+          "name": "NaiveObjectDirectedGraph: nested out.values() scan",
+          "baseline": true,
+          "opsPerSec": 438.57285885597645,
+          "nsPerOp": 2280122.8571428573,
+          "spreadPercent": 11.880803783002499,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapDirectedGraph: nested Map.values() scan",
+          "baseline": false,
+          "opsPerSec": 1015.0127910408204,
+          "nsPerOp": 985209.2592592593,
+          "spreadPercent": 10.84432491234405,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.314353865144541
+        },
+        {
+          "name": "DirectedGraph (jsus-store): edges() + reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 447.54334304705816,
+          "nsPerOp": 2234420.4545454546,
+          "spreadPercent": 2.7578071346903434,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.020453806043724
+        }
+      ]
+    },
+    {
+      "name": "Graph (Undirected) — Bulk Build & Memory (4096 vertices, 16384 edges)",
+      "results": [
+        {
+          "name": "NaiveObjectGraph (Node wrapper + Map): addEdge()",
+          "baseline": true,
+          "opsPerSec": 576.795714407842,
+          "nsPerOp": 1733716.0714285714,
+          "spreadPercent": 1.3916938996274857,
+          "bytesPerOp": 2313738.6666666665,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapGraph (Map<K, Map>): addEdge()",
+          "baseline": false,
+          "opsPerSec": 554.5213292668436,
+          "nsPerOp": 1803357.1428571427,
+          "spreadPercent": 1.3679125168420323,
+          "bytesPerOp": 2363101.3333333335,
+          "gcTriggered": false,
+          "vsBaseline": 0.9613825404998614
+        },
+        {
+          "name": "Graph (jsus-store AoSoA+SoA, dynamic): addEdge()",
+          "baseline": false,
+          "opsPerSec": 847.7822017601952,
+          "nsPerOp": 1179548.2352941178,
+          "spreadPercent": 2.7405907207196925,
+          "bytesPerOp": 626432,
+          "gcTriggered": false,
+          "vsBaseline": 1.46981362826275
+        },
+        {
+          "name": "Graph (jsus-store AoSoA+SoA, prealloc): addEdge()",
+          "baseline": false,
+          "opsPerSec": 1007.4807993495134,
+          "nsPerOp": 992574.7474747475,
+          "spreadPercent": 2.0949231433547326,
+          "bytesPerOp": 437985.6,
+          "gcTriggered": false,
+          "vsBaseline": 1.7466856534879551
+        }
+      ]
+    },
+    {
+      "name": "Graph (Undirected) — Point Lookup getEdge() (4096 vertices, 10000 symmetric hit/miss)",
+      "results": [
+        {
+          "name": "NaiveObjectGraph: getEdge()",
+          "baseline": true,
+          "opsPerSec": 1375.5102123991549,
+          "nsPerOp": 727002.9629629629,
+          "spreadPercent": 1.237036540019914,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapGraph: getEdge()",
+          "baseline": false,
+          "opsPerSec": 1865.4661532004156,
+          "nsPerOp": 536059.0425531914,
+          "spreadPercent": 1.4854568923971907,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.3561994206838226
+        },
+        {
+          "name": "Graph (jsus-store): getEdge() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 1452.0473868154097,
+          "nsPerOp": 688682.7586206896,
+          "spreadPercent": 1.0415476010136293,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.0556427525774303
+        }
+      ]
+    },
+    {
+      "name": "Graph (Undirected) — Full Edge Traversal (4096 vertices, 16384 unique edges)",
+      "results": [
+        {
+          "name": "NaiveObjectGraph: deduplicated adj scan (uId <= nbr.id)",
+          "baseline": true,
+          "opsPerSec": 3593.6774399913675,
+          "nsPerOp": 278266.48793565686,
+          "spreadPercent": 5.2693707429810255,
+          "bytesPerOp": 419777.2,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapGraph: deduplicated Map scan (u <= v)",
+          "baseline": false,
+          "opsPerSec": 3225.8913993785222,
+          "nsPerOp": 309991.83673469385,
+          "spreadPercent": 3.7113240457330945,
+          "bytesPerOp": 681969.2,
+          "gcTriggered": true,
+          "vsBaseline": 0.8976574701669027
+        },
+        {
+          "name": "Graph (jsus-store): edges() + reset() [0 B/op, no dedup]",
+          "baseline": false,
+          "opsPerSec": 6964.781783380426,
+          "nsPerOp": 143579.51635846373,
+          "spreadPercent": 2.1550905428080878,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.9380653660995117
+        }
+      ]
+    },
+    {
+      "name": "Graph (Undirected) — Neighbor Scan (4096 vertices, deg=8, 1000 queries)",
+      "results": [
+        {
+          "name": "NaiveObjectGraph: adj.keys()",
+          "baseline": true,
+          "opsPerSec": 14754.065408349916,
+          "nsPerOp": 67777.92915531335,
+          "spreadPercent": 1.4915271392872902,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapGraph: adj.keys()",
+          "baseline": false,
+          "opsPerSec": 21440.682706830732,
+          "nsPerOp": 46640.305892937475,
+          "spreadPercent": 1.603538158185026,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.4532050735451256
+        },
+        {
+          "name": "Graph (jsus-store): neighbors()",
+          "baseline": false,
+          "opsPerSec": 13944.797482343258,
+          "nsPerOp": 71711.331861663,
+          "spreadPercent": 1.1686855675734655,
+          "bytesPerOp": 120508.08,
+          "gcTriggered": false,
+          "vsBaseline": 0.9451494958434533
+        }
+      ]
+    },
+    {
+      "name": "Graph (Undirected) — Sliding-Window Vertex Churn (removeVertex + addEdge x4, 1000 ops over 2048 active)",
+      "results": [
+        {
+          "name": "NaiveObjectGraph: removeVertex() + addEdge()",
+          "baseline": true,
+          "opsPerSec": 1776.7081635702143,
+          "nsPerOp": 562838.6363636364,
+          "spreadPercent": 0.9495572568056324,
+          "bytesPerOp": 713373.6,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapGraph: removeVertex() + addEdge()",
+          "baseline": false,
+          "opsPerSec": 1289.73102055005,
+          "nsPerOp": 775355.46875,
+          "spreadPercent": 1.9197048712385192,
+          "bytesPerOp": 562488,
+          "gcTriggered": false,
+          "vsBaseline": 0.7259104488822712
+        },
+        {
+          "name": "Graph (jsus-store): removeVertex() + addEdge() [freeList reuse]",
+          "baseline": false,
+          "opsPerSec": 3595.944741308541,
+          "nsPerOp": 278091.03641456587,
+          "spreadPercent": 2.882892549997671,
+          "bytesPerOp": 57048.8,
+          "gcTriggered": false,
+          "vsBaseline": 2.023936634637088
+        }
+      ]
+    },
+    {
+      "name": "Graph (Undirected) — Out-of-L2 Bulk Build & Memory (65536 vertices, 262144 edges)",
+      "results": [
+        {
+          "name": "NaiveObjectGraph: addEdge()",
+          "baseline": true,
+          "opsPerSec": 27.169520145519954,
+          "nsPerOp": 36805949.99999999,
+          "spreadPercent": 6.953079013381028,
+          "bytesPerOp": 26101588,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapGraph: addEdge()",
+          "baseline": false,
+          "opsPerSec": 25.376781767289835,
+          "nsPerOp": 39406100,
+          "spreadPercent": 6.019218261953863,
+          "bytesPerOp": 25346424,
+          "gcTriggered": true,
+          "vsBaseline": 0.9340165608877812
+        },
+        {
+          "name": "Graph (jsus-store, dynamic): addEdge()",
+          "baseline": false,
+          "opsPerSec": 51.57877471525937,
+          "nsPerOp": 19387820,
+          "spreadPercent": 2.7154833744140436,
+          "bytesPerOp": 2791652,
+          "gcTriggered": true,
+          "vsBaseline": 1.8984058032311004
+        },
+        {
+          "name": "Graph (jsus-store, prealloc): addEdge()",
+          "baseline": false,
+          "opsPerSec": 66.73748255092904,
+          "nsPerOp": 14984083.333333332,
+          "spreadPercent": 3.7260163372766204,
+          "bytesPerOp": 6325996,
+          "gcTriggered": false,
+          "vsBaseline": 2.4563364458953667
+        }
+      ]
+    },
+    {
+      "name": "Graph (Undirected) — Out-of-L2 Full Edge Traversal (65536 vertices, 262144 unique edges)",
+      "results": [
+        {
+          "name": "NaiveObjectGraph: deduplicated adj scan (uId <= nbr.id)",
+          "baseline": true,
+          "opsPerSec": 227.60352830989586,
+          "nsPerOp": 4393605,
+          "spreadPercent": 7.073929737892775,
+          "bytesPerOp": 7633.6,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NestedMapGraph: deduplicated Map scan (u <= v)",
+          "baseline": false,
+          "opsPerSec": 173.52595485548758,
+          "nsPerOp": 5762826.666666667,
+          "spreadPercent": 4.7941187639378136,
+          "bytesPerOp": 847467.2,
+          "gcTriggered": true,
+          "vsBaseline": 0.7624045028828446
+        },
+        {
+          "name": "Graph (jsus-store): edges() + reset() [0 B/op, no dedup]",
+          "baseline": false,
+          "opsPerSec": 454.89558629975795,
+          "nsPerOp": 2198306.666666667,
+          "spreadPercent": 2.634050273590945,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 1.998631522444548
+        }
+      ]
+    },
+    {
+      "name": "BFS Traversal — In-L2 (4096 vertices, 16384 edges)",
+      "results": [
+        {
+          "name": "Naive Map/Set BFS (Set + Array queue)",
+          "baseline": true,
+          "opsPerSec": 2431.0423506119323,
+          "nsPerOp": 411346.186440678,
+          "spreadPercent": 1.1810280491623286,
+          "bytesPerOp": 296126.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "bfsIter() fresh (BitSet + StdRingDeque)",
+          "baseline": false,
+          "opsPerSec": 7330.481364933624,
+          "nsPerOp": 136416.68946648427,
+          "spreadPercent": 3.6001325469496317,
+          "bytesPerOp": 6866.4,
+          "gcTriggered": false,
+          "vsBaseline": 3.015365554239902
+        },
+        {
+          "name": "bfsIter() reused via reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 7573.975819085622,
+          "nsPerOp": 132031.05263157893,
+          "spreadPercent": 1.2827048204580824,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 3.115526069374781
+        }
+      ]
+    },
+    {
+      "name": "DFS Traversal — In-L2 (4096 vertices, 16384 edges)",
+      "results": [
+        {
+          "name": "Naive Map/Set Iterative DFS (Set + Array stack)",
+          "baseline": true,
+          "opsPerSec": 1872.6800278168903,
+          "nsPerOp": 533994.0540540541,
+          "spreadPercent": 1.8392507128147162,
+          "bytesPerOp": 257558,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "dfsIter() fresh (BitSet + Int32Array stacks)",
+          "baseline": false,
+          "opsPerSec": 7749.45965883754,
+          "nsPerOp": 129041.25500667556,
+          "spreadPercent": 1.2219883459081324,
+          "bytesPerOp": 1026.4,
+          "gcTriggered": false,
+          "vsBaseline": 4.138165379951005
+        },
+        {
+          "name": "dfsIter() reused via reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 9082.476617453814,
+          "nsPerOp": 110102.12765957447,
+          "spreadPercent": 0.8392906481148494,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 4.849988509805314
+        }
+      ]
+    },
+    {
+      "name": "BFS Traversal — Out-of-L2 (65536 vertices, 262144 edges)",
+      "results": [
+        {
+          "name": "Naive Map/Set BFS (Set + Array queue)",
+          "baseline": true,
+          "opsPerSec": 54.429885054968736,
+          "nsPerOp": 18372260,
+          "spreadPercent": 6.720578316647438,
+          "bytesPerOp": 4628130.666666667,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "bfsIter() fresh (BitSet + StdRingDeque)",
+          "baseline": false,
+          "opsPerSec": 255.15953850144803,
+          "nsPerOp": 3919116.6666666665,
+          "spreadPercent": 3.541606082192059,
+          "bytesPerOp": 34181.333333333336,
+          "gcTriggered": false,
+          "vsBaseline": 4.687857382828614
+        },
+        {
+          "name": "bfsIter() reused via reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 237.3380168035316,
+          "nsPerOp": 4213400,
+          "spreadPercent": 6.447887501110887,
+          "bytesPerOp": 941.3333333333334,
+          "gcTriggered": false,
+          "vsBaseline": 4.3604357525988515
+        }
+      ]
+    },
+    {
+      "name": "DFS Traversal — Out-of-L2 (65536 vertices, 262144 edges)",
+      "results": [
+        {
+          "name": "Naive Map/Set Iterative DFS (Set + Array stack)",
+          "baseline": true,
+          "opsPerSec": 66.06510716310925,
+          "nsPerOp": 15136583.333333332,
+          "spreadPercent": 5.3365365501352064,
+          "bytesPerOp": 3576722.6666666665,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "dfsIter() fresh (BitSet + Int32Array stacks)",
+          "baseline": false,
+          "opsPerSec": 84.7494335912855,
+          "nsPerOp": 11799488.88888889,
+          "spreadPercent": 13.771488154945795,
+          "bytesPerOp": 2594.6666666666665,
+          "gcTriggered": false,
+          "vsBaseline": 1.2828168640072921
+        },
+        {
+          "name": "dfsIter() reused via reset() [0 B/op]",
+          "baseline": false,
+          "opsPerSec": 136.9975614434063,
+          "nsPerOp": 7299400,
+          "spreadPercent": 13.929293166699912,
+          "bytesPerOp": 649.3333333333334,
+          "gcTriggered": false,
+          "vsBaseline": 2.073675005251573
+        }
+      ]
+    },
+    {
+      "name": "Topological Sort (Kahn) — In-L2 (4096 vertices DAG)",
+      "results": [
+        {
+          "name": "Naive Map<K, number> + Array queue",
+          "baseline": true,
+          "opsPerSec": 1470.818050614526,
+          "nsPerOp": 679893.75,
+          "spreadPercent": 1.5043263407159164,
+          "bytesPerOp": 342368,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "topologicalSort() (Int32Array + StdRingDeque)",
+          "baseline": false,
+          "opsPerSec": 12599.782063303008,
+          "nsPerOp": 79366.45213193886,
+          "spreadPercent": 2.086333496806862,
+          "bytesPerOp": 73593.2,
+          "gcTriggered": false,
+          "vsBaseline": 8.56651307620182
+        }
+      ]
+    },
+    {
+      "name": "Topological Sort (Kahn) — Out-of-L2 (65536 vertices DAG)",
+      "results": [
+        {
+          "name": "Naive Map<K, number> + Array queue",
+          "baseline": true,
+          "opsPerSec": 50.218513306022835,
+          "nsPerOp": 19912975,
+          "spreadPercent": 7.28945323263853,
+          "bytesPerOp": 3028194.6666666665,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "topologicalSort() (Int32Array + StdRingDeque)",
+          "baseline": false,
+          "opsPerSec": 623.8411639035276,
+          "nsPerOp": 1602972.131147541,
+          "spreadPercent": 3.9175930151590816,
+          "bytesPerOp": 572258.6666666666,
+          "gcTriggered": false,
+          "vsBaseline": 12.422533500781846
+        }
+      ]
+    },
+    {
+      "name": "Undirected hasCycle() — In-L2 (4096 vertices tree, worst-case scan)",
+      "results": [
+        {
+          "name": "Naive Set<K> DFS",
+          "baseline": true,
+          "opsPerSec": 2717.8075693411542,
+          "nsPerOp": 367943.63636363635,
+          "spreadPercent": 3.791306323841164,
+          "bytesPerOp": 173774.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "hasCycle() (DisjointSet + linear _eTopo scan)",
+          "baseline": false,
+          "opsPerSec": 58457.750257457716,
+          "nsPerOp": 17106.371620458067,
+          "spreadPercent": 1.9702450205361743,
+          "bytesPerOp": 129.92,
+          "gcTriggered": false,
+          "vsBaseline": 21.50915720336629
+        }
+      ]
+    },
+    {
+      "name": "Directed hasCycle() — In-L2 (4096 vertices DAG, worst-case scan)",
+      "results": [
+        {
+          "name": "Naive Map<K, number> 3-color DFS",
+          "baseline": true,
+          "opsPerSec": 1110.7630942457467,
+          "nsPerOp": 900281.981981982,
+          "spreadPercent": 1.8558352018238067,
+          "bytesPerOp": 521060.48,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "hasCycle() (Uint8Array + Int32Array stacks)",
+          "baseline": false,
+          "opsPerSec": 14336.25453788702,
+          "nsPerOp": 69753.22580645162,
+          "spreadPercent": 4.470377819355283,
+          "bytesPerOp": 473.92,
+          "gcTriggered": false,
+          "vsBaseline": 12.90667164956711
+        }
+      ]
+    },
+    {
+      "name": "Undirected hasCycle() — Out-of-L2 (65536 vertices tree, worst-case scan)",
+      "results": [
+        {
+          "name": "Naive Set<K> DFS",
+          "baseline": true,
+          "opsPerSec": 95.72940488219965,
+          "nsPerOp": 10446111.111111112,
+          "spreadPercent": 3.2742527987873578,
+          "bytesPerOp": 2626402,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "hasCycle() (DisjointSet + linear _eTopo scan)",
+          "baseline": false,
+          "opsPerSec": 3744.808704503024,
+          "nsPerOp": 267036.3372093023,
+          "spreadPercent": 4.865192043686809,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 39.118687817094646
+        }
+      ]
+    },
+    {
+      "name": "Directed hasCycle() — Out-of-L2 (65536 vertices DAG, worst-case scan)",
+      "results": [
+        {
+          "name": "Naive Map<K, number> 3-color DFS",
+          "baseline": true,
+          "opsPerSec": 41.60097179870122,
+          "nsPerOp": 24037900,
+          "spreadPercent": 1.337543585997484,
+          "bytesPerOp": 3183030,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "hasCycle() (Uint8Array + Int32Array stacks)",
+          "baseline": false,
+          "opsPerSec": 616.5805105506835,
+          "nsPerOp": 1621848.2142857143,
+          "spreadPercent": 4.053249974118789,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 14.821300654566274
+        }
+      ]
+    },
+    {
+      "name": "Weighted Dijkstra — In-L2 (64x64 = 4096 vertices grid)",
+      "results": [
+        {
+          "name": "Naive Map + Binary MinHeap (lazy deletion)",
+          "baseline": true,
+          "opsPerSec": 1390.0317475134157,
+          "nsPerOp": 719408.0291970804,
+          "spreadPercent": 2.174906089614471,
+          "bytesPerOp": 362342.8,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "dijkstra() (DenseMinHeap + Float64Array + Int32Array)",
+          "baseline": false,
+          "opsPerSec": 3702.264313035652,
+          "nsPerOp": 270104.97237569065,
+          "spreadPercent": 2.4132331134361626,
+          "bytesPerOp": 2948,
+          "gcTriggered": false,
+          "vsBaseline": 2.663438673007661
+        },
+        {
+          "name": "shortestPath() unweighted BFS (BitSet + StdRingDeque)",
+          "baseline": false,
+          "opsPerSec": 10939.961941694017,
+          "nsPerOp": 91407.99623706492,
+          "spreadPercent": 2.125956170406006,
+          "bytesPerOp": 4329.2,
+          "gcTriggered": false,
+          "vsBaseline": 7.870296459965157
+        }
+      ]
+    },
+    {
+      "name": "Informed A* Search — In-L2 (64x64 = 4096 vertices grid)",
+      "results": [
+        {
+          "name": "Naive Map + Binary MinHeap (Manhattan)",
+          "baseline": true,
+          "opsPerSec": 1813.5223360546079,
+          "nsPerOp": 551413.1147540984,
+          "spreadPercent": 2.2593106865687766,
+          "bytesPerOp": 324344.4,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "aStar() (DenseMinHeap + Float64Array + Manhattan)",
+          "baseline": false,
+          "opsPerSec": 4506.9566898227595,
+          "nsPerOp": 221879.21225382932,
+          "spreadPercent": 2.816101544338364,
+          "bytesPerOp": 19921.2,
+          "gcTriggered": false,
+          "vsBaseline": 2.4851950263969886
+        }
+      ]
+    },
+    {
+      "name": "Weighted Dijkstra — Out-of-L2 (256x256 = 65536 vertices grid)",
+      "results": [
+        {
+          "name": "Naive Map + Binary MinHeap (lazy deletion)",
+          "baseline": true,
+          "opsPerSec": 42.29040610419722,
+          "nsPerOp": 23646025,
+          "spreadPercent": 10.809413571999006,
+          "bytesPerOp": 13069620,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "dijkstra() (DenseMinHeap + Float64Array + Int32Array)",
+          "baseline": false,
+          "opsPerSec": 136.68818203741546,
+          "nsPerOp": 7315921.428571429,
+          "spreadPercent": 5.296502954730539,
+          "bytesPerOp": 1224608,
+          "gcTriggered": false,
+          "vsBaseline": 3.232132169661277
+        },
+        {
+          "name": "shortestPath() unweighted BFS (BitSet + StdRingDeque)",
+          "baseline": false,
+          "opsPerSec": 290.2789217589451,
+          "nsPerOp": 3444962.5000000005,
+          "spreadPercent": 12.096324607703,
+          "bytesPerOp": 34056,
+          "gcTriggered": false,
+          "vsBaseline": 6.8639426408850595
+        }
+      ]
+    },
+    {
+      "name": "Informed A* Search — Out-of-L2 (256x256 = 65536 vertices grid)",
+      "results": [
+        {
+          "name": "Naive Map + Binary MinHeap (Manhattan)",
+          "baseline": true,
+          "opsPerSec": 56.61481881559535,
+          "nsPerOp": 17663220,
+          "spreadPercent": 3.6631989130821054,
+          "bytesPerOp": 11745368,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "aStar() (DenseMinHeap + Float64Array + Manhattan)",
+          "baseline": false,
+          "opsPerSec": 207.5537097112305,
+          "nsPerOp": 4818030,
+          "spreadPercent": 4.860589879915645,
+          "bytesPerOp": 1753220,
+          "gcTriggered": false,
+          "vsBaseline": 3.6660668364456006
+        }
+      ]
+    },
+    {
+      "name": "AsyncTaskQueue — Single-Task Enqueue + Cancel Cycle (512 ops)",
+      "results": [
+        {
+          "name": "NaiveArrayShiftQueue: add() + clear() [per-task item]",
+          "baseline": true,
+          "opsPerSec": 6097.282248872334,
+          "nsPerOp": 164007.4969770254,
+          "spreadPercent": 5.200093266472017,
+          "bytesPerOp": 125909.84,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveLinkedListQueue (p-limit style): add() + clear() [new node/op]",
+          "baseline": false,
+          "opsPerSec": 7152.115049812428,
+          "nsPerOp": 139818.77990430623,
+          "spreadPercent": 10.232517555726785,
+          "bytesPerOp": 64451.28,
+          "gcTriggered": true,
+          "vsBaseline": 1.1730004874114497
+        },
+        {
+          "name": "AsyncTaskQueue (jsus-store): add() + clear() [StdRingDeque + freeList]",
+          "baseline": false,
+          "opsPerSec": 6366.6167833014715,
+          "nsPerOp": 157069.29347826086,
+          "spreadPercent": 5.958476893041595,
+          "bytesPerOp": 94323.92,
+          "gcTriggered": true,
+          "vsBaseline": 1.0441728828411954
+        }
+      ]
+    },
+    {
+      "name": "AsyncTaskQueue — Burst Enqueue + Clear Churn (512 queued tasks)",
+      "results": [
+        {
+          "name": "NaiveArrayShiftQueue: push() + shift() clear [O(N^2)]",
+          "baseline": true,
+          "opsPerSec": 6250.926861569129,
+          "nsPerOp": 159976.275862069,
+          "spreadPercent": 9.626554733547945,
+          "bytesPerOp": 198215.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveLinkedListQueue: list enqueue + clear [new node per task]",
+          "baseline": false,
+          "opsPerSec": 6671.193993978705,
+          "nsPerOp": 149898.2042648709,
+          "spreadPercent": 9.550836026311444,
+          "bytesPerOp": 188417.4,
+          "gcTriggered": false,
+          "vsBaseline": 1.067232770710115
+        },
+        {
+          "name": "AsyncTaskQueue (jsus-store): StdRingDeque + freeList slot pool",
+          "baseline": false,
+          "opsPerSec": 7133.631509848261,
+          "nsPerOp": 140181.05625717566,
+          "spreadPercent": 7.5941634272570315,
+          "bytesPerOp": 225472.6,
+          "gcTriggered": false,
+          "vsBaseline": 1.141211802317833
+        }
+      ]
+    },
+    {
+      "name": "AsyncTaskQueue — High-Priority Prepend + Clear Churn (512 priority tasks)",
+      "results": [
+        {
+          "name": "NaiveArrayShiftQueue: unshift() + shift() [O(N^2)]",
+          "baseline": true,
+          "opsPerSec": 6517.119972851761,
+          "nsPerOp": 153442.0118343195,
+          "spreadPercent": 8.127594115352851,
+          "bytesPerOp": 255559.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "NaiveLinkedListQueue: head prepend + clear",
+          "baseline": false,
+          "opsPerSec": 7784.395519705383,
+          "nsPerOp": 128462.12624584718,
+          "spreadPercent": 12.830908037772987,
+          "bytesPerOp": 188417.4,
+          "gcTriggered": false,
+          "vsBaseline": 1.194453309457657
+        },
+        {
+          "name": "AsyncTaskQueue (jsus-store): StdRingDeque pushFront() + freeList",
+          "baseline": false,
+          "opsPerSec": 6474.846853536292,
+          "nsPerOp": 154443.80733944953,
+          "spreadPercent": 10.41349584723272,
+          "bytesPerOp": 225472.6,
+          "gcTriggered": false,
+          "vsBaseline": 0.9935135275257221
+        }
+      ]
+    },
+    {
+      "name": "AsyncRingChannel — Sync Burst Fill + Drain (512 items)",
+      "results": [
+        {
+          "name": "NaiveArrayShiftChannel: trySend() + tryReceive() [O(N^2) shift]",
+          "baseline": true,
+          "opsPerSec": 40741.423401591586,
+          "nsPerOp": 24545.043263288007,
+          "spreadPercent": 1.9938212546247143,
+          "bytesPerOp": 13846.48,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "AsyncRingChannel (jsus-store): trySend() + tryReceive() [O(1) ring]",
+          "baseline": false,
+          "opsPerSec": 276091.12822894607,
+          "nsPerOp": 3621.992515350798,
+          "spreadPercent": 1.4036777555714537,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 6.7766686869894786
+        },
+        {
+          "name": "AsyncRingChannel (jsus-store): trySend() + drain() [batch array copy]",
+          "baseline": false,
+          "opsPerSec": 402845.1811864212,
+          "nsPerOp": 2482.3432095051885,
+          "spreadPercent": 1.2076535141659424,
+          "bytesPerOp": 4167.6,
+          "gcTriggered": false,
+          "vsBaseline": 9.887852400627805
+        }
+      ]
+    },
+    {
+      "name": "AsyncRingChannel — Sliding Window Overwrite (2048 msgs, cap=256)",
+      "results": [
+        {
+          "name": "NaiveArrayShiftChannel (dropOldest): shift() + push() [O(N) per eviction]",
+          "baseline": true,
+          "opsPerSec": 9205.116997641315,
+          "nsPerOp": 108635.22975929978,
+          "spreadPercent": 0.9032617535631711,
+          "bytesPerOp": 45666.4,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "AsyncRingChannel (jsus-store, dropOldest): pushBackOverwrite() [O(1), 0 alloc]",
+          "baseline": false,
+          "opsPerSec": 116195.80521141362,
+          "nsPerOp": 8606.162659491365,
+          "spreadPercent": 2.0016331220632986,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 12.622957996208761
+        }
+      ]
+    },
+    {
+      "name": "AsyncRingChannel — Backpressure Contention (512 parked senders + drain)",
+      "results": [
+        {
+          "name": "NaiveArrayShiftChannel: parked send() + tryReceive() [new waiter obj/op]",
+          "baseline": true,
+          "opsPerSec": 6434.706511296909,
+          "nsPerOp": 155407.24324324325,
+          "spreadPercent": 11.172143640533923,
+          "bytesPerOp": 198134,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "AsyncRingChannel (jsus-store): parked send() + tryReceive() [freeList pool]",
+          "baseline": false,
+          "opsPerSec": 5089.730055798523,
+          "nsPerOp": 196474.07407407404,
+          "spreadPercent": 7.317638475757234,
+          "bytesPerOp": 294932.6,
+          "gcTriggered": false,
+          "vsBaseline": 0.7909809168239271
+        }
+      ]
+    },
+    {
+      "name": "AsyncRingChannel — Direct Handoff (512 waiting receivers -> trySend)",
+      "results": [
+        {
+          "name": "NaiveArrayShiftChannel: receive() park + trySend() handoff [O(N^2) shift]",
+          "baseline": true,
+          "opsPerSec": 7166.019031575373,
+          "nsPerOp": 139547.49430523918,
+          "spreadPercent": 11.614987936744976,
+          "bytesPerOp": 181786.8,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "AsyncRingChannel (jsus-store): receive() park + trySend() handoff [O(1) + freeList]",
+          "baseline": false,
+          "opsPerSec": 5532.197388802832,
+          "nsPerOp": 180760,
+          "spreadPercent": 15.136193729399286,
+          "bytesPerOp": 233434.6,
+          "gcTriggered": false,
+          "vsBaseline": 0.7720042836094223
+        }
+      ]
+    },
+    {
+      "name": "AsyncRingChannel — Unbuffered Rendezvous (capacity=0, 512 pairs)",
+      "results": [
+        {
+          "name": "NaiveArrayShiftChannel (cap=0): send() park + tryReceive() direct",
+          "baseline": true,
+          "opsPerSec": 5521.191679908712,
+          "nsPerOp": 181120.31930333818,
+          "spreadPercent": 8.751882136273741,
+          "bytesPerOp": 215938,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "AsyncRingChannel (jsus-store, cap=0): send() park + tryReceive() direct",
+          "baseline": false,
+          "opsPerSec": 6628.135600143331,
+          "nsPerOp": 150871.9887955182,
+          "spreadPercent": 8.714653648259477,
+          "bytesPerOp": 237570.6,
+          "gcTriggered": false,
+          "vsBaseline": 1.2004900362837831
+        }
+      ]
+    },
+    {
+      "name": "AsyncRingChannel — Stream Throughput vs Web TransformStream (256 items)",
+      "results": [
+        {
+          "name": "Native Web TransformStream: writer.write() + reader.read() [cap=16]",
+          "baseline": true,
+          "opsPerSec": 5465.219558353866,
+          "nsPerOp": 182975.2655538695,
+          "spreadPercent": 22.04232413133104,
+          "bytesPerOp": 262552.8,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "AsyncRingChannel (jsus-store): send() + receive() [cap=16]",
+          "baseline": false,
+          "opsPerSec": 10530.928880254834,
+          "nsPerOp": 94958.38509316772,
+          "spreadPercent": 23.246952332463017,
+          "bytesPerOp": 89138.4,
+          "gcTriggered": false,
+          "vsBaseline": 1.9268995083935418
+        }
+      ]
+    },
+    {
+      "name": "RequestBatcher — Burst Enqueue + Clear Churn (512 queued items)",
+      "results": [
+        {
+          "name": "NaiveArraySpliceBatcher: push() + shift() clear [O(N^2) + new slot/op]",
+          "baseline": true,
+          "opsPerSec": 6635.466273627838,
+          "nsPerOp": 150705.30973451328,
+          "spreadPercent": 6.3411095074469985,
+          "bytesPerOp": 198106,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RequestBatcher (jsus-store): StdRingDeque + freeList slot pool",
+          "baseline": false,
+          "opsPerSec": 6550.241153356817,
+          "nsPerOp": 152666.13496932515,
+          "spreadPercent": 10.005955560107372,
+          "bytesPerOp": 245730.2,
+          "gcTriggered": false,
+          "vsBaseline": 0.9871561218523948
+        }
+      ]
+    },
+    {
+      "name": "RequestBatcher — Immediate Batch Collection (512 items, batchSize=32)",
+      "results": [
+        {
+          "name": "NaiveArraySpliceBatcher: Array.splice(0, 32) + new slot/op",
+          "baseline": true,
+          "opsPerSec": 8785.737818940586,
+          "nsPerOp": 113820.83333333333,
+          "spreadPercent": 35.59143461591512,
+          "bytesPerOp": 260170,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RequestBatcher (jsus-store): StdRingDeque O(1) popFront + freeList",
+          "baseline": false,
+          "opsPerSec": 7448.524146207173,
+          "nsPerOp": 134254.78395061727,
+          "spreadPercent": 9.554561306816431,
+          "bytesPerOp": 280602.8,
+          "gcTriggered": false,
+          "vsBaseline": 0.8477972254247556
+        }
+      ]
+    },
+    {
+      "name": "RequestBatcher — Per-Item AbortSignal Cancellation Churn (256 items, 50% aborted)",
+      "results": [
+        {
+          "name": "CSharpStyleIndexOfBatcher: indexOf() + splice() [O(N^2) eager removal]",
+          "baseline": true,
+          "opsPerSec": 4831.2299196476215,
+          "nsPerOp": 206986.63003663003,
+          "spreadPercent": 4.74933072802002,
+          "bytesPerOp": 332989,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "RequestBatcher (jsus-store): Lazy O(1) AbortSignal cancellation",
+          "baseline": false,
+          "opsPerSec": 5822.24495986454,
+          "nsPerOp": 171755.05443234838,
+          "spreadPercent": 4.128360664289088,
+          "bytesPerOp": 322315.8,
+          "gcTriggered": false,
+          "vsBaseline": 1.2051268634901153
+        }
+      ]
+    },
+    {
+      "name": "PatternParser vs RegExp — HTTP Access Log (2000 lines)",
+      "results": [
+        {
+          "name": "RegExp.exec(line) + Number() conversions [baseline]",
+          "baseline": true,
+          "opsPerSec": 2604.4401071423426,
+          "nsPerOp": 383959.6837944664,
+          "spreadPercent": 1.3960615705641872,
+          "bytesPerOp": 812648,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TextDecoder + RegExp.exec(bytes) [UTF-8 input]",
+          "baseline": false,
+          "opsPerSec": 1752.4090530266753,
+          "nsPerOp": 570643.023255814,
+          "spreadPercent": 0.8835029264758776,
+          "bytesPerOp": 217193.6,
+          "gcTriggered": true,
+          "vsBaseline": 0.6728544258786825
+        },
+        {
+          "name": "PatternParser (jsus-store): parse(line, out) [string]",
+          "baseline": false,
+          "opsPerSec": 836.0999404533701,
+          "nsPerOp": 1196029.268292683,
+          "spreadPercent": 0.92157689885335,
+          "bytesPerOp": 332753.6,
+          "gcTriggered": true,
+          "vsBaseline": 0.32102866875704816
+        },
+        {
+          "name": "PatternParser (jsus-store): parse(bytes, out) [zero-decode Uint8Array]",
+          "baseline": false,
+          "opsPerSec": 443.92687388760186,
+          "nsPerOp": 2252623.2558139535,
+          "spreadPercent": 0.8782735432086497,
+          "bytesPerOp": 279897.12,
+          "gcTriggered": true,
+          "vsBaseline": 0.17045002212574956
+        }
+      ]
+    },
+    {
+      "name": "CsvScanner vs split() — Selective Column Filter & Sum (5000 rows x 8 cols)",
+      "results": [
+        {
+          "name": "String.split(\"\\n\") + row.split(\",\") [baseline]",
+          "baseline": true,
+          "opsPerSec": 539.99946000054,
+          "nsPerOp": 1851853.7037037036,
+          "spreadPercent": 1.2303574096495085,
+          "bytesPerOp": 87395.6,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TextDecoder + split() [UTF-8 input]",
+          "baseline": false,
+          "opsPerSec": 506.3135311794822,
+          "nsPerOp": 1975060.7843137255,
+          "spreadPercent": 1.9027243811272803,
+          "bytesPerOp": 121909.2,
+          "gcTriggered": true,
+          "vsBaseline": 0.9376185879500247
+        },
+        {
+          "name": "CsvScanner (jsus-store): equals() + getInt/getFloat [string, 0 B/row]",
+          "baseline": false,
+          "opsPerSec": 821.9653190779153,
+          "nsPerOp": 1216596.3414634147,
+          "spreadPercent": 1.0739400335049647,
+          "bytesPerOp": 20288.56,
+          "gcTriggered": false,
+          "vsBaseline": 1.522159520450434
+        },
+        {
+          "name": "CsvScanner (jsus-store): equals() + getInt/getFloat [Uint8Array, 0 B/row]",
+          "baseline": false,
+          "opsPerSec": 847.3476970972588,
+          "nsPerOp": 1180153.086419753,
+          "spreadPercent": 2.021578224439846,
+          "bytesPerOp": 24808.8,
+          "gcTriggered": true,
+          "vsBaseline": 1.5691639711943628
+        }
+      ]
+    },
+    {
+      "name": "QueryParser vs URLSearchParams — Typed Lookup (2000 query strings)",
+      "results": [
+        {
+          "name": "new URLSearchParams(q) + get() + Number() [baseline]",
+          "baseline": true,
+          "opsPerSec": 671.3191421142545,
+          "nsPerOp": 1489604.4776119404,
+          "spreadPercent": 0.8788771222253542,
+          "bytesPerOp": 609060,
+          "gcTriggered": true,
+          "vsBaseline": 1
+        },
+        {
+          "name": "QueryParser (jsus-store): keyEquals + valueInt/valueBool [string, 0 B/op]",
+          "baseline": false,
+          "opsPerSec": 1416.0774654207844,
+          "nsPerOp": 706176.0563380282,
+          "spreadPercent": 0.6475669806240602,
+          "bytesPerOp": 0,
+          "gcTriggered": false,
+          "vsBaseline": 2.109395333136168
+        },
+        {
+          "name": "QueryParser (jsus-store): keyEquals + valueInt/valueBool [Uint8Array, 0 B/op]",
+          "baseline": false,
+          "opsPerSec": 1012.3658991062111,
+          "nsPerOp": 987785.1485148516,
+          "spreadPercent": 3.1224071342988116,
+          "bytesPerOp": 72687.12,
+          "gcTriggered": true,
+          "vsBaseline": 1.50802477629025
+        },
+        {
+          "name": "QueryParser (jsus-store): toRecord() [full materialization]",
+          "baseline": false,
+          "opsPerSec": 475.79988684237475,
+          "nsPerOp": 2101723.913043478,
+          "spreadPercent": 1.4027650267251874,
+          "bytesPerOp": 453202,
+          "gcTriggered": true,
+          "vsBaseline": 0.7087536418876559
+        }
+      ]
+    },
+    {
+      "name": "LineSplitter vs split(/\\r?\\n/) — Line Filtering (5000 CRLF lines)",
+      "results": [
+        {
+          "name": "String.split(/\\r?\\n/) + filter [baseline]",
+          "baseline": true,
+          "opsPerSec": 4599.72823439733,
+          "nsPerOp": 217404.1484716157,
+          "spreadPercent": 1.1095564131002897,
+          "bytesPerOp": 350927.6,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TextDecoder + split(/\\r?\\n/) [UTF-8 input]",
+          "baseline": false,
+          "opsPerSec": 3022.467699964186,
+          "nsPerOp": 330855.4794520548,
+          "spreadPercent": 1.8310667142353905,
+          "bytesPerOp": 590255.6,
+          "gcTriggered": false,
+          "vsBaseline": 0.6570970165936768
+        },
+        {
+          "name": "LineSplitter (jsus-store): iterator + reset() [string, no line array]",
+          "baseline": false,
+          "opsPerSec": 6245.565951357349,
+          "nsPerOp": 160113.59223300972,
+          "spreadPercent": 1.5457835305470473,
+          "bytesPerOp": 159978.16,
+          "gcTriggered": true,
+          "vsBaseline": 1.357811947378161
+        },
+        {
+          "name": "LineSplitter (jsus-store): iterator + reset() [Uint8Array, no line array]",
+          "baseline": false,
+          "opsPerSec": 994.0266173684118,
+          "nsPerOp": 1006009.2783505155,
+          "spreadPercent": 2.022091855736609,
+          "bytesPerOp": 1324,
+          "gcTriggered": true,
+          "vsBaseline": 0.21610551030710015
+        }
+      ]
+    },
+    {
+      "name": "NdjsonParser vs split(\"\\n\") + JSON.parse (2000 records)",
+      "results": [
+        {
+          "name": "String.split(\"\\n\") + JSON.parse [baseline]",
+          "baseline": true,
+          "opsPerSec": 1603.159397055661,
+          "nsPerOp": 623768.2926829268,
+          "spreadPercent": 2.006771504458496,
+          "bytesPerOp": 305468,
+          "gcTriggered": false,
+          "vsBaseline": 1
+        },
+        {
+          "name": "TextDecoder + split(\"\\n\") + JSON.parse [UTF-8 input]",
+          "baseline": false,
+          "opsPerSec": 1548.427056182095,
+          "nsPerOp": 645816.6666666667,
+          "spreadPercent": 1.7878830313611294,
+          "bytesPerOp": 519032.8,
+          "gcTriggered": false,
+          "vsBaseline": 0.9658597011787557
+        },
+        {
+          "name": "NdjsonParser (jsus-store): iterator + reset() [string]",
+          "baseline": false,
+          "opsPerSec": 1446.1226353312552,
+          "nsPerOp": 691504.2857142857,
+          "spreadPercent": 1.8338340365403807,
+          "bytesPerOp": 287987.04,
+          "gcTriggered": true,
+          "vsBaseline": 0.9020454472507118
+        },
+        {
+          "name": "NdjsonParser (jsus-store): iterator + reset() [Uint8Array]",
+          "baseline": false,
+          "opsPerSec": 928.7038121272566,
+          "nsPerOp": 1076769.5652173914,
+          "spreadPercent": 2.2642089118188955,
+          "bytesPerOp": 256120.48,
+          "gcTriggered": true,
+          "vsBaseline": 0.5792959912987444
+        }
+      ]
+    }
+  ]
+}
