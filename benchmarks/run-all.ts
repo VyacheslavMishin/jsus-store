@@ -1,4 +1,5 @@
-import { __benchSink, printEnvironmentHeader } from './_shared/runner.js';
+import { resolve } from 'node:path';
+import { __benchSink, printEnvironmentHeader, saveBenchmarkReport } from './_shared/runner.js';
 import { runArrayBenchmarks } from './array.bench.js';
 import { runCacheBenchmarks } from './lru-cache.bench.js';
 import { runPipelineBenchmarks } from './pipeline.bench.js';
@@ -131,6 +132,12 @@ async function main(): Promise<void> {
   const elapsedSec = Number(process.hrtime.bigint() - tStart) / 1e9;
   console.log('');
   console.log(`Completed ${selected.length} suite group(s) in ${elapsedSec.toFixed(2)}s`);
+
+  if (filters === undefined || args.includes('--save')) {
+    const outPath = resolve(process.cwd(), 'benchmarks', 'results.json');
+    saveBenchmarkReport(outPath);
+    console.log(`Saved benchmark snapshot to ${outPath}`);
+  }
 
   if (__benchSink === Number.MIN_SAFE_INTEGER) {
     console.log(__benchSink);

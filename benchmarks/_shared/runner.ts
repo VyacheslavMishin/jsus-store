@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { PerformanceObserver, performance } from 'node:perf_hooks';
 import type { PerformanceEntry } from 'node:perf_hooks';
@@ -540,5 +541,32 @@ export async function runSuite(suite: BenchSuite): Promise<readonly BenchResult[
   }
 
   printSuiteTable(suite.name, results);
+  recordedSuites.push({
+    name: suite.name,
+    results,
+  });
   return results;
+}
+
+interface RecordedSuiteReport {
+  readonly name: string;
+  readonly results: readonly BenchResult[];
+}
+
+const recordedSuites: RecordedSuiteReport[] = [];
+
+export function saveBenchmarkReport(filePath: string): void {
+  const cpuList = cpus();
+  const payload = {
+    generatedAt: new Date().toISOString(),
+    environment: {
+      node: process.version,
+      platform: `${process.platform}/${process.arch}`,
+      cpu: cpuList.length > 0 ? cpuList[0].model.trim() : 'unknown CPU',
+      threads: cpuList.length,
+      exposeGc: getGcFn() !== undefined,
+    },
+    suites: recordedSuites,
+  };
+  writeFileSync(filePath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
 }
