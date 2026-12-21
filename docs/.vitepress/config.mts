@@ -76,6 +76,10 @@ export default defineConfig({
         },
     },
 
+    markdown: {
+        math: true,
+    },
+
     /*
      * Uncomment after translating chapters into docs/ru/guide/:
      *
