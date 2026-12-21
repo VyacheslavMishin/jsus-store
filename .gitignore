@@ -24,3 +24,6 @@ dist-ssr
 *.sln
 *.sw?
 package-lock.json
+docs/public/llms*.txt
+docs/.vitepress/cache
+docs/.vitepress/dist
