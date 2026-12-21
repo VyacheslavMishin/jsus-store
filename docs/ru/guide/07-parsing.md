@@ -102,7 +102,7 @@ import { LineSplitter, parseNdjson } from 'jsus-store/parsing';
 
 // 1. Потоковый построчный разделитель, безопасный на границах чанков
 const splitter = new LineSplitter({ skipEmpty: true });
-const lines: string =;
+const lines: string[][] = [];
 splitter.feed('first\(\r',\)(line) => lines.push(line));
 splitter.feed('\nsecond\nthird', (line) => lines.push(line));
 splitter.flush((line) => lines.push(line));

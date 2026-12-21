@@ -36,11 +36,10 @@ console.log(items.front);  // 10
 console.log(items.at(-2)); // 40
 
 // Усечение за O(1) без образования разреженных дыр (sparse holes)
-items.truncate(4); //
-
+items.truncate(4); // [10, 20, 30, 40]
 // Ленивый срез без копирования + map сохраняют произвольный доступ за O(1)
 const doubled = items.slice(1, 3).map((x) => x * 2).toArray();
-console.log(doubled); //
+console.log(doubled); // [40, 60]
 ```
 
 ### Основные методы
@@ -72,8 +71,7 @@ ring.pushBackOverwrite(1).pushBackOverwrite(2).pushBackOverwrite(3);
 console.log(ring.isFull); // true
 
 ring.pushBackOverwrite(4); // вытесняет 1
-console.log(ring.toArray()); //
-
+console.log(ring.toArray()); // [2, 3, 4]
 // Двусторонние операции за O(1) и циклический сдвиг на месте
 ring.rotateLeft(1);
 console.log(ring.front, ring.back); // 3, 2

@@ -32,13 +32,13 @@ All heap implementations default to a **min-heap** using `defaultComparator`, of
 import { QuadHeap } from 'jsus-store/quad-heap';
 
 // O(N) bottom-up heapify for a max-heap
-const topScores = QuadHeap.fromMax();
+const topScores = QuadHeap.fromMax([15, 42, 8, 95, 23]);
 console.log(topScores.peek()); // 95
 
 // O(1) pushPop: pushes 60 and immediately pops the highest value in one pass
 const evicted = topScores.pushPop(60);
 console.log(evicted);          // 95
-console.log(topScores.drain()); //
+console.log(topScores.drain()); // [60, 42, 23, 15, 8]
 ```
 
 | Member | Complexity | Description |
@@ -131,7 +131,7 @@ Both `BTreeMap<K, V>` (`jsus-store/btree-map`) and `RedBlackTreeMap<K, V>` (`jsu
 * **`BTreeMap<K, V>`:** Cache-friendly B-Tree with fixed minimum degree $t = 8$ (`minKeys = 7`, `maxKeys = 15`, `maxChildren = 16`). Stores each key-value pair once without duplicating routing keys and omits `children` arrays on leaves. Ideal for read-heavy workloads and range scans.
 * **`RedBlackTreeMap<K, V>`:** Flat 3-array AoSoA arena (`_nodes: Int32Array` + `_keys` + `_values`) with cached `_minNode`/`_maxNode` pointers for $O(1)$ `firstKey()`/`lastKey()`. Ideal for write-heavy workloads with strict $O(\log N)$ rotation bounds.
 
-::: important Comparator Requirement for Non-Primitive Keys
+::: info Comparator Requirement for Non-Primitive Keys
 For homogeneous `number`, `string`, or `bigint` keys, `comparator` is optional and defaults to `defaultComparator` (rejecting `NaN` with `TypeError`). For **objects, tuples, or mixed union keys**, TypeScript enforces passing an explicit three-way `Comparator<K>` at compile time.
 :::
 

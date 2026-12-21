@@ -67,8 +67,7 @@ import { createPatternParser } from 'jsus-store/parsing';
 const metrics = StdRingDeque.of(12, 18, 24, 30, 36);
 const movingAvg = slidingWindow(metrics, 3)
   .map((win) => (win.unsafeAt(0) + win.unsafeAt(1) + win.unsafeAt(2)) / 3)
-  .collect(Array); //
-
+  .collect(Array); // [18, 24, 30]
 // 2. Scan-resistant 2Q cache with in-place node recycling
 const cache = new TwoQCache<string, object>(1024);
 cache.set('session:1', { role: 'admin' });

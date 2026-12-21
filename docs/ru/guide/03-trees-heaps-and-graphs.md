@@ -32,13 +32,13 @@
 import { QuadHeap } from 'jsus-store/quad-heap';
 
 // Построение max-heap за O(N) методом восходящего heapify
-const topScores = QuadHeap.fromMax();
+const topScores = QuadHeap.fromMax([15, 42, 8, 95, 23]);
 console.log(topScores.peek()); // 95
 
 // pushPop за O(1): вставляет 60 и сразу извлекает максимальный элемент за один проход
 const evicted = topScores.pushPop(60);
 console.log(evicted);           // 95
-console.log(topScores.drain()); //
+console.log(topScores.drain()); // [60, 42, 23, 15, 8]
 ```
 
 | Элемент | Сложность | Описание |
@@ -131,7 +131,7 @@ console.log(routes.deletePrefix('/api/v1/users')); // 2
 * **`BTreeMap<K, V>`:** кэш-дружелюбное B-дерево с фиксированной минимальной степенью $t = 8$ (`minKeys = 7`, `maxKeys = 15`, `maxChildren = 16`). Хранит каждую пару ключ-значение ровно один раз без дублирования маршрутизирующих ключей и не выделяет массивы `children` для листьев. Оптимально для нагрузок с преобладанием чтения и сканирования диапазонов.
 * **`RedBlackTreeMap<K, V>`:** плоская 3-массивная арена AoSoA (`_nodes: Int32Array` + `_keys` + `_values`) с кэшированными указателями `_minNode`/`_maxNode` для доступа к `firstKey()`/`lastKey()` за $O(1)$. Оптимально для нагрузок с частой записью и строгими гарантиями балансировки за $O(\log N)$.
 
-::: important Требование компаратора для непримитивных ключей
+::: info Требование компаратора для непримитивных ключей
 Для однородных ключей типа `number`, `string` или `bigint` параметр `comparator` необязателен и по умолчанию использует `defaultComparator` (отклоняя `NaN` с `TypeError`). Для **объектов, кортежей или смешанных объединений** TypeScript на этапе компиляции требует явно передать трёхзначный `Comparator<K>`.
 :::
 
@@ -163,7 +163,7 @@ type Point = readonly [number, number];
 const grid = new RedBlackTreeMap<Point, string>(
   (a, b) => a - b || a - b,
 );
-grid.set(, 'Origin');
+grid.set([0, 0], 'Origin');
 ```
 
 ### Общие методы `ISortedMap<K, V>`

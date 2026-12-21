@@ -27,7 +27,7 @@ import { scanCsv } from 'jsus-store/parsing';
 const bad = [...scanCsv('a,b\n1,2\n3,4')];
 
 // ✅ ВЕРНО: извлекаем данные на каждой итерации
-const rows: string =;
+const rows: string[][] = [];
 for (const row of scanCsv('a,b\n1,2\n3,4')) {
   rows.push(row.toArray());
 }
@@ -70,7 +70,7 @@ import { StdError, isStdError } from 'jsus-store/errors';
 import { StdArray } from 'jsus-store/array';
 import { IteratorKind } from 'jsus-store/core';
 
-const arr = StdArray.from();
+const arr = StdArray.from([10, 20, 30, 40, 50]);
 const it = arr.iter(); // IRandomAccessIterator<number>
 
 console.log(it.kind === IteratorKind.RandomAccess); // true

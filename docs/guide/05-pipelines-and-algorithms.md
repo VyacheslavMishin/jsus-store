@@ -37,8 +37,8 @@ const it = windowPipeline.iterator();
 it.seek(2);
 console.log(it.next().value); // 400 (jumped straight to 40 * 10 in O(1)!)
 
-// 2. Wrap native JS arrays or Iterables via toLazyPipeline()
-const firstEvenSquare = toLazyPipeline()
+// 2. Wrap native JS arrays or Iterables via toLazyPipeline([1, 2, 3, 4, 5])
+const firstEvenSquare = toLazyPipeline([1, 2, 3, 4, 5])
   .filter((n) => n % 2 === 0)
   .map((n) => n * n)
   .find((sq) => sq > 10);
@@ -85,14 +85,13 @@ import {
 } from 'jsus-store/combinators';
 
 // 1. Sliding window moving average (0 B/op window updates)
-const movingAvgs = slidingWindow(, 3)
+const movingAvgs = slidingWindow([10, 20, 30, 40], 3)
   .map((win) => (win.unsafeAt(0) + win.unsafeAt(1) + win.unsafeAt(2)) / 3)
   .collect(Array); // or pass StdArray
 
 // 2. O(1) random-access pagination (1-based page index)
-const page2 = paginate(, 2, 2);
-console.log([...page2]); //
-
+const page2 = paginate([10, 20, 30, 40, 50], 2, 2);
+console.log([...page2]); // [30, 40]
 // 3. Deduplication by key with optional bounded memory (FIFO eviction)
 const uniqueUsers = distinctBy(
   [{ id: 1, name: 'A' }, { id: 1, name: 'A2' }, { id: 2, name: 'B' }],
@@ -156,7 +155,7 @@ console.log(lowerBound(deque, 20));   // 1 (first index >= 20)
 console.log(upperBound(deque, 20));   // 4 (first index > 20)
 
 // Reusable output tuple avoids allocating [lower, upper] on hot paths
-const range: [number, number] =;
+const range: [number, number] = [0, 0];
 equalRange(deque, 20, undefined, range);
 console.log(range); // [1, 4]
 
@@ -180,7 +179,7 @@ console.log(partitionPoint(deque, (x) => x < 30)); // 4
 
 In-place sorting, partitioning, and selection algorithms that mutate any `MutableSequence<T>` (`T[]`, `StdArray<T>`, or `StdRingDeque<T>`) directly—including direct circular-buffer indexing on `StdRingDeque<T>` without calling `.makeContiguous()` first.
 
-::: note Stability Notice
+::: info Stability Notice
 All sorting and partitioning routines in `jsus-store/sorting` (`sort`, `partialSort`, `nthElement`, `partition`) are currently **unstable** (relative order of equal elements is not guaranteed). Dedicated stable sort variants are planned for a future release.
 :::
 

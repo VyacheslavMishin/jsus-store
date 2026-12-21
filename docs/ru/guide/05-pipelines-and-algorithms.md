@@ -37,8 +37,8 @@ const it = windowPipeline.iterator();
 it.seek(2);
 console.log(it.next().value); // 400 (мгновенный прыжок к 40 * 10 за O(1)!)
 
-// 2. Обёртка над нативными JS-массивами или Iterable через toLazyPipeline()
-const firstEvenSquare = toLazyPipeline()
+// 2. Обёртка над нативными JS-массивами или Iterable через toLazyPipeline([1, 2, 3, 4, 5])
+const firstEvenSquare = toLazyPipeline([1, 2, 3, 4, 5])
   .filter((n) => n % 2 === 0)
   .map((n) => n * n)
   .find((sq) => sq > 10);
@@ -155,10 +155,9 @@ console.log(lowerBound(deque, 20));   // 1 (первый индекс >= 20)
 console.log(upperBound(deque, 20));   // 4 (первый индекс > 20)
 
 // Переиспользуемый кортеж результата исключает аллокацию [lower, upper] на горячих путях
-const range: [number, number] =;
+const range: [number, number] = [0, 0];
 equalRange(deque, 20, undefined, range);
-console.log(range); //
-
+console.log(range); // [1, 4]
 // Поиск первого индекса, где монотонный предикат переходит из true в false
 console.log(partitionPoint(deque, (x) => x < 30)); // 4
 ```
@@ -179,7 +178,7 @@ console.log(partitionPoint(deque, (x) => x < 30)); // 4
 
 Алгоритмы сортировки, разбиения и выбора порядковых статистик на месте, мутирующие любую `MutableSequence<T>` (`T[]`, `StdArray<T>` или `StdRingDeque<T>`) напрямую — включая прямую адресацию по кольцевому буферу `StdRingDeque<T>` без предварительного вызова `.makeContiguous()`.
 
-::: note Примечание об устойчивости
+::: info Примечание об устойчивости
 Все алгоритмы сортировки и разбиения в модуле `jsus-store/sorting` (`sort`, `partialSort`, `nthElement`, `partition`) на данный момент являются **неустойчивыми** (относительный порядок равных элементов не гарантируется). Устойчивые варианты сортировок запланированы для будущих релизов.
 :::
 
@@ -202,11 +201,10 @@ console.log(ring.at(2)); // 15 (все элементы до индекса 2 <=
 
 // 2. Частичная сортировка Top-K за O(N log k): наименьшие 3 элемента отсортированы в [0, 3)
 partialSort(ring, 3);
-console.log(ring.slice(0, 3).collect(Array)); //
-
+console.log(ring.slice(0, 3).collect(Array)); // [3, 7, 15]
 // 3. Полная сортировка по убыванию на месте (Introsort без аллокаций на StdRingDeque)
 sort(ring, reverseComparator);
-console.log(ring.toArray()); //
+console.log(ring.toArray()); // [2, 3, 4]
 ```
 
 ### Справочник сортировок и порядковых статистик
