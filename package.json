@@ -449,6 +449,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
+    "test:types": "npm run build && node scripts/check-consumer-types.mjs",
     "bench:build": "npm run build && tsc -p benchmarks/tsconfig.json",
     "bench": "npm run bench:build && node --expose-gc .bench-dist/run-all.js",
     "docs:dev": "node scripts/generate-llms.mjs && vitepress dev docs",
