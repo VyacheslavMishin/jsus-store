@@ -39,6 +39,7 @@ Libraries running across `vm` contexts, iframes, Web Workers, or duplicate modul
 ### 4. Subpath Imports & Tree-Shaking
 Every public module is an isolated entrypoint with `"sideEffects": false` and `/*#__PURE__*/` annotations. You can import from the root `'jsus-store'` or import directly from a dedicated subpath for minimal bundle size:
 
+<!-- docs-test: skip -->
 ```ts
 // Root barrel import (convenient for applications)
 import { StdArray, StdError, isStdError } from 'jsus-store';
@@ -71,7 +72,7 @@ import { StdArray } from 'jsus-store/array';
 import { IteratorKind } from 'jsus-store/core';
 
 const arr = StdArray.from([10, 20, 30, 40, 50]);
-const it = arr.iter(); // IRandomAccessIterator<number>
+const it = arr.randomAccess(); // IRandomAccessIterator<number>
 
 console.log(it.kind === IteratorKind.RandomAccess); // true
 

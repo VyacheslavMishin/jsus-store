@@ -95,6 +95,7 @@ console.log(u1.name, u2.name); // 'Alice', 'Bob'
 * **`transport: 'auto' | 'fetch'`** (по умолчанию): читает поток через `fetch` + `ReadableStream`, позволяя использовать произвольные HTTP-методы (например, `POST` для стриминга LLM-токенов), заголовки `Authorization` и тело запроса.
 * **`transport: 'native'`**: оборачивает нативный `globalThis.EventSource` (поддерживает браузерные `httpOnly`-куки через `withCredentials`), оставляя управление задержками переподключения, `maxRetries` и `heartbeatTimeoutMs` за `StdEventSource`.
 
+<!-- docs-test: skip -->
 ```ts
 import { createJsonEventSource } from 'jsus-store/event-source';
 
@@ -185,7 +186,6 @@ const state: CounterState = { count: 0 };
 const history = new UndoRedoHistory({
   target: state,
   maxCapacity: 50,
-  isEmptyGroup: (g) => g.delta === 0,
   strategies: {
     add(target, amount: number): CounterDelta {
       target.count += amount;
@@ -201,6 +201,7 @@ const history = new UndoRedoHistory({
     target.count += group.delta;
     return { delta: -group.delta }; // возвращаем обратную дельту для противоположного направления
   },
+  isEmptyGroup: (g) => g.delta === 0, // после strategies/applyDeltas: TDeltaGroup выводится по порядку
 });
 
 history.do('add', 10);

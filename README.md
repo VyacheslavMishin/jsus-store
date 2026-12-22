@@ -32,6 +32,7 @@ npm install jsus-store
 ## Quick Example
 
 ```ts
+import { StdArray } from 'jsus-store/array';
 import { StdRingDeque } from 'jsus-store/ring-queue';
 import { TwoQCache } from 'jsus-store/two-q-cache';
 import { slidingWindow } from 'jsus-store/combinators';
@@ -41,7 +42,7 @@ import { createPatternParser } from 'jsus-store/parsing';
 const ring = StdRingDeque.of(10, 20, 30, 40, 50);
 const averages = slidingWindow(ring, 3)
   .map((w) => (w.unsafeAt(0) + w.unsafeAt(1) + w.unsafeAt(2)) / 3)
-  .collect(Array); // [20, 30, 40]
+  .collect(StdArray).toArray(); // [20, 30, 40]
 
 // 2. Scan-resistant 2Q cache with in-place node recycling
 const cache = new TwoQCache<string, { role: string }>(1024);

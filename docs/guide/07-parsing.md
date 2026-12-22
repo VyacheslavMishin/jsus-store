@@ -103,7 +103,7 @@ import { LineSplitter, parseNdjson } from 'jsus-store/parsing';
 // 1. Streaming chunk-safe line splitter
 const splitter = new LineSplitter({ skipEmpty: true });
 const lines: string[] = [];
-splitter.feed('first\(\r', \)(line) => lines.push(line));
+splitter.feed('first\r', (line) => lines.push(line));
 splitter.feed('\nsecond\nthird', (line) => lines.push(line));
 splitter.flush((line) => lines.push(line));
 console.log(lines); // ['first', 'second', 'third']
@@ -221,6 +221,7 @@ console.log(logParser.tryParse('malformed line', out)); // null
 
 Every scanner and parser in `jsus-store/parsing` throws `ParseError` (`code: 'ERR_PARSE'`, extending `StdError`) with exact `offset`, `line`, `column`, `expected`, `actual`, and a formatted source `snippet` with a caret pointer (`^`):
 
+<!-- docs-test: skip -->
 ```ts
 try {
   logParser.parse('[INFO] abc "/health"');

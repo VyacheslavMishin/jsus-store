@@ -28,7 +28,7 @@ import { toLazyPipeline } from 'jsus-store/combinators';
 const numbers = StdArray.of(10, 20, 30, 40, 50, 60);
 
 // Пайплайн без фильтрации сохраняет RandomAccess: переход seek() по логическому индексу за O(1)!
-const windowPipeline = numbers
+const windowPipeline = toLazyPipeline(numbers)
   .skip(1)          // виртуальное окно начинается с 20
   .take(4)          // виртуальное окно
   .map((x) => x * 10);
@@ -74,6 +74,7 @@ console.log(firstEvenSquare); // 16 (короткое замыкание; эле
 ### Пример использования
 
 ```ts
+import { StdArray } from 'jsus-store/array';
 import {
   chunk,
   countBy,
@@ -87,7 +88,7 @@ import {
 // 1. Скользящее среднее (0 B/op на обновление окна)
 const movingAvgs = slidingWindow([10, 20, 30, 40, 50], 3)
   .map((win) => (win.unsafeAt(0) + win.unsafeAt(1) + win.unsafeAt(2)) / 3)
-  .collect(Array); // или передайте StdArray
+  .collect(StdArray).toArray(); // [20, 30]
 
 // 2. Пагинация с произвольным доступом за O(1) (нумерация страниц с 1)
 const page2 = paginate([10, 20, 30, 40, 50, 60], 2, 2);
@@ -183,6 +184,7 @@ console.log(partitionPoint(deque, (x) => x < 30)); // 4
 :::
 
 ```ts
+import { StdArray } from 'jsus-store/array';
 import { StdRingDeque } from 'jsus-store/ring-queue';
 import {
   defaultComparator,
@@ -201,7 +203,7 @@ console.log(ring.at(2)); // 15 (все элементы до индекса 2 <=
 
 // 2. Частичная сортировка Top-K за O(N log k): наименьшие 3 элемента отсортированы в [0, 3)
 partialSort(ring, 3);
-console.log(ring.slice(0, 3).collect(Array)); // [3, 7, 15]
+console.log(ring.slice(0, 3).collect(StdArray).toArray()); // [3, 7, 15]
 // 3. Полная сортировка по убыванию на месте (Introsort без аллокаций на StdRingDeque)
 sort(ring, reverseComparator);
 console.log(ring.toArray()); // [2, 3, 4]

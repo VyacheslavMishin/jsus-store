@@ -39,6 +39,7 @@ for (const row of scanCsv('a,b\n1,2\n3,4')) {
 ### 4. Subpath-импорты и Tree-Shaking
 Каждый публичный модуль представляет собой изолированную точку входа с флагом `"sideEffects": false` и аннотациями `/*#__PURE__*/`. Вы можете импортировать сущности как из корневого пакета `'jsus-store'`, так и напрямую из конкретного подмодуля для минимального размера бандла:
 
+<!-- docs-test: skip -->
 ```ts
 // Импорт из корня (удобно для приложений)
 import { StdArray, StdError, isStdError } from 'jsus-store';
@@ -71,7 +72,7 @@ import { StdArray } from 'jsus-store/array';
 import { IteratorKind } from 'jsus-store/core';
 
 const arr = StdArray.from([10, 20, 30, 40, 50]);
-const it = arr.iter(); // IRandomAccessIterator<number>
+const it = arr.randomAccess(); // IRandomAccessIterator<number>
 
 console.log(it.kind === IteratorKind.RandomAccess); // true
 

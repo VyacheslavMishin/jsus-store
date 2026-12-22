@@ -39,7 +39,7 @@ console.log(items.at(-2)); // 40
 items.truncate(4); // [10, 20, 30, 40]
 
 // Zero-copy lazy slice + map preserves O(1) random access
-const doubled = items.slice(1, 3).map((x) => x * 2).toArray();
+const doubled = items.slice(1, 3).map((x) => x * 2).collect(StdArray).toArray();
 console.log(doubled); // [40, 60]
 ```
 

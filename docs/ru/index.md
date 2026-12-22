@@ -58,6 +58,7 @@ yarn add jsus-store
 ## Краткий пример
 
 ```ts
+import { StdArray } from 'jsus-store/array';
 import { StdRingDeque } from 'jsus-store/ring-queue';
 import { TwoQCache } from 'jsus-store/two-q-cache';
 import { slidingWindow } from 'jsus-store/combinators';
@@ -67,7 +68,7 @@ import { createPatternParser } from 'jsus-store/parsing';
 const metrics = StdRingDeque.of(12, 18, 24, 30, 36);
 const movingAvg = slidingWindow(metrics, 3)
   .map((win) => (win.unsafeAt(0) + win.unsafeAt(1) + win.unsafeAt(2)) / 3)
-  .collect(Array); // [18, 24, 30]
+  .collect(StdArray).toArray(); // [18, 24, 30]
 
 // 2. Устойчивый к сканированию кэш 2Q с рециклингом узлов на месте
 const cache = new TwoQCache<string, object>(1024);

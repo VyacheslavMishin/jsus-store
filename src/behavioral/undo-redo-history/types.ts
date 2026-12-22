@@ -107,6 +107,10 @@ export interface UndoRedoHistoryOptions<
 
   /**
    * Optional predicate for skipping empty undo delta groups returned by `do`-strategies.
+   *
+   * @remarks TypeScript infers `TDeltaGroup` from `strategies` / `applyDeltas` in property order:
+   * declare `isEmptyGroup` after them (or pass the generics explicitly), otherwise its parameter
+   * is typed as `unknown`.
    */
   readonly isEmptyGroup?: EmptyDeltaGroupPredicate<TDeltaGroup>;
 }

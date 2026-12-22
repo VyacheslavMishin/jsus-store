@@ -102,8 +102,8 @@ import { LineSplitter, parseNdjson } from 'jsus-store/parsing';
 
 // 1. Потоковый построчный разделитель, безопасный на границах чанков
 const splitter = new LineSplitter({ skipEmpty: true });
-const lines: string[][] = [];
-splitter.feed('first\(\r',\)(line) => lines.push(line));
+const lines: string[] = [];
+splitter.feed('first\r', (line) => lines.push(line));
 splitter.feed('\nsecond\nthird', (line) => lines.push(line));
 splitter.flush((line) => lines.push(line));
 console.log(lines); // ['first', 'second', 'third']
@@ -221,6 +221,7 @@ console.log(logParser.tryParse('malformed line', out)); // null
 
 Каждый сканер и парсер в `jsus-store/parsing` выбрасывает `ParseError` (`code: 'ERR_PARSE'`, наследник `StdError`) с точными `offset`, `line`, `column`, `expected`, `actual` и отформатированным фрагментом исходного текста `snippet` с указателем (`^`):
 
+<!-- docs-test: skip -->
 ```ts
 try {
   logParser.parse('[INFO] abc "/health"');

@@ -28,7 +28,7 @@ import { toLazyPipeline } from 'jsus-store/combinators';
 const numbers = StdArray.of(10, 20, 30, 40, 50, 60);
 
 // Filter-free pipeline preserves RandomAccess: O(1) seek() directly to logical index!
-const windowPipeline = numbers
+const windowPipeline = toLazyPipeline(numbers)
   .skip(1)          // virtual window starts at 20
   .take(4)          // virtual window [20, 30, 40, 50]
   .map((x) => x * 10);
@@ -74,6 +74,7 @@ Always extract or copy values (`.toArray()`, `[a, b] => [a, b]`) during the curr
 ### Usage Example
 
 ```ts
+import { StdArray } from 'jsus-store/array';
 import {
   chunk,
   countBy,
@@ -87,7 +88,7 @@ import {
 // 1. Sliding window moving average (0 B/op window updates)
 const movingAvgs = slidingWindow([10, 20, 30, 40], 3)
   .map((win) => (win.unsafeAt(0) + win.unsafeAt(1) + win.unsafeAt(2)) / 3)
-  .collect(Array); // or pass StdArray
+  .collect(StdArray).toArray(); // [20, 30]
 
 // 2. O(1) random-access pagination (1-based page index)
 const page2 = paginate([10, 20, 30, 40, 50], 2, 2);
@@ -184,6 +185,7 @@ All sorting and partitioning routines in `jsus-store/sorting` (`sort`, `partialS
 :::
 
 ```ts
+import { StdArray } from 'jsus-store/array';
 import { StdRingDeque } from 'jsus-store/ring-queue';
 import {
   defaultComparator,
@@ -202,7 +204,7 @@ console.log(ring.at(2)); // 15 (all elements before index 2 are <= 15; after are
 
 // 2. O(N log k) Top-K partial sort: smallest 3 elements sorted into [0, 3)
 partialSort(ring, 3);
-console.log(ring.slice(0, 3).collect(Array)); // [3, 7, 15]
+console.log(ring.slice(0, 3).collect(StdArray).toArray()); // [3, 7, 15]
 
 // 3. Full in-place descending sort (zero-allocation Introsort on StdRingDeque)
 sort(ring, reverseComparator);

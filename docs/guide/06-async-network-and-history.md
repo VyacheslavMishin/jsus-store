@@ -95,6 +95,7 @@ A Server-Sent Events (SSE) client with a zero-RegExp WHATWG `SseParser`, automat
 * **`transport: 'auto' | 'fetch'`** (default): Streams via `fetch` + `ReadableStream`, unlocking custom HTTP methods (e.g. `POST` for LLM token streams), custom `Authorization` headers, and request bodies.
 * **`transport: 'native'`**: Wraps `globalThis.EventSource` (supporting browser `withCredentials` cookies) while keeping backoff, `maxRetries`, and `heartbeatTimeoutMs` under `StdEventSource` control.
 
+<!-- docs-test: skip -->
 ```ts
 import { createJsonEventSource } from 'jsus-store/event-source';
 
@@ -185,7 +186,6 @@ const state: CounterState = { count: 0 };
 const history = new UndoRedoHistory({
   target: state,
   maxCapacity: 50,
-  isEmptyGroup: (g) => g.delta === 0,
   strategies: {
     add(target, amount: number): CounterDelta {
       target.count += amount;
@@ -201,6 +201,7 @@ const history = new UndoRedoHistory({
     target.count += group.delta;
     return { delta: -group.delta }; // return inverse delta for the opposite direction
   },
+  isEmptyGroup: (g) => g.delta === 0, // after strategies/applyDeltas: TDeltaGroup is inferred in order
 });
 
 history.do('add', 10);

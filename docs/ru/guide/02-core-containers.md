@@ -38,7 +38,7 @@ console.log(items.at(-2)); // 40
 // Усечение за O(1) без образования разреженных дыр (sparse holes)
 items.truncate(4); // [10, 20, 30, 40]
 // Ленивый срез без копирования + map сохраняют произвольный доступ за O(1)
-const doubled = items.slice(1, 3).map((x) => x * 2).toArray();
+const doubled = items.slice(1, 3).map((x) => x * 2).collect(StdArray).toArray();
 console.log(doubled); // [40, 60]
 ```
 

@@ -163,7 +163,7 @@ type Point = readonly [number, number];
 const grid = new RedBlackTreeMap<Point, string>(
   (a, b) => a[0] - b[0] || a[1] - b[1],
 );
-grid.set([1, 2], 'Origin');
+grid.set([0, 0], 'Origin');
 ```
 
 ### Shared `ISortedMap<K, V>` Methods
@@ -191,10 +191,9 @@ grid.set([1, 2], 'Origin');
 import { DirectedGraph } from 'jsus-store/directed-graph';
 
 const dag = new DirectedGraph<string, void, number>();
-dag
-  .addEdge('build', 'test', 2)
-  .addEdge('test', 'package', 1)
-  .addEdge('build', 'lint', 1);
+dag.addEdge('build', 'test', 2);
+dag.addEdge('test', 'package', 1);
+dag.addEdge('build', 'lint', 1);
 
 console.log(dag.inDegree('build'));  // 0 (source vertex)
 console.log(dag.outDegree('build')); // 2
