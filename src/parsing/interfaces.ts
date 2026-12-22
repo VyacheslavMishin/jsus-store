@@ -11,7 +11,7 @@ import type { IStdError } from '../errors';
  * Bitmask flags for fast branchless ASCII/byte classification via {@link ICharTable}.
  * Stored in a 256-byte `Uint8Array` (up to 8 distinct character classes per table).
  */
-export const enum CharClass {
+export enum CharClass {
   None = 0,
   /** Horizontal whitespace: space (`0x20`) and horizontal tab (`0x09`). */
   Whitespace = 1 << 0,
@@ -241,7 +241,7 @@ export interface IByteScanner extends IBaseScanner {
 /**
  * Result status of feeding a byte into {@link IUtf8DecoderState}.
  */
-export const enum Utf8DecodeStatus {
+export enum Utf8DecodeStatus {
   /** Valid Unicode code point completed (`state.codePoint` is ready). */
   Accept = 0,
   /** Multi-byte UTF-8 sequence in progress; more continuation bytes required. */

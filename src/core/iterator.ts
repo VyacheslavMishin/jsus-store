@@ -2,7 +2,7 @@
  * Capability level of an iterator.
  * Used at runtime by pipelines to select the fastest monomorphic execution strategy.
  */
-export const enum IteratorKind {
+export enum IteratorKind {
   Forward = 1,
   Bidirectional = 2,
   RandomAccess = 3
