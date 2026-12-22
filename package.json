@@ -1,7 +1,8 @@
 {
   "name": "jsus-store",
-  "version": "0.1.0",
-  "description": "Everything you may not need: zero-allocation containers, lazy evaluation pipelines, algorithms, data structures for JS/TS and etc",
+  "version": "1.0.0",
+  "description": "Zero-allocation standard library of data structures, lazy evaluation pipelines, async primitives, and ReDoS-free parsers for TypeScript & JavaScript",
+  "author": "Vyacheslav Mishin",
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -225,16 +226,13 @@
       "require": "./dist/parsing/index.cjs"
     }
   },
-  "typesVersions": {
-    "*": {}
-  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com"
+    "url": "git+https://github.com/VyacheslavMishin/jsus-store.git"
   },
-  "homepage": "https://github.io",
+  "homepage": "https://vyacheslavmishin.github.io/jsus-store",
   "bugs": {
-    "url": "https://github.com"
+    "url": "https://github.com/VyacheslavMishin/jsus-store/issues"
   },
   "scripts": {
     "build": "vite build",
