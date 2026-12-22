@@ -15,6 +15,10 @@ const DEFAULT_MAX_POOL_SIZE = 64;
  * Monomorphic pooled record representing a single active deduplicated flight.
  * All fields are initialized deterministically in the constructor for a single V8 Hidden Class
  * and cleared upon return to `freeList` to prevent GC retention.
+ *
+ * Ownership token: a flight's own `promise` identifies it. Async callbacks (late producer
+ * settlement, caller abort) compare `entry.promise` with the promise they were issued for and
+ * become no-ops once the entry has been released and recycled for another flight.
  */
 class FlightEntry<K, V> {
   public key: K | undefined;
@@ -22,7 +26,6 @@ class FlightEntry<K, V> {
   public controller: AbortController | undefined;
   public waiters: number;
   public forgotten: boolean;
-  public settled: boolean;
 
   constructor() {
     this.key = undefined;
@@ -30,7 +33,6 @@ class FlightEntry<K, V> {
     this.controller = undefined;
     this.waiters = 0;
     this.forgotten = false;
-    this.settled = false;
   }
 
   public reset(): void {
@@ -39,7 +41,6 @@ class FlightEntry<K, V> {
     this.controller = undefined;
     this.waiters = 0;
     this.forgotten = false;
-    this.settled = false;
   }
 }
 
@@ -122,6 +123,18 @@ export class Singleflight<K, V> implements ISingleflight<K, V> {
     }
   }
 
+  /**
+   * Ends a flight exactly once: unregisters its key (unless already detached via `forget`/`clear`)
+   * and returns the entry to the pool. `reset()` clears `promise`, which invalidates every
+   * callback still holding the old flight promise as its ownership token.
+   */
+  private _finishFlight(entry: FlightEntry<K, V>, key: K): void {
+    if (!entry.forgotten) {
+      this._flights.delete(key);
+    }
+    this._releaseEntry(entry);
+  }
+
   private _execute(
     key: K,
     fn: SingleflightFn<V>,
@@ -157,38 +170,31 @@ export class Singleflight<K, V> implements ISingleflight<K, V> {
       entry.controller = controller;
       entry.waiters = 1;
       entry.forgotten = false;
-      entry.settled = false;
 
       this._flights.set(key, entry);
 
       const currentEntry = entry;
-      const cleanupFlight = (): void => {
-        if (currentEntry.settled) {
-          return;
-        }
-        currentEntry.settled = true;
-        if (!currentEntry.forgotten) {
-          currentEntry.forgotten = true;
-          this._flights.delete(key);
-        }
-        this._releaseEntry(currentEntry);
-      };
 
       let rawPromise: Promise<V>;
       try {
         rawPromise = Promise.resolve(fn(controller.signal));
       } catch (syncError) {
-        cleanupFlight();
+        // No caller or callback has observed this entry yet: release it directly.
+        this._finishFlight(currentEntry, key);
         return Promise.reject(syncError);
       }
 
-      const flightPromise = rawPromise.then(
+      const flightPromise: Promise<V> = rawPromise.then(
         (value) => {
-          cleanupFlight();
+          if (currentEntry.promise === flightPromise) {
+            this._finishFlight(currentEntry, key);
+          }
           return value;
         },
         (reason: unknown) => {
-          cleanupFlight();
+          if (currentEntry.promise === flightPromise) {
+            this._finishFlight(currentEntry, key);
+          }
           throw reason;
         },
       );
@@ -217,16 +223,11 @@ export class Singleflight<K, V> implements ISingleflight<K, V> {
         }
         callerDone = true;
 
-        if (!activeEntry.settled) {
+        if (activeEntry.promise === basePromise) {
           activeEntry.waiters = (activeEntry.waiters - 1) | 0;
           if (activeEntry.waiters <= 0) {
             const ctrl = activeEntry.controller;
-            if (!activeEntry.forgotten) {
-              activeEntry.forgotten = true;
-              this._flights.delete(key);
-            }
-            activeEntry.settled = true;
-            this._releaseEntry(activeEntry);
+            this._finishFlight(activeEntry, key);
             ctrl?.abort(getAbortReason(signal));
           }
         }

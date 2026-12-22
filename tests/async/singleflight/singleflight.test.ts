@@ -278,4 +278,106 @@ describe('Singleflight & createSingleflight', () => {
       expect(sf.size).toBe(0);
     });
   });
+
+  describe('Late settlement of abandoned flights after FlightEntry recycling', () => {
+    // Scenario: the sole waiter aborts, but the producer ignores its signal and keeps running.
+    // The pooled entry is recycled for another key before the abandoned producer settles.
+    const abandonFlight = (sf: Singleflight<string, string>) => {
+      const gate = createDeferred<string>();
+      const ac = new AbortController();
+      const p = sf.do('A', () => gate.promise, { signal: ac.signal });
+      ac.abort();
+      return { gate, p };
+    };
+
+    it('late resolution does not reset the entry now owned by another key', async () => {
+      const sf = new Singleflight<string, string>();
+      const a = abandonFlight(sf);
+      await expect(a.p).rejects.toBeDefined();
+
+      const gateB = createDeferred<string>();
+      const producerB = vi.fn(() => gateB.promise);
+      const b1 = sf.do('B', producerB);
+
+      a.gate.resolve('late-a');
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(sf.has('B')).toBe(true);
+      const b2 = sf.do('B', producerB);
+      expect(producerB).toHaveBeenCalledTimes(1);
+
+      gateB.resolve('b');
+      await expect(b1).resolves.toBe('b');
+      await expect(b2).resolves.toBe('b');
+      expect(sf.size).toBe(0);
+    });
+
+    it('late rejection does not break a signal-bearing joiner of the recycled flight', async () => {
+      const sf = new Singleflight<string, string>();
+      const a = abandonFlight(sf);
+      await expect(a.p).rejects.toBeDefined();
+
+      const gateB = createDeferred<string>();
+      const b1 = sf.do('B', () => gateB.promise);
+
+      a.gate.reject(new Error('late-a'));
+      await Promise.resolve();
+      await Promise.resolve();
+
+      const joiner = sf.doWithStats('B', () => 'unused', { signal: new AbortController().signal });
+      gateB.resolve('b');
+      await expect(b1).resolves.toBe('b');
+      await expect(joiner).resolves.toEqual({ value: 'b', shared: true });
+    });
+
+    it('late settlement does not evict a newer flight registered under the same key', async () => {
+      const sf = new Singleflight<string, string>();
+      const a = abandonFlight(sf);
+      await expect(a.p).rejects.toBeDefined();
+
+      const gateA2 = createDeferred<string>();
+      const producerA2 = vi.fn(() => gateA2.promise);
+      const first = sf.do('A', producerA2);
+
+      a.gate.resolve('stale');
+      await Promise.resolve();
+      await Promise.resolve();
+
+      const second = sf.do('A', producerA2);
+      expect(producerA2).toHaveBeenCalledTimes(1);
+      gateA2.resolve('fresh');
+      await expect(first).resolves.toBe('fresh');
+      await expect(second).resolves.toBe('fresh');
+    });
+
+    it('does not double-release a slot, so later concurrent flights never share an entry', async () => {
+      const sf = new Singleflight<string, string>();
+      const a = abandonFlight(sf);
+      await expect(a.p).rejects.toBeDefined();
+
+      const gateB = createDeferred<string>();
+      const b = sf.do('B', () => gateB.promise);
+      a.gate.resolve('late-a');
+      await Promise.resolve();
+      await Promise.resolve();
+      gateB.resolve('b');
+      await expect(b).resolves.toBe('b');
+
+      const gateC = createDeferred<string>();
+      const gateD = createDeferred<string>();
+      const c = sf.do('C', () => gateC.promise);
+      const d = sf.do('D', () => gateD.promise);
+      expect(sf.size).toBe(2);
+
+      gateC.resolve('c');
+      await expect(c).resolves.toBe('c');
+      expect(sf.has('D')).toBe(true);
+      const d2 = sf.do('D', () => 'duplicate');
+      gateD.resolve('d');
+      await expect(d).resolves.toBe('d');
+      await expect(d2).resolves.toBe('d');
+      expect(sf.size).toBe(0);
+    });
+  });
 });
