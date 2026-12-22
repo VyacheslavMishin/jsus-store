@@ -198,7 +198,7 @@ export interface IStdErrorConstructor {
    * @template TCode Fallback or override error code type.
    * @template TContext Structured diagnostic metadata type.
    */
-  from<TCode extends string = DefaultStdErrorCode, TContext = undefined>(
+  from<TCode extends string = string, TContext = undefined>(
     error: unknown,
     options?: IStdErrorFromOptions<TCode, TContext>
   ): IStdError<TCode, TContext>;

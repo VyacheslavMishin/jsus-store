@@ -209,10 +209,12 @@ export class StdError<
   /**
    * Idempotently normalizes an arbitrary thrown value into a {@link StdError}.
    *
-   * @template TCode Fallback or override error code type.
+   * @template TCode Fallback or override error code type. Defaults to `string`: an existing
+   *   `StdError` (or a record with a `code` field) keeps its own code unless `overrideCode` is set,
+   *   so without an explicit type argument the resulting code is not known statically.
    * @template TContext Structured diagnostic metadata type.
    */
-  public static from<TCode extends string = DefaultStdErrorCode, TContext = undefined>(
+  public static from<TCode extends string = string, TContext = undefined>(
     error: unknown,
     options?: IStdErrorFromOptions<TCode, TContext>
   ): StdError<TCode, TContext> {
