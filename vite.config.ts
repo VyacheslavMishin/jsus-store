@@ -1,6 +1,56 @@
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
+
+const SRC_DIR = resolve(__dirname, 'src');
+const DIST_DIR = resolve(__dirname, 'dist');
+const RELATIVE_SPECIFIER = /(\bfrom\s*|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]*)\2/g;
+
+/**
+ * Declaration files are emitted with the extensionless specifiers of the sources (`./interfaces`).
+ * Bundlers accept them, but `moduleResolution: node16 | nodenext` follows Node's ESM rules and
+ * requires full paths; under `skipLibCheck` every unresolved import silently degrades to `any`.
+ * Rewrites each relative specifier to the file it points at: `./x` -> `./x.js` or `./x/index.js`.
+ */
+function addDeclarationExtensions(filePath: string, content: string): string {
+  const srcDir = join(SRC_DIR, relative(DIST_DIR, dirname(filePath)));
+  return content.replace(RELATIVE_SPECIFIER, (match, prefix: string, quote: string, spec: string) => {
+    if (/\.(?:[cm]?js|json)$/.test(spec)) {
+      return match;
+    }
+    const target = resolve(srcDir, spec);
+    if (existsSync(`${target}.ts`)) {
+      return `${prefix}${quote}${spec}.js${quote}`;
+    }
+    if (existsSync(join(target, 'index.ts'))) {
+      return `${prefix}${quote}${spec.replace(/\/$/, '')}/index.js${quote}`;
+    }
+    throw new Error(`Cannot resolve "${spec}" from ${relative(DIST_DIR, filePath)}`);
+  });
+}
+
+const JS_RELATIVE_SPECIFIER = /(\bfrom\s*|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]*)\.js\2/g;
+
+/**
+ * The package is `"type": "module"`, so every `.d.ts` is read as ESM. A CommonJS consumer under
+ * `moduleResolution: node16` resolving the `require` condition therefore gets ESM typings (TS1479).
+ * Emits a `.d.cts` twin next to each declaration, with relative specifiers pointing at `.cjs`
+ * so that CommonJS typings only ever reference CommonJS typings.
+ */
+function emitCommonJsDeclarations(emittedFiles: Map<string, string>): void {
+  for (const filePath of emittedFiles.keys()) {
+    if (!filePath.endsWith('.d.ts')) {
+      continue;
+    }
+    const esmDeclaration = readFileSync(filePath, 'utf8');
+    const cjsDeclaration = esmDeclaration.replace(
+      JS_RELATIVE_SPECIFIER,
+      (_match, prefix: string, quote: string, spec: string) => `${prefix}${quote}${spec}.cjs${quote}`
+    );
+    writeFileSync(filePath.replace(/\.d\.ts$/, '.d.cts'), cjsDeclaration);
+  }
+}
 
 export default defineConfig({
   build: {
@@ -68,7 +118,10 @@ export default defineConfig({
     dts({
       include: ['src'],
       insertTypesEntry: true,
-      rollupTypes: false
+      rollupTypes: false,
+      beforeWriteFile: (filePath, content) =>
+        filePath.endsWith('.d.ts') ? { filePath, content: addDeclarationExtensions(filePath, content) } : undefined,
+      afterBuild: emitCommonJsDeclarations
     })
   ]
 });

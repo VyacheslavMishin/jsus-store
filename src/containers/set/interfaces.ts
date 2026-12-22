@@ -1,4 +1,5 @@
-import type {IBidirectionalIterator, IExtendable, IForwardIterator, ILazyPipeline} from "../../../src";
+import type { IBidirectionalIterator, IExtendable, IForwardIterator } from '../../core';
+import type { ILazyPipeline } from '../../pipeline';
 
 
 /**

@@ -1,5 +1,5 @@
-import type {IBidirectionalIterator, ICollectionNode, IteratorStep} from "../../../src";
-import {IteratorKind} from "../../../src";
+import { IteratorKind } from '../../core';
+import type { IBidirectionalIterator, ICollectionNode, IteratorStep } from '../../core';
 
 
 /**

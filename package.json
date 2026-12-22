@@ -16,214 +16,424 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./core": {
-      "types": "./dist/core/index.d.ts",
-      "import": "./dist/core/index.js",
-      "require": "./dist/core/index.cjs"
+      "import": {
+        "types": "./dist/core/index.d.ts",
+        "default": "./dist/core/index.js"
+      },
+      "require": {
+        "types": "./dist/core/index.d.cts",
+        "default": "./dist/core/index.cjs"
+      }
     },
     "./pipeline": {
-      "types": "./dist/pipeline/index.d.ts",
-      "import": "./dist/pipeline/index.js",
-      "require": "./dist/pipeline/index.cjs"
+      "import": {
+        "types": "./dist/pipeline/index.d.ts",
+        "default": "./dist/pipeline/index.js"
+      },
+      "require": {
+        "types": "./dist/pipeline/index.d.cts",
+        "default": "./dist/pipeline/index.cjs"
+      }
     },
     "./array": {
-      "types": "./dist/containers/array/index.d.ts",
-      "import": "./dist/containers/array/index.js",
-      "require": "./dist/containers/array/index.cjs"
+      "import": {
+        "types": "./dist/containers/array/index.d.ts",
+        "default": "./dist/containers/array/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/array/index.d.cts",
+        "default": "./dist/containers/array/index.cjs"
+      }
     },
     "./ring-queue": {
-      "types": "./dist/containers/ring-queue/index.d.ts",
-      "import": "./dist/containers/ring-queue/index.js",
-      "require": "./dist/containers/ring-queue/index.cjs"
+      "import": {
+        "types": "./dist/containers/ring-queue/index.d.ts",
+        "default": "./dist/containers/ring-queue/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/ring-queue/index.d.cts",
+        "default": "./dist/containers/ring-queue/index.cjs"
+      }
     },
     "./string": {
-      "types": "./dist/containers/string/index.d.ts",
-      "import": "./dist/containers/string/index.js",
-      "require": "./dist/containers/string/index.cjs"
+      "import": {
+        "types": "./dist/containers/string/index.d.ts",
+        "default": "./dist/containers/string/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/string/index.d.cts",
+        "default": "./dist/containers/string/index.cjs"
+      }
     },
     "./map": {
-      "types": "./dist/containers/map/index.d.ts",
-      "import": "./dist/containers/map/index.js",
-      "require": "./dist/containers/map/index.cjs"
+      "import": {
+        "types": "./dist/containers/map/index.d.ts",
+        "default": "./dist/containers/map/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/map/index.d.cts",
+        "default": "./dist/containers/map/index.cjs"
+      }
     },
     "./set": {
-      "types": "./dist/containers/set/index.d.ts",
-      "import": "./dist/containers/set/index.js",
-      "require": "./dist/containers/set/index.cjs"
+      "import": {
+        "types": "./dist/containers/set/index.d.ts",
+        "default": "./dist/containers/set/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/set/index.d.cts",
+        "default": "./dist/containers/set/index.cjs"
+      }
     },
     "./cache": {
-      "types": "./dist/containers/cache/index.d.ts",
-      "import": "./dist/containers/cache/index.js",
-      "require": "./dist/containers/cache/index.cjs"
+      "import": {
+        "types": "./dist/containers/cache/index.d.ts",
+        "default": "./dist/containers/cache/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/cache/index.d.cts",
+        "default": "./dist/containers/cache/index.cjs"
+      }
     },
     "./lfu-cache": {
-      "types": "./dist/containers/cache/lfu-cache/index.d.ts",
-      "import": "./dist/containers/cache/lfu-cache/index.js",
-      "require": "./dist/containers/cache/lfu-cache/index.cjs"
+      "import": {
+        "types": "./dist/containers/cache/lfu-cache/index.d.ts",
+        "default": "./dist/containers/cache/lfu-cache/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/cache/lfu-cache/index.d.cts",
+        "default": "./dist/containers/cache/lfu-cache/index.cjs"
+      }
     },
     "./two-q-cache": {
-      "types": "./dist/containers/cache/two-q-cache/index.d.ts",
-      "import": "./dist/containers/cache/two-q-cache/index.js",
-      "require": "./dist/containers/cache/two-q-cache/index.cjs"
+      "import": {
+        "types": "./dist/containers/cache/two-q-cache/index.d.ts",
+        "default": "./dist/containers/cache/two-q-cache/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/cache/two-q-cache/index.d.cts",
+        "default": "./dist/containers/cache/two-q-cache/index.cjs"
+      }
     },
     "./slru-cache": {
-      "types": "./dist/containers/cache/slru-cache/index.d.ts",
-      "import": "./dist/containers/cache/slru-cache/index.js",
-      "require": "./dist/containers/cache/slru-cache/index.cjs"
+      "import": {
+        "types": "./dist/containers/cache/slru-cache/index.d.ts",
+        "default": "./dist/containers/cache/slru-cache/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/cache/slru-cache/index.d.cts",
+        "default": "./dist/containers/cache/slru-cache/index.cjs"
+      }
     },
     "./ttl-cache": {
-      "types": "./dist/containers/cache/ttl-cache/index.d.ts",
-      "import": "./dist/containers/cache/ttl-cache/index.js",
-      "require": "./dist/containers/cache/ttl-cache/index.cjs"
+      "import": {
+        "types": "./dist/containers/cache/ttl-cache/index.d.ts",
+        "default": "./dist/containers/cache/ttl-cache/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/cache/ttl-cache/index.d.cts",
+        "default": "./dist/containers/cache/ttl-cache/index.cjs"
+      }
     },
     "./red-black-tree-map": {
-      "types": "./dist/containers/sorted/red-black-tree-map/index.d.ts",
-      "import": "./dist/containers/sorted/red-black-tree-map/index.js",
-      "require": "./dist/containers/sorted/red-black-tree-map/index.cjs"
+      "import": {
+        "types": "./dist/containers/sorted/red-black-tree-map/index.d.ts",
+        "default": "./dist/containers/sorted/red-black-tree-map/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/sorted/red-black-tree-map/index.d.cts",
+        "default": "./dist/containers/sorted/red-black-tree-map/index.cjs"
+      }
     },
     "./btree-map": {
-      "types": "./dist/containers/sorted/btree-map/index.d.ts",
-      "import": "./dist/containers/sorted/btree-map/index.js",
-      "require": "./dist/containers/sorted/btree-map/index.cjs"
+      "import": {
+        "types": "./dist/containers/sorted/btree-map/index.d.ts",
+        "default": "./dist/containers/sorted/btree-map/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/sorted/btree-map/index.d.cts",
+        "default": "./dist/containers/sorted/btree-map/index.cjs"
+      }
     },
     "./bi-map": {
-      "types": "./dist/containers/bi-map/index.d.ts",
-      "import": "./dist/containers/bi-map/index.js",
-      "require": "./dist/containers/bi-map/index.cjs"
+      "import": {
+        "types": "./dist/containers/bi-map/index.d.ts",
+        "default": "./dist/containers/bi-map/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/bi-map/index.d.cts",
+        "default": "./dist/containers/bi-map/index.cjs"
+      }
     },
     "./multi-map": {
-      "types": "./dist/containers/multi-map/index.d.ts",
-      "import": "./dist/containers/multi-map/index.js",
-      "require": "./dist/containers/multi-map/index.cjs"
+      "import": {
+        "types": "./dist/containers/multi-map/index.d.ts",
+        "default": "./dist/containers/multi-map/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/multi-map/index.d.cts",
+        "default": "./dist/containers/multi-map/index.cjs"
+      }
     },
     "./bit-set": {
-      "types": "./dist/containers/bit-set/index.d.ts",
-      "import": "./dist/containers/bit-set/index.js",
-      "require": "./dist/containers/bit-set/index.cjs"
+      "import": {
+        "types": "./dist/containers/bit-set/index.d.ts",
+        "default": "./dist/containers/bit-set/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/bit-set/index.d.cts",
+        "default": "./dist/containers/bit-set/index.cjs"
+      }
     },
     "./disjoint-set": {
-      "types": "./dist/containers/disjoint-set/index.d.ts",
-      "import": "./dist/containers/disjoint-set/index.js",
-      "require": "./dist/containers/disjoint-set/index.cjs"
+      "import": {
+        "types": "./dist/containers/disjoint-set/index.d.ts",
+        "default": "./dist/containers/disjoint-set/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/disjoint-set/index.d.cts",
+        "default": "./dist/containers/disjoint-set/index.cjs"
+      }
     },
     "./binary-heap": {
-      "types": "./dist/containers/heap/binary-heap/index.d.ts",
-      "import": "./dist/containers/heap/binary-heap/index.js",
-      "require": "./dist/containers/heap/binary-heap/index.cjs"
+      "import": {
+        "types": "./dist/containers/heap/binary-heap/index.d.ts",
+        "default": "./dist/containers/heap/binary-heap/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/heap/binary-heap/index.d.cts",
+        "default": "./dist/containers/heap/binary-heap/index.cjs"
+      }
     },
     "./quad-heap": {
-      "types": "./dist/containers/heap/quad-heap/index.d.ts",
-      "import": "./dist/containers/heap/quad-heap/index.js",
-      "require": "./dist/containers/heap/quad-heap/index.cjs"
+      "import": {
+        "types": "./dist/containers/heap/quad-heap/index.d.ts",
+        "default": "./dist/containers/heap/quad-heap/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/heap/quad-heap/index.d.cts",
+        "default": "./dist/containers/heap/quad-heap/index.cjs"
+      }
     },
     "./trie": {
-      "types": "./dist/containers/prefix/trie/index.d.ts",
-      "import": "./dist/containers/prefix/trie/index.js",
-      "require": "./dist/containers/prefix/trie/index.cjs"
+      "import": {
+        "types": "./dist/containers/prefix/trie/index.d.ts",
+        "default": "./dist/containers/prefix/trie/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/prefix/trie/index.d.cts",
+        "default": "./dist/containers/prefix/trie/index.cjs"
+      }
     },
     "./radix-tree": {
-      "types": "./dist/containers/prefix/radix-tree/index.d.ts",
-      "import": "./dist/containers/prefix/radix-tree/index.js",
-      "require": "./dist/containers/prefix/radix-tree/index.cjs"
+      "import": {
+        "types": "./dist/containers/prefix/radix-tree/index.d.ts",
+        "default": "./dist/containers/prefix/radix-tree/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/prefix/radix-tree/index.d.cts",
+        "default": "./dist/containers/prefix/radix-tree/index.cjs"
+      }
     },
     "./indexed-priority-queue": {
-      "types": "./dist/containers/indexed-priority-queue/index.d.ts",
-      "import": "./dist/containers/indexed-priority-queue/index.js",
-      "require": "./dist/containers/indexed-priority-queue/index.cjs"
+      "import": {
+        "types": "./dist/containers/indexed-priority-queue/index.d.ts",
+        "default": "./dist/containers/indexed-priority-queue/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/indexed-priority-queue/index.d.cts",
+        "default": "./dist/containers/indexed-priority-queue/index.cjs"
+      }
     },
     "./directed-graph": {
-      "types": "./dist/containers/graph/directed-graph/index.d.ts",
-      "import": "./dist/containers/graph/directed-graph/index.js",
-      "require": "./dist/containers/graph/directed-graph/index.cjs"
+      "import": {
+        "types": "./dist/containers/graph/directed-graph/index.d.ts",
+        "default": "./dist/containers/graph/directed-graph/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/graph/directed-graph/index.d.cts",
+        "default": "./dist/containers/graph/directed-graph/index.cjs"
+      }
     },
     "./graph": {
-      "types": "./dist/containers/graph/graph/index.d.ts",
-      "import": "./dist/containers/graph/graph/index.js",
-      "require": "./dist/containers/graph/graph/index.cjs"
+      "import": {
+        "types": "./dist/containers/graph/graph/index.d.ts",
+        "default": "./dist/containers/graph/graph/index.js"
+      },
+      "require": {
+        "types": "./dist/containers/graph/graph/index.d.cts",
+        "default": "./dist/containers/graph/graph/index.cjs"
+      }
     },
     "./binary-search": {
-      "types": "./dist/algorithms/binary-search/index.d.ts",
-      "import": "./dist/algorithms/binary-search/index.js",
-      "require": "./dist/algorithms/binary-search/index.cjs"
+      "import": {
+        "types": "./dist/algorithms/binary-search/index.d.ts",
+        "default": "./dist/algorithms/binary-search/index.js"
+      },
+      "require": {
+        "types": "./dist/algorithms/binary-search/index.d.cts",
+        "default": "./dist/algorithms/binary-search/index.cjs"
+      }
     },
     "./sorting": {
-      "types": "./dist/algorithms/sorting/index.d.ts",
-      "import": "./dist/algorithms/sorting/index.js",
-      "require": "./dist/algorithms/sorting/index.cjs"
+      "import": {
+        "types": "./dist/algorithms/sorting/index.d.ts",
+        "default": "./dist/algorithms/sorting/index.js"
+      },
+      "require": {
+        "types": "./dist/algorithms/sorting/index.d.cts",
+        "default": "./dist/algorithms/sorting/index.cjs"
+      }
     },
     "./graph-algorithms": {
-      "types": "./dist/algorithms/graph/index.d.ts",
-      "import": "./dist/algorithms/graph/index.js",
-      "require": "./dist/algorithms/graph/index.cjs"
+      "import": {
+        "types": "./dist/algorithms/graph/index.d.ts",
+        "default": "./dist/algorithms/graph/index.js"
+      },
+      "require": {
+        "types": "./dist/algorithms/graph/index.d.cts",
+        "default": "./dist/algorithms/graph/index.cjs"
+      }
     },
     "./combinators": {
-      "types": "./dist/combinators/index.d.ts",
-      "import": "./dist/combinators/index.js",
-      "require": "./dist/combinators/index.cjs"
+      "import": {
+        "types": "./dist/combinators/index.d.ts",
+        "default": "./dist/combinators/index.js"
+      },
+      "require": {
+        "types": "./dist/combinators/index.d.cts",
+        "default": "./dist/combinators/index.cjs"
+      }
     },
     "./undo-redo-history": {
-      "types": "./dist/behavioral/undo-redo-history/index.d.ts",
-      "import": "./dist/behavioral/undo-redo-history/index.js",
-      "require": "./dist/behavioral/undo-redo-history/index.cjs"
+      "import": {
+        "types": "./dist/behavioral/undo-redo-history/index.d.ts",
+        "default": "./dist/behavioral/undo-redo-history/index.js"
+      },
+      "require": {
+        "types": "./dist/behavioral/undo-redo-history/index.d.cts",
+        "default": "./dist/behavioral/undo-redo-history/index.cjs"
+      }
     },
     "./deferred": {
-      "types": "./dist/async/deferred/index.d.ts",
-      "import": "./dist/async/deferred/index.js",
-      "require": "./dist/async/deferred/index.cjs"
+      "import": {
+        "types": "./dist/async/deferred/index.d.ts",
+        "default": "./dist/async/deferred/index.js"
+      },
+      "require": {
+        "types": "./dist/async/deferred/index.d.cts",
+        "default": "./dist/async/deferred/index.cjs"
+      }
     },
     "./sleep": {
-      "types": "./dist/async/sleep/index.d.ts",
-      "import": "./dist/async/sleep/index.js",
-      "require": "./dist/async/sleep/index.cjs"
+      "import": {
+        "types": "./dist/async/sleep/index.d.ts",
+        "default": "./dist/async/sleep/index.js"
+      },
+      "require": {
+        "types": "./dist/async/sleep/index.d.cts",
+        "default": "./dist/async/sleep/index.cjs"
+      }
     },
     "./with-timeout": {
-      "types": "./dist/async/with-timeout/index.d.ts",
-      "import": "./dist/async/with-timeout/index.js",
-      "require": "./dist/async/with-timeout/index.cjs"
+      "import": {
+        "types": "./dist/async/with-timeout/index.d.ts",
+        "default": "./dist/async/with-timeout/index.js"
+      },
+      "require": {
+        "types": "./dist/async/with-timeout/index.d.cts",
+        "default": "./dist/async/with-timeout/index.cjs"
+      }
     },
     "./singleflight": {
-      "types": "./dist/async/singleflight/index.d.ts",
-      "import": "./dist/async/singleflight/index.js",
-      "require": "./dist/async/singleflight/index.cjs"
+      "import": {
+        "types": "./dist/async/singleflight/index.d.ts",
+        "default": "./dist/async/singleflight/index.js"
+      },
+      "require": {
+        "types": "./dist/async/singleflight/index.d.cts",
+        "default": "./dist/async/singleflight/index.cjs"
+      }
     },
     "./async-task-queue": {
-      "types": "./dist/async/task-queue/index.d.ts",
-      "import": "./dist/async/task-queue/index.js",
-      "require": "./dist/async/task-queue/index.cjs"
+      "import": {
+        "types": "./dist/async/task-queue/index.d.ts",
+        "default": "./dist/async/task-queue/index.js"
+      },
+      "require": {
+        "types": "./dist/async/task-queue/index.d.cts",
+        "default": "./dist/async/task-queue/index.cjs"
+      }
     },
     "./async-ring-channel": {
-      "types": "./dist/async/ring-channel/index.d.ts",
-      "import": "./dist/async/ring-channel/index.js",
-      "require": "./dist/async/ring-channel/index.cjs"
+      "import": {
+        "types": "./dist/async/ring-channel/index.d.ts",
+        "default": "./dist/async/ring-channel/index.js"
+      },
+      "require": {
+        "types": "./dist/async/ring-channel/index.d.cts",
+        "default": "./dist/async/ring-channel/index.cjs"
+      }
     },
     "./request-batcher": {
-      "types": "./dist/async/request-batcher/index.d.ts",
-      "import": "./dist/async/request-batcher/index.js",
-      "require": "./dist/async/request-batcher/index.cjs"
+      "import": {
+        "types": "./dist/async/request-batcher/index.d.ts",
+        "default": "./dist/async/request-batcher/index.js"
+      },
+      "require": {
+        "types": "./dist/async/request-batcher/index.d.cts",
+        "default": "./dist/async/request-batcher/index.cjs"
+      }
     },
     "./event-source": {
-      "types": "./dist/network/event-source/index.d.ts",
-      "import": "./dist/network/event-source/index.js",
-      "require": "./dist/network/event-source/index.cjs"
+      "import": {
+        "types": "./dist/network/event-source/index.d.ts",
+        "default": "./dist/network/event-source/index.js"
+      },
+      "require": {
+        "types": "./dist/network/event-source/index.d.cts",
+        "default": "./dist/network/event-source/index.cjs"
+      }
     },
     "./web-socket": {
-      "types": "./dist/network/web-socket/index.d.ts",
-      "import": "./dist/network/web-socket/index.js",
-      "require": "./dist/network/web-socket/index.cjs"
+      "import": {
+        "types": "./dist/network/web-socket/index.d.ts",
+        "default": "./dist/network/web-socket/index.js"
+      },
+      "require": {
+        "types": "./dist/network/web-socket/index.d.cts",
+        "default": "./dist/network/web-socket/index.cjs"
+      }
     },
     "./errors": {
-      "types": "./dist/errors/index.d.ts",
-      "import": "./dist/errors/index.js",
-      "require": "./dist/errors/index.cjs"
+      "import": {
+        "types": "./dist/errors/index.d.ts",
+        "default": "./dist/errors/index.js"
+      },
+      "require": {
+        "types": "./dist/errors/index.d.cts",
+        "default": "./dist/errors/index.cjs"
+      }
     },
     "./parsing": {
-      "types": "./dist/parsing/index.d.ts",
-      "import": "./dist/parsing/index.js",
-      "require": "./dist/parsing/index.cjs"
+      "import": {
+        "types": "./dist/parsing/index.d.ts",
+        "default": "./dist/parsing/index.js"
+      },
+      "require": {
+        "types": "./dist/parsing/index.d.cts",
+        "default": "./dist/parsing/index.cjs"
+      }
     }
   },
   "repository": {
