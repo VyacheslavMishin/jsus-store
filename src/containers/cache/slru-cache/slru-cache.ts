@@ -219,6 +219,11 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
   }
 
   set(key: K, value: V): this {
+    this.setEvict(key, value);
+    return this;
+  }
+
+  setEvict(key: K, value: V): K | undefined {
     const existing = this._map.get(key);
     if (existing !== undefined) {
       existing.value = value;
@@ -230,7 +235,7 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
       } else {
         this._promoteToProtected(existing);
       }
-      return this;
+      return undefined;
     }
 
     if (this._size < this._capacity) {
@@ -239,12 +244,13 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
       this._pushProbFront(node);
       this._probSize = (this._probSize + 1) | 0;
       this._size = (this._size + 1) | 0;
-      return this;
+      return undefined;
     }
 
     if (this._probSize > 0) {
       const victim = this._probTail!;
-      this._map.delete(victim.key);
+      const evictedKey = victim.key;
+      this._map.delete(evictedKey);
       victim.key = key;
       victim.value = value;
       this._map.set(key, victim);
@@ -252,12 +258,13 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
         this._unlinkProb(victim);
         this._pushProbFront(victim);
       }
-      return this;
+      return evictedKey;
     }
 
     // Fallback when probationary is empty (e.g. protectedRatio === 1): evict protected LRU in place.
     const victim = this._protTail!;
-    this._map.delete(victim.key);
+    const evictedKey = victim.key;
+    this._map.delete(evictedKey);
     this._unlinkProt(victim);
     this._protSize = (this._protSize - 1) | 0;
 
@@ -267,7 +274,38 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
     this._map.set(key, victim);
     this._pushProbFront(victim);
     this._probSize = (this._probSize + 1) | 0;
-    return this;
+    return evictedKey;
+  }
+
+  peekVictimKey(): K | undefined {
+    const node = this._probTail !== null ? this._probTail : this._protTail;
+    return node !== null ? node.key : undefined;
+  }
+
+  popVictimKey(): K | undefined {
+    if (this._probSize > 0) {
+      const victim = this._probTail!;
+      const key = victim.key;
+      this._map.delete(key);
+      this._unlinkProb(victim);
+      this._probSize = (this._probSize - 1) | 0;
+      this._size = (this._size - 1) | 0;
+      this._releaseNode(victim);
+      return key;
+    }
+
+    if (this._protSize > 0) {
+      const victim = this._protTail!;
+      const key = victim.key;
+      this._map.delete(key);
+      this._unlinkProt(victim);
+      this._protSize = (this._protSize - 1) | 0;
+      this._size = (this._size - 1) | 0;
+      this._releaseNode(victim);
+      return key;
+    }
+
+    return undefined;
   }
 
   delete(key: K): boolean {

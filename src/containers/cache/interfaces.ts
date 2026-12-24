@@ -152,6 +152,35 @@ export interface IBoundedCache<K, V> extends ICache<K, V> {
   resize(newCapacity: number): this;
 
   /**
+   * Returns the key of the entry that would be evicted next on a standard miss
+   * **without** mutating the cache (`0 B/op`), or `undefined` if empty.
+   *
+   * Note for `TwoQCache`: unlike `backKey`, this reflects the actual eviction victim
+   * (`A1in` tail when `inSize >= inCapacity` or `mainSize === 0`, otherwise `Am` LRU tail).
+   */
+  peekVictimKey(): K | undefined;
+
+  /**
+   * Removes and returns the key of the next eviction victim according to the cache policy
+   * (`0 B/op`, recycling released node/bucket shells into the internal pool),
+   * or `undefined` if empty.
+   *
+   * Note for `TwoQCache`: when evicting from `A1in` with `outCapacity > 0`,
+   * the evicted key is moved into the non-resident ghost queue `A1out`.
+   */
+  popVictimKey(): K | undefined;
+
+  /**
+   * Inserts or updates `key` with `value` using the exact same eviction policy and
+   * in-place node reuse as `set()`, returning the evicted resident key if an eviction
+   * occurred, or `undefined` otherwise.
+   *
+   * Note for `TwoQCache`: accounts for ghost hits in `A1out` and always returns the
+   * evicted resident key (never a discarded ghost key from `A1out`).
+   */
+  setEvict(key: K, value: V): K | undefined;
+
+  /**
    * Creates an independent structural copy of this cache preserving `capacity`
    * and entries without sharing internal pooled shells.
    */

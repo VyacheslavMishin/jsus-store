@@ -143,19 +143,25 @@ export class LRUCache<K, V> implements ILRUCache<K, V>, ICacheListView<K, V> {
   }
 
   set(key: K, value: V): this {
+    this.setEvict(key, value);
+    return this;
+  }
+
+  setEvict(key: K, value: V): K | undefined {
     const existing = this._map.get(key);
     if (existing !== undefined) {
       existing.value = value;
       if (existing !== this._head) {
         this._moveNodeToFront(existing);
       }
-      return this;
+      return undefined;
     }
 
     if (this._size === this._capacity) {
       // Zero-allocation in-place eviction of the LRU (`tail`) node
       const victim = this._tail!;
-      this._map.delete(victim.key);
+      const evictedKey = victim.key;
+      this._map.delete(evictedKey);
       victim.key = key;
       victim.value = value;
       this._map.set(key, victim);
@@ -163,14 +169,33 @@ export class LRUCache<K, V> implements ILRUCache<K, V>, ICacheListView<K, V> {
       if (victim !== this._head) {
         this._moveNodeToFront(victim);
       }
-      return this;
+      return evictedKey;
     }
 
     const node = this._acquireNode(key, value);
     this._map.set(key, node);
     this._attachToFront(node);
     this._size = (this._size + 1) | 0;
-    return this;
+    return undefined;
+  }
+
+  peekVictimKey(): K | undefined {
+    const tail = this._tail;
+    return tail !== null ? tail.key : undefined;
+  }
+
+  popVictimKey(): K | undefined {
+    const victim = this._tail;
+    if (victim === null) {
+      return undefined;
+    }
+
+    const key = victim.key;
+    this._map.delete(key);
+    this._detachNode(victim);
+    this._releaseNode(victim);
+    this._size = (this._size - 1) | 0;
+    return key;
   }
 
   delete(key: K): boolean {

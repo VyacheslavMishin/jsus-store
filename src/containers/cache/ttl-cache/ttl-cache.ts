@@ -242,6 +242,28 @@ export class TTLCache<K, V> implements ITTLCache<K, V>, ITTLCacheView<K, V> {
     return this._size === 0 ? undefined : (this._keys[0] as K);
   }
 
+  peekEarliestExpiresAt(): number | undefined {
+    return this._size === 0 ? undefined : this._expiresAt[0];
+  }
+
+  popExpiredKey(): K | undefined {
+    if (this._size === 0 || this._expiresAt[0] > this._now()) {
+      return undefined;
+    }
+    const key = this._keys[0] as K;
+    this._popRoot();
+    return key;
+  }
+
+  popEarliestKey(): K | undefined {
+    if (this._size === 0) {
+      return undefined;
+    }
+    const key = this._keys[0] as K;
+    this._popRoot();
+    return key;
+  }
+
   set(key: K, value: V, ttl?: number): this {
     let effectiveTtl: number;
     if (ttl === undefined) {

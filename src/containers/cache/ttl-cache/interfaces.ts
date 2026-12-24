@@ -124,6 +124,24 @@ export interface ITTLCache<K, V> extends ICache<K, V> {
   earliestKey(): K | undefined;
 
   /**
+   * Returns the raw expiration timestamp of the heap root in O(1) time
+   * **without** pruning expired entries or mutating heap state, or `undefined` if empty.
+   */
+  peekEarliestExpiresAt(): number | undefined;
+
+  /**
+   * Removes and returns the key of the heap root if it is already expired
+   * (`now() >= expiresAt`), or `undefined` if empty or still alive (`O(log4 N)`, `0 B/op`).
+   */
+  popExpiredKey(): K | undefined;
+
+  /**
+   * Unconditionally removes and returns the key of the heap root regardless of
+   * expiration (`O(log4 N)`, `0 B/op`), or `undefined` if empty.
+   */
+  popEarliestKey(): K | undefined;
+
+  /**
    * Removes all expired entries from the cache and returns the number of entries removed.
    */
   prune(): number;

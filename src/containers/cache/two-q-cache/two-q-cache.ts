@@ -251,6 +251,11 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
   }
 
   set(key: K, value: V): this {
+    this.setEvict(key, value);
+    return this;
+  }
+
+  setEvict(key: K, value: V): K | undefined {
     const existing = this._map.get(key);
     if (existing !== undefined) {
       const queue = existing.queue;
@@ -260,12 +265,12 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
           this._unlinkMain(existing);
           this._pushMainFront(existing);
         }
-        return this;
+        return undefined;
       }
 
       if (queue === TwoQSegment.A1in) {
         existing.value = value;
-        return this;
+        return undefined;
       }
 
       // Ghost hit in A1out -> promote directly to Am MRU head.
@@ -273,10 +278,13 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
       this._ghostSize = (this._ghostSize - 1) | 0;
       existing.value = value;
 
+      let evictedKey: K | undefined;
       if (this._size === this._capacity) {
         if (this._inSize > this._inCapacity || this._mainSize === 0) {
+          evictedKey = this._inTail!.key;
           this._evictInToOut();
         } else {
+          evictedKey = this._mainTail!.key;
           this._evictMain();
         }
       }
@@ -285,7 +293,7 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
       this._pushMainFront(existing);
       this._mainSize = (this._mainSize + 1) | 0;
       this._size = (this._size + 1) | 0;
-      return this;
+      return evictedKey;
     }
 
     if (this._size < this._capacity) {
@@ -294,14 +302,15 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
       this._pushInFront(node);
       this._inSize = (this._inSize + 1) | 0;
       this._size = (this._size + 1) | 0;
-      return this;
+      return undefined;
     }
 
     // Full cache miss: reclaim one slot and insert new entry into A1in.
     if (this._inSize >= this._inCapacity && this._inSize > 0) {
       const victim = this._inTail!;
+      const evictedKey = victim.key;
       if (this._outCapacity === 0) {
-        this._map.delete(victim.key);
+        this._map.delete(evictedKey);
         victim.key = key;
         victim.value = value;
         this._map.set(key, victim);
@@ -309,7 +318,7 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
           this._unlinkIn(victim);
           this._pushInFront(victim);
         }
-        return this;
+        return evictedKey;
       }
 
       this._unlinkIn(victim);
@@ -333,12 +342,13 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
 
       this._map.set(key, newNode);
       this._pushInFront(newNode);
-      return this;
+      return evictedKey;
     }
 
     // A1in is below quota while Am holds excess capacity: reuse Am LRU tail in place.
     const victim = this._mainTail!;
-    this._map.delete(victim.key);
+    const evictedKey = victim.key;
+    this._map.delete(evictedKey);
     this._unlinkMain(victim);
     this._mainSize = (this._mainSize - 1) | 0;
 
@@ -348,7 +358,31 @@ export class TwoQCache<K, V> implements ITwoQCache<K, V>, ITwoQCacheView<K, V> {
     this._map.set(key, victim);
     this._pushInFront(victim);
     this._inSize = (this._inSize + 1) | 0;
-    return this;
+    return evictedKey;
+  }
+
+  peekVictimKey(): K | undefined {
+    if (this._size === 0) {
+      return undefined;
+    }
+    if ((this._inSize >= this._inCapacity && this._inSize > 0) || this._mainSize === 0) {
+      return this._inTail!.key;
+    }
+    return this._mainTail!.key;
+  }
+
+  popVictimKey(): K | undefined {
+    if (this._size === 0) {
+      return undefined;
+    }
+    if ((this._inSize >= this._inCapacity && this._inSize > 0) || this._mainSize === 0) {
+      const key = this._inTail!.key;
+      this._evictInToOut();
+      return key;
+    }
+    const key = this._mainTail!.key;
+    this._evictMain();
+    return key;
   }
 
   delete(key: K): boolean {

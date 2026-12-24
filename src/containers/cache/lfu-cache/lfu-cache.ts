@@ -190,17 +190,23 @@ export class LFUCache<K, V> implements ILFUCache<K, V>, ILFUCacheView<K, V> {
   }
 
   set(key: K, value: V): this {
+    this.setEvict(key, value);
+    return this;
+  }
+
+  setEvict(key: K, value: V): K | undefined {
     const existing = this._map.get(key);
     if (existing !== undefined) {
       existing.value = value;
       this._touchNode(existing);
-      return this;
+      return undefined;
     }
 
     if (this._size === this._capacity) {
       const minBucket = this._backBucket!;
       const victim = minBucket.tail!;
-      this._map.delete(victim.key);
+      const evictedKey = victim.key;
+      this._map.delete(evictedKey);
       victim.key = key;
       victim.value = value;
       this._map.set(key, victim);
@@ -219,7 +225,7 @@ export class LFUCache<K, V> implements ILFUCache<K, V>, ILFUCacheView<K, V> {
         this._pushNodeFront(freqOneBucket, victim);
       }
 
-      return this;
+      return evictedKey;
     }
 
     const node = this._acquireNode(key, value);
@@ -235,7 +241,31 @@ export class LFUCache<K, V> implements ILFUCache<K, V>, ILFUCacheView<K, V> {
       this._pushNodeFront(freqOneBucket, node);
     }
 
-    return this;
+    return undefined;
+  }
+
+  peekVictimKey(): K | undefined {
+    const backBucket = this._backBucket;
+    return backBucket !== null ? backBucket.tail!.key : undefined;
+  }
+
+  popVictimKey(): K | undefined {
+    const minBucket = this._backBucket;
+    if (minBucket === null) {
+      return undefined;
+    }
+
+    const victim = minBucket.tail!;
+    const key = victim.key;
+    this._map.delete(key);
+    this._unlinkNodeFromBucket(minBucket, victim);
+    if (minBucket.head === null) {
+      this._unlinkBucket(minBucket);
+      this._releaseBucket(minBucket);
+    }
+    this._releaseNode(victim);
+    this._size = (this._size - 1) | 0;
+    return key;
   }
 
   delete(key: K): boolean {
