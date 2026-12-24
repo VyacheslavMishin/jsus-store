@@ -1,6 +1,6 @@
 {
   "name": "jsus-store",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-allocation standard library of data structures, lazy evaluation pipelines, async primitives, and ReDoS-free parsers for TypeScript & JavaScript",
   "author": "Vyacheslav Mishin",
   "type": "module",
