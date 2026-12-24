@@ -786,7 +786,7 @@ export class SLRUCache<K, V> implements ISLRUCache<K, V>, ISLRUCacheView<K, V> {
       protectedRatio > 1
     ) {
       throw new StdError<'ERR_INVALID_ARGUMENT', { readonly protectedRatio: number }>(
-        `SLRUCache protectedRatio must be a finite number in, received: ${String(protectedRatio)}`,
+        `SLRUCache protectedRatio must be a finite number in [0, 1], received: ${String(protectedRatio)}`,
         {
           code: 'ERR_INVALID_ARGUMENT',
           context: { protectedRatio },

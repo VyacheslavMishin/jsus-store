@@ -13,7 +13,8 @@ import {
 } from './iterators';
 import type { ICacheListView } from './iterators';
 
-const MAX_CAPACITY = 1 << 30;
+const MAX_CAPACITY = 0x3fffffff;
+const MRU_CACHE_BRAND: unique symbol = /*#__PURE__*/ Symbol.for('jsus-store.MRUCache');
 
 function validateCapacity(capacity: number): number {
   if ((capacity | 0) !== capacity || capacity < 1 || capacity > MAX_CAPACITY) {
@@ -58,6 +59,18 @@ export class MRUCache<K, V> implements IMRUCache<K, V>, ICacheListView<K, V> {
     if (entries !== undefined) {
       this.extend(entries);
     }
+  }
+
+  /**
+   * Cross-realm type guard verifying whether `value` is an `MRUCache` instance
+   * without `instanceof` or `in` for clean tree-shaking.
+   */
+  static isMRUCache(value: unknown): value is MRUCache<unknown, unknown> {
+    return (
+      value !== null &&
+      typeof value === 'object' &&
+      (value as { readonly [MRU_CACHE_BRAND]?: unknown })[MRU_CACHE_BRAND] === true
+    );
   }
 
   get size(): number {
@@ -464,3 +477,10 @@ export class MRUCache<K, V> implements IMRUCache<K, V>, ICacheListView<K, V> {
     this._attachToFront(node);
   }
 }
+
+/*#__PURE__*/ Object.defineProperty(MRUCache.prototype, MRU_CACHE_BRAND, {
+  value: true,
+  enumerable: false,
+  configurable: false,
+  writable: false,
+});
