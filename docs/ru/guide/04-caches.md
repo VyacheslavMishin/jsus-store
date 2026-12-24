@@ -23,6 +23,8 @@
 * **Чтение без изменения порядка (`peek` vs `get`):** `get(key)` обновляет метаданные давности/частоты (или скользящий TTL), тогда как `peek(key)`, `has(key)`, `front`, `back` и все итераторы проверяют записи **без** изменения порядка вытеснения.
 * **Рециклинг узлов при вытеснении:** при заполнении `set(newKey, newValue)` переиспользует оболочку вытесненного узла напрямую (`0 B/op`). Вызов `clear()` обнуляет ссылки на ключи и значения для безопасности GC, оставляя оболочки в пуле тёплыми; вызов `trim()` освобождает неиспользуемые оболочки из пула для сборщика мусора.
 * **Изменение ёмкости в рантайме (`resize(newCapacity)`):** динамически уменьшает или увеличивает `capacity` на всех ограниченных кэшах (`LRU`, `MRU`, `LFU`, `SLRU`, `2Q`), немедленно вытесняя лишние записи по политике, если `newCapacity < size`.
+* **Pull-контроль вытеснения (без колбэков):** для координации внешних реестров ресурсов без `onEvict` и реэнтерабельности внутри `set()` все ограниченные кэши (`IBoundedCache`) предоставляют `peekVictimKey()` (без мутации), `popVictimKey()` (удаляет и возвращает ключ следующей жертвы с возвратом оболочки в пул) и `setEvict(key, value)` (`set()` с переиспользованием узла на месте, возвращающий вытесненный резидентный ключ либо `undefined`). Перед сжатием с внешним освобождением ресурсов используйте явный цикл `while (cache.size > target) { release(cache.popVictimKey()!); } cache.resize(target);`.
+* **Cross-realm type guards:** все шесть кэшей предоставляют статические брендированные проверки (`LRUCache.isLRUCache`, `MRUCache.isMRUCache`, `LFUCache.isLFUCache`, `SLRUCache.isSLRUCache`, `TwoQCache.isTwoQCache`, `TTLCache.isTTLCache`).
 
 ::: warning Общий мутабельный кортеж `[K, V]` в итераторах записей
 Методы `bidirIter()`, `reverseIter()`, `iterator()` и `[Symbol.iterator]()` переиспользуют **один мутабельный кортеж `[K, V]`** между шагами. Используйте `keys()`, `values()`, `frontKey`, `backKey` или `.toArray()`, если нужно сохранять пары между итерациями.
@@ -121,6 +123,8 @@ console.log(cache.has('hot-key')); // true (пережил сканирован�
 2. **`A1out` (нерезидентная FIFO-очередь призраков, по умолчанию `outRatio: 0.5`):** при переполнении `A1in` вытесненные ключи (с очищенными значениями) запоминаются в `A1out`. Призрачные записи не учитываются в `size` и невидимы для `has()`, `peek()`, `get()` и итераторов.
 3. **`Am` (горячая LRU-очередь):** когда ключ, отслеживаемый в `A1out`, повторно вставляется через `set()`, 2Q распознаёт его как действительно востребованный и переводит напрямую в `Am`.
 
+* **Семантика pull-API:** в отличие от `backKey`, методы `peekVictimKey()` и `popVictimKey()` следуют реальной политике вытеснения на промахе (хвост `A1in`, когда `inSize >= inCapacity` или `mainSize === 0`, иначе LRU-хвост `Am`). При вытеснении из `A1in` через `popVictimKey()` ключ переносится в `A1out` (если `outCapacity > 0`). `setEvict(key, value)` учитывает призрачные попадания в `A1out` и всегда возвращает вытесненный **резидентный** ключ (а не отброшенный призрак из `A1out`).
+
 ```ts
 import { TwoQCache } from 'jsus-store/two-q-cache';
 
@@ -150,6 +154,7 @@ console.log(twoQ.mainSize); // 1
 * **Ноль фоновых таймеров:** не создаёт дескрипторы `setTimeout` / `setInterval`, которые удерживали бы цикл событий или текли по памяти. Истёкшие записи (`now() >= expiresAt`) очищаются детерминированно: лениво при `get()`/`touch()`, ограниченно при `set()` и точно с головы кучи при `prune()`, `size`, `peekEarliest()` и `trim()`.
 * **Индивидуальный и скользящий TTL:** поддерживает базовый `ttl`, индивидуальный `set(key, val, customTtl)`, бессрочные записи `Infinity`, скользящее продление при чтении (`updateAgeOnGet: true`) и подменяемые часы (`now: () => number`) для детерминированных тестов.
 * **Политика переполнения по размеру:** при достижении `maxSize`, если все записи ещё живы, `set()` вытесняет запись с самым ранним временем истечения (`min(expiresAt)`).
+* **Pull-контроль истечения (без колбэков):** для внешних реестров ресурсов `TTLCache` предоставляет `peekEarliestExpiresAt()` (`O(1)` сырая метка корня кучи **без** очистки), `popExpiredKey()` (удаляет и возвращает ключ корня только при `now() >= expiresAt`, `0 B/op`) и `popEarliestKey()` (безусловно удаляет и возвращает ключ корня, `0 B/op`).
 
 ```ts
 import { TTLCache } from 'jsus-store/ttl-cache';
@@ -179,8 +184,8 @@ const removedCount = tokens.prune();
 
 | Кэш | Специализированные методы инспекции и управления |
 | :--- | :--- |
-| **`LRUCache` / `MRUCache`** | `front`, `back`, `frontKey`, `frontValue`, `backKey`, `backValue`, `bidirIter()`, `reverseIter()`, `resize(cap)` |
-| **`LFUCache`** | `minFrequency`, `maxFrequency`, `peekFrequency(key)`, `copyFrom(other)`, `resize(cap)` |
-| **`SLRUCache`** | `protectedSize`, `probationarySize`, `protectedCapacity`, `protectedRatio`, `isProtected(key)`, `copyFrom(other)`, `resize(cap)` |
-| **`TwoQCache`** | `inSize`, `mainSize`, `ghostSize`, `inCapacity`, `outCapacity`, `hasGhost(key)`, `copyFrom(other)`, `resize(cap)` |
-| **`TTLCache`** | `set(k, v, ttl?)`, `touch(k, ttl?)`, `expiresAt(k)`, `remainingTtl(k)`, `peekEarliest()`, `earliestKey()`, `prune()`, `copyFrom(other)` |
+| **`LRUCache` / `MRUCache`** | `front`, `back`, `frontKey`, `frontValue`, `backKey`, `backValue`, `peekVictimKey()`, `popVictimKey()`, `setEvict(k, v)`, `bidirIter()`, `reverseIter()`, `resize(cap)` |
+| **`LFUCache`** | `minFrequency`, `maxFrequency`, `peekFrequency(key)`, `peekVictimKey()`, `popVictimKey()`, `setEvict(k, v)`, `copyFrom(other)`, `resize(cap)` |
+| **`SLRUCache`** | `protectedSize`, `probationarySize`, `protectedCapacity`, `protectedRatio`, `isProtected(key)`, `peekVictimKey()`, `popVictimKey()`, `setEvict(k, v)`, `copyFrom(other)`, `resize(cap)` |
+| **`TwoQCache`** | `inSize`, `mainSize`, `ghostSize`, `inCapacity`, `outCapacity`, `hasGhost(key)`, `peekVictimKey()`, `popVictimKey()`, `setEvict(k, v)`, `copyFrom(other)`, `resize(cap)` |
+| **`TTLCache`** | `set(k, v, ttl?)`, `touch(k, ttl?)`, `expiresAt(k)`, `remainingTtl(k)`, `peekEarliest()`, `earliestKey()`, `peekEarliestExpiresAt()`, `popExpiredKey()`, `popEarliestKey()`, `prune()`, `copyFrom(other)` |

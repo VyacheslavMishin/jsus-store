@@ -23,6 +23,8 @@ All caches share a consistent lifecycle and zero-allocation design:
 * **Non-Mutating Inspection (`peek` vs `get`):** `get(key)` updates recency/frequency metadata (or sliding TTL), whereas `peek(key)`, `has(key)`, `front`, `back`, and all iterators inspect entries **without** altering eviction order.
 * **In-Place Eviction Recycling:** When full, `set(newKey, newValue)` reuses the evicted node shell directly (`0 B/op` steady-state churn). Calling `clear()` clears key/value references for GC safety while keeping pooled shells warm; calling `trim()` releases unused pooled shells back to the garbage collector.
 * **Runtime Resizing (`resize(newCapacity)`):** Dynamically shrinks or expands `capacity` on all bounded caches (`LRU`, `MRU`, `LFU`, `SLRU`, `2Q`), immediately evicting excess victims according to policy if `newCapacity < size`.
+* **Pull-Based Eviction Control (Zero Callbacks):** To coordinate external resource registries without `onEvict` callbacks or re-entrancy inside `set()`, all bounded caches (`IBoundedCache`) expose `peekVictimKey()` (non-mutating), `popVictimKey()` (removes and returns the next victim key while recycling its shell), and `setEvict(key, value)` (in-place `set()` returning the evicted resident key, or `undefined`). Use an explicit `while (cache.size > target) { release(cache.popVictimKey()!); } cache.resize(target);` loop before shrinking when external cleanup is needed.
+* **Cross-Realm Type Guards:** All six caches expose static prototype-branded guards (`LRUCache.isLRUCache`, `MRUCache.isMRUCache`, `LFUCache.isLFUCache`, `SLRUCache.isSLRUCache`, `TwoQCache.isTwoQCache`, `TTLCache.isTTLCache`).
 
 ::: warning Shared Mutable `[K, V]` Tuple in Entry Iterators
 `bidirIter()`, `reverseIter()`, `iterator()`, and `[Symbol.iterator]()` reuse a **single mutable `[K, V]` tuple** across steps. Use `keys()`, `values()`, `frontKey`, `backKey`, or `.toArray()` when retaining pairs across loop iterations.
@@ -121,6 +123,8 @@ An $O(1)$ **Two-Queue (2Q)** scan- and burst-resistant cache backed by a native 
 2. **`A1out` (non-resident FIFO ghost queue, default `outRatio: 0.5`):** When `A1in` overflows, evicted keys (with values cleared) are remembered in `A1out`. Ghost entries do not count toward `size` and are invisible to `has()`, `peek()`, `get()`, and iterators.
 3. **`Am` (hot LRU queue):** When a key currently tracked in `A1out` is re-inserted via `set()`, 2Q recognizes it as a genuinely recurring item and promotes it directly into `Am`.
 
+* **Pull-API Semantics:** Unlike `backKey`, `peekVictimKey()` and `popVictimKey()` follow the exact miss-eviction policy (`A1in` tail when `inSize >= inCapacity` or `mainSize === 0`, otherwise `Am` LRU tail). Evicting from `A1in` via `popVictimKey()` moves the key into `A1out` when `outCapacity > 0`. `setEvict(key, value)` accounts for ghost hits in `A1out` and always returns the evicted **resident** key (never a discarded ghost key).
+
 ```ts
 import { TwoQCache } from 'jsus-store/two-q-cache';
 
@@ -150,6 +154,7 @@ A **zero-timer**, array-backed 4-ary min-heap TTL cache (`O(1)` lookup/peek, `O(
 * **Zero Background Timers:** Creates no `setTimeout` / `setInterval` handles that could keep an event loop alive or leak memory. Expired entries (`now() >= expiresAt`) are cleaned deterministically via lazy checks on `get()`/`touch()`, bounded incremental head pruning on `set()`, and exact pruning on `prune()`, `size`, `peekEarliest()`, and `trim()`.
 * **Per-Entry & Sliding TTL:** Supports a default `ttl`, per-call `set(key, val, customTtl)`, non-expiring `Infinity` entries, sliding expiration (`updateAgeOnGet: true`), and custom injectable clocks (`now: () => number`) for deterministic unit testing.
 * **Capacity Overflow Policy:** When `maxSize` is reached with all entries still alive, `set()` evicts the entry with the earliest expiration timestamp (`min(expiresAt)`).
+* **Pull-Based Expiration Control (Zero Callbacks):** For external resource registries, `TTLCache` exposes `peekEarliestExpiresAt()` (`O(1)` raw root timestamp **without** pruning), `popExpiredKey()` (removes and returns the root key only if `now() >= expiresAt`, `0 B/op`), and `popEarliestKey()` (unconditionally removes and returns the root key, `0 B/op`).
 
 ```ts
 import { TTLCache } from 'jsus-store/ttl-cache';
@@ -179,8 +184,8 @@ const removedCount = tokens.prune();
 
 | Cache | Specialized Inspection & Control Methods |
 | :--- | :--- |
-| **`LRUCache` / `MRUCache`** | `front`, `back`, `frontKey`, `frontValue`, `backKey`, `backValue`, `bidirIter()`, `reverseIter()`, `resize(cap)` |
-| **`LFUCache`** | `minFrequency`, `maxFrequency`, `peekFrequency(key)`, `copyFrom(other)`, `resize(cap)` |
-| **`SLRUCache`** | `protectedSize`, `probationarySize`, `protectedCapacity`, `protectedRatio`, `isProtected(key)`, `copyFrom(other)`, `resize(cap)` |
-| **`TwoQCache`** | `inSize`, `mainSize`, `ghostSize`, `inCapacity`, `outCapacity`, `hasGhost(key)`, `copyFrom(other)`, `resize(cap)` |
-| **`TTLCache`** | `set(k, v, ttl?)`, `touch(k, ttl?)`, `expiresAt(k)`, `remainingTtl(k)`, `peekEarliest()`, `earliestKey()`, `prune()`, `copyFrom(other)` |
+| **`LRUCache` / `MRUCache`** | `front`, `back`, `frontKey`, `frontValue`, `backKey`, `backValue`, `peekVictimKey()`, `popVictimKey()`, `setEvict(k, v)`, `bidirIter()`, `reverseIter()`, `resize(cap)` |
+| **`LFUCache`** | `minFrequency`, `maxFrequency`, `peekFrequency(key)`, `peekVictimKey()`, `popVictimKey()`, `setEvict(k, v)`, `copyFrom(other)`, `resize(cap)` |
+| **`SLRUCache`** | `protectedSize`, `probationarySize`, `protectedCapacity`, `protectedRatio`, `isProtected(key)`, `peekVictimKey()`, `popVictimKey()`, `setEvict(k, v)`, `copyFrom(other)`, `resize(cap)` |
+| **`TwoQCache`** | `inSize`, `mainSize`, `ghostSize`, `inCapacity`, `outCapacity`, `hasGhost(key)`, `peekVictimKey()`, `popVictimKey()`, `setEvict(k, v)`, `copyFrom(other)`, `resize(cap)` |
+| **`TTLCache`** | `set(k, v, ttl?)`, `touch(k, ttl?)`, `expiresAt(k)`, `remainingTtl(k)`, `peekEarliest()`, `earliestKey()`, `peekEarliestExpiresAt()`, `popExpiredKey()`, `popEarliestKey()`, `prune()`, `copyFrom(other)` |
