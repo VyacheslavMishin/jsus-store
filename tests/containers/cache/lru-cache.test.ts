@@ -41,7 +41,21 @@ describe('LRUCache', () => {
       expect(() => new LRUCache(2.5)).toThrow(StdError);
       expect(() => new LRUCache(Number.NaN)).toThrow(StdError);
       expect(() => new LRUCache(Number.POSITIVE_INFINITY)).toThrow(StdError);
-      expect(() => new LRUCache((1 << 30) + 1)).toThrow(StdError);
+      expect(() => new LRUCache(0x40000000)).toThrow(StdError);
+      expect(new LRUCache(0x3fffffff).capacity).toBe(0x3fffffff);
+    });
+
+    it('identifies instances accurately via isLRUCache()', () => {
+      const cache = new LRUCache<string, number>(2);
+
+      expect(LRUCache.isLRUCache(cache)).toBe(true);
+      expect(LRUCache.isLRUCache(null)).toBe(false);
+      expect(LRUCache.isLRUCache(undefined)).toBe(false);
+      expect(LRUCache.isLRUCache(123)).toBe(false);
+      expect(LRUCache.isLRUCache([])).toBe(false);
+      expect(LRUCache.isLRUCache(new Map())).toBe(false);
+      expect(LRUCache.isLRUCache({})).toBe(false);
+      expect(LRUCache.isLRUCache({ _isLRUCache: false })).toBe(false);
     });
   });
 
@@ -250,6 +264,63 @@ describe('LRUCache', () => {
       const nativeMap = cache.toMap();
       expect(nativeMap).toBeInstanceOf(Map);
       expect(Array.from(nativeMap.entries())).toEqual([pair('y', 20), pair('x', 10)]);
+    });
+  });
+
+  describe('Pull eviction API (setEvict, peekVictimKey, popVictimKey)', () => {
+    it('returns undefined on empty cache and evicts in LRU order', () => {
+      const cache = new LRUCache<string, number>(3);
+      expect(cache.peekVictimKey()).toBeUndefined();
+      expect(cache.popVictimKey()).toBeUndefined();
+
+      expect(cache.setEvict('a', 1)).toBeUndefined();
+      expect(cache.setEvict('b', 2)).toBeUndefined();
+      expect(cache.setEvict('c', 3)).toBeUndefined();
+      // Order: c (front), b, a (back)
+
+      expect(cache.setEvict('a', 10)).toBeUndefined();
+      // Order: a (front), c, b (back)
+      expect(cache.peekVictimKey()).toBe('b');
+      expect(cache.backKey).toBe('b');
+
+      expect(cache.setEvict('d', 4)).toBe('b');
+      // Order: d (front), a, c (back)
+      expect(cache.has('b')).toBe(false);
+      expect(cache.peekVictimKey()).toBe('c');
+
+      expect(cache.popVictimKey()).toBe('c');
+      expect(cache.popVictimKey()).toBe('a');
+      expect(cache.popVictimKey()).toBe('d');
+      expect(cache.popVictimKey()).toBeUndefined();
+      expect(cache.isEmpty).toBe(true);
+    });
+
+    it('handles undefined values, capacity === 1, and node pool reuse', () => {
+      const undefCache = new LRUCache<string, number | undefined>(2);
+      expect(undefCache.setEvict('u', undefined)).toBeUndefined();
+      expect(undefCache.setEvict('v', 2)).toBeUndefined();
+      expect(undefCache.setEvict('w', 3)).toBe('u');
+      expect(undefCache.has('u')).toBe(false);
+
+      const single = new LRUCache<string, number>(1);
+      expect(single.setEvict('x', 1)).toBeUndefined();
+      expect(single.peekVictimKey()).toBe('x');
+      expect(single.setEvict('y', 2)).toBe('x');
+      expect(single.popVictimKey()).toBe('y');
+      expect(single.popVictimKey()).toBeUndefined();
+
+      const pooled = new LRUCache<string, number>(2);
+      pooled.set('a', 1);
+      const nodeA = pooled._head;
+      pooled.set('b', 2);
+      const nodeB = pooled._head;
+
+      expect(pooled.popVictimKey()).toBe('a');
+      expect(pooled.setEvict('c', 3)).toBeUndefined();
+      expect(pooled._head).toBe(nodeA);
+
+      expect(pooled.setEvict('d', 4)).toBe('b');
+      expect(pooled._head).toBe(nodeB);
     });
   });
 });

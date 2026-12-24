@@ -877,6 +877,68 @@ describe('TTLCache', () => {
     });
   });
 
+  describe('Pull expiration API (peekEarliestExpiresAt, popExpiredKey, popEarliestKey)', () => {
+    it('returns undefined on empty cache and peeks raw root expiresAt without pruning', () => {
+      const clock = createFakeClock(1000);
+      const cache = new TTLCache<string, number>({ ttl: 100, now: clock.now });
+
+      expect(cache.peekEarliestExpiresAt()).toBeUndefined();
+      expect(cache.popExpiredKey()).toBeUndefined();
+      expect(cache.popEarliestKey()).toBeUndefined();
+
+      cache.set('a', 1, 100); // 1100
+      cache.set('b', 2, 300); // 1300
+      expect(cache.peekEarliestExpiresAt()).toBe(1100);
+
+      // Even after expiry, peekEarliestExpiresAt() must not mutate or prune heap state
+      clock.set(1100);
+      expect(cache.peekEarliestExpiresAt()).toBe(1100);
+      expect(cache.peekEarliestExpiresAt()).toBe(1100);
+    });
+
+    it('pops only expired root entries on popExpiredKey() and respects Infinity and boundaries', () => {
+      const clock = createFakeClock(1000);
+      const cache = new TTLCache<string, number>({ ttl: 100, now: clock.now });
+
+      cache.set('a', 1, 100); // 1100
+      cache.set('b', 2, 300); // 1300
+      cache.set('perm', 3, Number.POSITIVE_INFINITY);
+
+      clock.set(1099);
+      expect(cache.popExpiredKey()).toBeUndefined();
+
+      clock.set(1100);
+      expect(cache.popExpiredKey()).toBe('a');
+      expect(cache.has('a')).toBe(false);
+      expect(cache.peekEarliestExpiresAt()).toBe(1300);
+      expect(cache.popExpiredKey()).toBeUndefined();
+
+      clock.advance(1_000_000);
+      expect(cache.popExpiredKey()).toBe('b');
+      expect(cache.peekEarliestExpiresAt()).toBe(Number.POSITIVE_INFINITY);
+      expect(cache.popExpiredKey()).toBeUndefined();
+
+      // popEarliestKey() removes unconditionally including alive and Infinity entries
+      cache.set('c', 10, 500);
+      cache.set('d', 20, 200);
+      expect(cache.popEarliestKey()).toBe('d');
+      expect(cache.popEarliestKey()).toBe('c');
+      expect(cache.popEarliestKey()).toBe('perm');
+      expect(cache.popEarliestKey()).toBeUndefined();
+      expect(cache.size).toBe(0);
+    });
+
+    it('returns keys cleanly when cached values are undefined', () => {
+      const clock = createFakeClock(1000);
+      const cache = new TTLCache<string, undefined>({ ttl: 50, now: clock.now });
+
+      cache.set('u', undefined);
+      clock.advance(50);
+      expect(cache.popExpiredKey()).toBe('u');
+      expect(cache.size).toBe(0);
+    });
+  });
+
   describe('TypeScript static type contracts', () => {
     const checkCompileTimeErrors = (): void => {
       const ro: IReadonlyCache<string, number> = new TTLCache<string, number>();

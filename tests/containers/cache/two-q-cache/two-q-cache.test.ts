@@ -824,6 +824,90 @@ describe('TwoQCache', () => {
     });
   });
 
+  describe('Pull eviction API (setEvict, peekVictimKey, popVictimKey)', () => {
+    it('returns evicted resident key (never discarded ghost) and preserves A1out on popVictimKey()', () => {
+      const cache = new TwoQCache<string, number>(4, undefined, {
+        inRatio: 0.5,
+        outRatio: 0.5
+      });
+      // inCapacity = 2, outCapacity = 2
+      expect(cache.peekVictimKey()).toBeUndefined();
+      expect(cache.popVictimKey()).toBeUndefined();
+
+      expect(cache.setEvict('a', 1)).toBeUndefined();
+      expect(cache.setEvict('b', 2)).toBeUndefined();
+      expect(cache.setEvict('c', 3)).toBeUndefined();
+      expect(cache.setEvict('d', 4)).toBeUndefined();
+      expect(cache.peekVictimKey()).toBe('a');
+      expect(cache.backKey).toBe('a');
+
+      expect(cache.setEvict('e', 5)).toBe('a'); // a -> A1out = [a]
+      expect(cache.setEvict('f', 6)).toBe('b'); // b -> A1out = [b, a]
+      // Drops oldest ghost 'a' from A1out, must return evicted resident 'c' (not 'a')
+      expect(cache.setEvict('g', 7)).toBe('c'); // c -> A1out = [c, b]
+      expect(cache.hasGhost('a')).toBe(false);
+      expect(cache.hasGhost('b')).toBe(true);
+      expect(cache.hasGhost('c')).toBe(true);
+
+      // Ghost hits while inSize > inCapacity evict from A1in
+      expect(cache.setEvict('b', 20)).toBe('d'); // Am=[b], A1in=[g, f, e], A1out=[d, c]
+      expect(cache.setEvict('c', 30)).toBe('e'); // Am=[c, b], A1in=[g, f], A1out=[e, d]
+
+      // Drop A1in below quota so peekVictimKey() diverges from backKey
+      expect(cache.delete('f')).toBe(true);
+      expect(cache.setEvict('d', 40)).toBeUndefined(); // Am=[d, c, b], A1in=[g], A1out=[e]
+      expect(cache.backKey).toBe('g');
+      expect(cache.peekVictimKey()).toBe('b');
+
+      // Regular miss reclaims Am LRU ('b'), without sending it to A1out
+      expect(cache.setEvict('x', 100)).toBe('b');
+      expect(cache.has('b')).toBe(false);
+      expect(cache.hasGhost('b')).toBe(false);
+      // Am=[d, c], A1in=[x, g] (inSize === inCapacity === 2), A1out=[e]
+
+      // popVictimKey() evicts 'g' from A1in into A1out
+      expect(cache.peekVictimKey()).toBe('g');
+      expect(cache.popVictimKey()).toBe('g');
+      expect(cache.has('g')).toBe(false);
+      expect(cache.hasGhost('g')).toBe(true);
+
+      // Now inSize (1) < inCapacity (2) -> popVictimKey() evicts Am tails, then remaining A1in
+      expect(cache.popVictimKey()).toBe('c');
+      expect(cache.popVictimKey()).toBe('d');
+      expect(cache.popVictimKey()).toBe('x');
+      expect(cache.hasGhost('x')).toBe(true);
+      expect(cache.popVictimKey()).toBeUndefined();
+      assertTwoQInvariants(cache, 0, 4);
+    });
+
+    it('evicts Am LRU on ghost hit when inSize === inCapacity and handles outRatio === 0', () => {
+      const gCache = new TwoQCache<string, number>(4, undefined, {
+        inRatio: 0.5,
+        outRatio: 0.5
+      });
+      gCache.set('a', 1).set('b', 2).set('c', 3).set('d', 4);
+      gCache.set('e', 5); // a -> A1out
+      gCache.set('f', 6); // b -> A1out
+      gCache.set('a', 10); // c -> A1out, Am=[a], A1in=[f, e, d]
+      gCache.set('b', 20); // d -> A1out, Am=[b, a], A1in=[f, e] (inSize === inCapacity === 2)
+
+      expect(gCache.setEvict('c', 30)).toBe('a');
+      expect(gCache.has('e')).toBe(true);
+      expect(gCache.has('a')).toBe(false);
+      assertTwoQInvariants(gCache, 4, 4);
+
+      const noGhost = new TwoQCache<string, number | undefined>(2, undefined, { outRatio: 0 });
+      expect(noGhost.setEvict('u', undefined)).toBeUndefined();
+      expect(noGhost.setEvict('v', 2)).toBeUndefined();
+      expect(noGhost.setEvict('w', 3)).toBe('u');
+      expect(noGhost.hasGhost('u')).toBe(false);
+      expect(noGhost.popVictimKey()).toBe('v');
+      expect(noGhost.hasGhost('v')).toBe(false);
+      expect(noGhost.popVictimKey()).toBe('w');
+      expect(noGhost.popVictimKey()).toBeUndefined();
+    });
+  });
+
   describe('TypeScript static type contracts', () => {
     const checkCompileTimeErrors = (): void => {
       const ro: IReadonlyCache<string, number> = new TwoQCache<string, number>(2);

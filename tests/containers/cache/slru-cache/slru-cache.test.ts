@@ -722,6 +722,65 @@ describe('SLRUCache', () => {
     });
   });
 
+  describe('Pull eviction API (setEvict, peekVictimKey, popVictimKey)', () => {
+    it('returns undefined on empty cache and evicts probationary LRU before protected fallback', () => {
+      const cache = new SLRUCache<string, number>(4, undefined, { protectedRatio: 0.5 });
+      expect(cache.peekVictimKey()).toBeUndefined();
+      expect(cache.popVictimKey()).toBeUndefined();
+
+      expect(cache.setEvict('a', 1)).toBeUndefined();
+      expect(cache.setEvict('b', 2)).toBeUndefined();
+      expect(cache.setEvict('c', 3)).toBeUndefined();
+      expect(cache.setEvict('d', 4)).toBeUndefined();
+      // prot = [], prob = [d, c, b, a]
+
+      cache.get('a');
+      cache.get('b');
+      // prot = [b, a], prob = [d, c]
+      expect(cache.peekVictimKey()).toBe('c');
+      expect(cache.isProtected('c')).toBe(false);
+
+      // Update on probationary promotes 'c' and demotes 'a' to probationary MRU -> prot = [c, b], prob = [a, d]
+      expect(cache.setEvict('c', 30)).toBeUndefined();
+      expect(cache.peekVictimKey()).toBe('d');
+
+      expect(cache.setEvict('e', 5)).toBe('d');
+      // prot = [c, b], prob = [e, a]
+      assertSLRUInvariants(cache, 4, 4);
+
+      expect(cache.popVictimKey()).toBe('a');
+      expect(cache.popVictimKey()).toBe('e');
+      // probationary empty -> falls back to protected LRU
+      expect(cache.popVictimKey()).toBe('b');
+      expect(cache.popVictimKey()).toBe('c');
+      expect(cache.popVictimKey()).toBeUndefined();
+      assertSLRUInvariants(cache, 0, 4);
+    });
+
+    it('handles protectedRatio === 1 fallback and undefined values', () => {
+      const fullProt = new SLRUCache<string, number>(3, undefined, { protectedRatio: 1 });
+      fullProt.set('a', 1).set('b', 2).set('c', 3);
+      fullProt.get('a');
+      fullProt.get('b');
+      fullProt.get('c');
+
+      expect(fullProt.probationarySize).toBe(0);
+      expect(fullProt.peekVictimKey()).toBe('a');
+      expect(fullProt.setEvict('d', 4)).toBe('a');
+      assertSLRUInvariants(fullProt, 3, 3);
+      expect(fullProt.popVictimKey()).toBe('d');
+      expect(fullProt.popVictimKey()).toBe('b');
+      expect(fullProt.popVictimKey()).toBe('c');
+      expect(fullProt.popVictimKey()).toBeUndefined();
+
+      const undefCache = new SLRUCache<string, number | undefined>(2);
+      expect(undefCache.setEvict('u', undefined)).toBeUndefined();
+      expect(undefCache.setEvict('v', 2)).toBeUndefined();
+      expect(undefCache.setEvict('w', 3)).toBe('u');
+      expect(undefCache.has('u')).toBe(false);
+    });
+  });
+
   describe('TypeScript static type contracts', () => {
     const checkCompileTimeErrors = (): void => {
       const ro: IReadonlyCache<string, number> = new SLRUCache<string, number>(2);

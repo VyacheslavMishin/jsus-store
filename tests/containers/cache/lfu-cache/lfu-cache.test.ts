@@ -613,6 +613,63 @@ describe('LFUCache', () => {
     });
   });
 
+  describe('Pull eviction API (setEvict, peekVictimKey, popVictimKey)', () => {
+    it('returns undefined on empty cache and evicts in LFU+LRU order', () => {
+      const cache = new LFUCache<string, number>(3);
+      expect(cache.peekVictimKey()).toBeUndefined();
+      expect(cache.popVictimKey()).toBeUndefined();
+
+      expect(cache.setEvict('a', 1)).toBeUndefined();
+      expect(cache.setEvict('b', 2)).toBeUndefined();
+      expect(cache.setEvict('c', 3)).toBeUndefined();
+      // freq 1: [c, b, a]
+
+      cache.get('a');
+      expect(cache.setEvict('b', 20)).toBeUndefined();
+      // freq 2: [b, a], freq 1: [c]
+      expect(cache.peekVictimKey()).toBe('c');
+      expect(cache.peekFrequency('c')).toBe(1);
+
+      expect(cache.setEvict('d', 4)).toBe('c');
+      assertLFUInvariants(cache, 3, 3);
+      // freq 2: [b, a], freq 1: [d]
+
+      cache.get('d');
+      // freq 2: [d, b, a]
+      expect(cache.minFrequency).toBe(2);
+      expect(cache.peekVictimKey()).toBe('a');
+      expect(cache.setEvict('e', 5)).toBe('a');
+      assertLFUInvariants(cache, 3, 3);
+      // freq 2: [d, b], freq 1: [e]
+
+      expect(cache.popVictimKey()).toBe('e');
+      expect(cache.minFrequency).toBe(2);
+      expect(cache.popVictimKey()).toBe('b');
+      expect(cache.popVictimKey()).toBe('d');
+      expect(cache.popVictimKey()).toBeUndefined();
+      assertLFUInvariants(cache, 0, 3);
+    });
+
+    it('handles undefined values and capacity === 1 with minFrequency > 1', () => {
+      const undefCache = new LFUCache<string, number | undefined>(2);
+      expect(undefCache.setEvict('u', undefined)).toBeUndefined();
+      expect(undefCache.setEvict('v', 2)).toBeUndefined();
+      expect(undefCache.setEvict('w', 3)).toBe('u');
+      expect(undefCache.has('u')).toBe(false);
+
+      const single = new LFUCache<string, number>(1);
+      expect(single.setEvict('x', 1)).toBeUndefined();
+      single.get('x');
+      expect(single.minFrequency).toBe(2);
+      expect(single.peekVictimKey()).toBe('x');
+      expect(single.setEvict('y', 2)).toBe('x');
+      expect(single.minFrequency).toBe(1);
+      expect(single.has('y')).toBe(true);
+      expect(single.popVictimKey()).toBe('y');
+      expect(single.popVictimKey()).toBeUndefined();
+    });
+  });
+
   describe('TypeScript static type contracts', () => {
     const checkCompileTimeErrors = (): void => {
       const ro: IReadonlyCache<string, number> = new LFUCache<string, number>(2);
